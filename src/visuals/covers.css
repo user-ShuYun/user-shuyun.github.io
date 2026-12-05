@@ -1,0 +1,42 @@
+.lab-cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .lab-cover-shield,
+  .lab-cover-paper,
+  .lab-cover-pulse {
+    transition: transform 650ms cubic-bezier(.2, .75, .25, 1);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .project-card:hover .lab-cover-shield,
+  .project-card:focus-within .lab-cover-shield {
+    transform: translateY(-4px);
+  }
+  .project-card:hover .lab-cover-paper {
+    transform: translateY(-3px) rotate(2deg);
+  }
+  .project-card:hover .lab-cover-pulse {
+    transform: scaleY(1.1);
+  }
+  .project-card:hover .lab-cover-streak {
+    animation: lab-cover-dash 900ms ease-in-out infinite alternate;
+  }
+  .project-card:hover .lab-cover-signal {
+    animation: lab-cover-flow 1.6s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes lab-cover-dash {
+  from { opacity: .45; transform: translateX(-4px); }
+  to { opacity: 1; transform: translateX(7px); }
+}
+@keyframes lab-cover-flow {
+  from { opacity: .35; transform: translateX(-3px); }
+  to { opacity: 1; transform: translateX(4px); }
+}

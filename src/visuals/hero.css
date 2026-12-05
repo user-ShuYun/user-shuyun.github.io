@@ -1,0 +1,40 @@
+.lab-orb {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+  pointer-events: none;
+  user-select: none;
+}
+
+.lab-orb-lit { stop-color: #234c76; }
+.lab-orb-mid { stop-color: #13284f; }
+.lab-orb-shade { stop-color: #111932; }
+.lab-orb-rim { stop-color: #2b325a; }
+.lab-orb-stars { fill: #a4c8fa; }
+.lab-orb-guides { stroke: #769bc5; opacity: .45; }
+.lab-orb-inclined { color: #899bea; stroke: currentColor; opacity: .62; }
+.lab-orb-longitudes { opacity: .64; }
+.lab-orb-latitudes { opacity: .9; }
+.lab-orb-pulse { animation: orb-satellite-pulse 5s ease-in-out infinite; }
+.lab-orb-ticks { animation: orb-ticks 11s linear infinite; }
+
+html[data-theme="light"] .lab-orb-lit { stop-color: #387fa3; }
+html[data-theme="light"] .lab-orb-mid { stop-color: #23477e; }
+html[data-theme="light"] .lab-orb-stars { fill: #50668b; }
+html[data-theme="light"] .lab-orb-guides { stroke: #354e71; }
+html[data-theme="light"] .lab-orb-inclined { color: #5558a3; }
+html[data-theme="light"] .lab-orb-haze { opacity: .7; }
+
+@keyframes orb-satellite-pulse {
+  0%, 100% { opacity: .64; }
+  50% { opacity: 1; }
+}
+
+@keyframes orb-ticks {
+  to { stroke-dashoffset: -39; }
+}
+
+@media (prefers-reduced-motion: reduce), (pointer: coarse) {
+  .lab-orb-pulse, .lab-orb-ticks { animation: none; }
+}
