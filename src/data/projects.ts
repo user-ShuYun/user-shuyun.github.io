@@ -12,6 +12,7 @@ export interface Project {
   url: string
   accent: string
   template: Cover
+  coverImage?: string
   featured?: boolean
 }
 
@@ -41,6 +42,20 @@ export const projects: Project[] = [
     url: 'https://user-shuyun.github.io/LocalVault/', // 可随时替换为实际发布路径。
     accent: '#10B981',
     template: 'vault',
+    featured: true,
+  },
+  {
+    id: 'dunkleosteus',
+    title: '沧海纪元 · 动态邓氏鱼',
+    englishSubtitle: 'Dunkleosteus in motion',
+    description: '旋转观察邓氏鱼的头甲、尾鳍与咬合动作，切换游动、冲刺、捕食和转向。',
+    category: '3D 模型',
+    tags: ['骨骼动画', '五组动作', '两档模型精度'],
+    status: 'live',
+    url: 'https://user-shuyun.github.io/dunkleosteus/',
+    accent: '#80BDB5',
+    template: 'generic',
+    coverImage: './dunkleosteus/cover.jpg',
     featured: true,
   },
   {

@@ -28,7 +28,9 @@ function projectCard(project: Project): string {
   const titleParts = rest.length ? `<strong>${esc(brand)}</strong><span class="title-dot"> · </span>${esc(rest.join(' · '))}` : esc(title)
   return `<article class="project-card ${project.featured ? 'is-featured' : 'is-compact'}" data-category="${esc(category)}" style="--project-accent:${accent}" aria-labelledby="project-${esc(id)}">
     <div class="card-cover">
-      ${projectCover(template, id)}
+      ${project.coverImage
+        ? `<img class="project-cover-image" src="${esc(project.coverImage)}" alt="" loading="lazy" decoding="async">`
+        : projectCover(template, id)}
       <span class="status-badge status-${status}"><i></i>${statusLabels[status]}</span>
     </div>
     <div class="card-body">
