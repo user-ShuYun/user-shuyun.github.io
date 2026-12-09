@@ -24,6 +24,11 @@ const paths = {
   xiaohongshu: '<path d="M4 5h11v14H4zM15 8h3l2 2v9h-5M7 9h5m-5 4h5"/>',
   qr: '<path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM14 14h3v3h4m-8 4h4m4-2v2"/>',
   video: '<rect x="2.8" y="5" width="18.4" height="14" rx="2.6"/><path d="m10 9.2 5.2 2.8L10 14.8z"/>',
+  slides: '<rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8 20h8m-4-3.5V20M7.5 8.5h4.5m-4.5 3h9"/>',
+  download: '<path d="M12 4v11m0 0-4-4m4 4 4-4M4.5 17.5v1.3A1.7 1.7 0 0 0 6.2 20.5h11.6a1.7 1.7 0 0 0 1.7-1.7v-1.3"/>',
+  chevronLeft: '<path d="m14.5 6-6 6 6 6"/>',
+  chevronRight: '<path d="m9.5 6 6 6-6 6"/>',
+  expand: '<path d="M4 9V4h5m11 5V4h-5M4 15v5h5m11-5v5h-5"/>',
 } as const
 
 export type IconName = keyof typeof paths

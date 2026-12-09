@@ -2,6 +2,7 @@
 @import "../visuals/covers.css";
 @import "./gallery.css";
 @import "./videos.css";
+@import "./decks.css";
 
 :root {
   color-scheme: dark;

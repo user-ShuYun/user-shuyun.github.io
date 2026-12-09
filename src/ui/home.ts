@@ -1,6 +1,7 @@
 import { profile } from '../data/profile'
 import { projects, type Project } from '../data/projects'
 import { videos, type VideoWork } from '../data/videos'
+import { decks, type PresentationDeck } from '../data/decks'
 import { heroArt } from '../visuals/hero'
 import { projectCover } from '../visuals/covers'
 import { icon, type IconName } from './icons'
@@ -69,6 +70,45 @@ function videoCard(video: VideoWork): string {
   </article>`
 }
 
+function deckCard(deck: PresentationDeck): string {
+  const { id, title, englishSubtitle, description, category, aspect, fileSize, tags, coverSrc, downloadSrc, downloadName, previewIndices, slides } = deck
+  const accent = /^#[a-f\d]{6}$/i.test(deck.accent) ? deck.accent : '#3B9B8E'
+  const shareUrl = `${profile.siteUrl.replace(/\/+$/, '')}/?deck=${encodeURIComponent(id)}`
+  const [brand, ...rest] = title.split(' · ')
+  const titleParts = rest.length ? `<strong>${esc(brand)}</strong><span class="title-dot"> · </span>${esc(rest.join(' · '))}` : esc(title)
+  const previews = previewIndices.map(idx => slides[idx]).filter(Boolean)
+  return `<article class="project-card deck-card" style="--project-accent:${accent}" aria-labelledby="deck-${esc(id)}">
+    <div class="deck-visual-col">
+      <button type="button" class="deck-cover-btn" data-open-deck="${esc(id)}" data-slide-index="0" aria-label="在线放映：${esc(title)}">
+        <img src="${esc(coverSrc)}" alt="${esc(title)} 封面" width="1920" height="1080" loading="lazy" decoding="async">
+        <span class="deck-cover-shade" aria-hidden="true"></span>
+        <span class="status-badge status-live"><i></i>${esc(category)}</span>
+        <span class="deck-present-pill" aria-hidden="true">${icon('slides')}在线放映</span>
+        <span class="deck-count-pill">${slides.length} 页 · ${esc(aspect)}</span>
+      </button>
+      <div class="deck-preview-strip" aria-label="精选章节预览">
+        ${previews.map(slide => `<button type="button" class="deck-mini-thumb" data-open-deck="${esc(id)}" data-slide-index="${slide.index}" title="跳转到第 ${slide.index + 1} 页：${esc(slide.title)}" aria-label="查看第 ${slide.index + 1} 页：${esc(slide.title)}"><img src="${esc(slide.thumbSrc)}" alt="${esc(slide.title)}" loading="lazy" decoding="async"><span>${String(slide.index + 1).padStart(2, '0')}</span></button>`).join('')}
+      </div>
+    </div>
+    <div class="card-body">
+      <p class="project-kind">${icon('slides')}${esc(category)}<span class="kind-divider">/</span><span lang="en">${esc(englishSubtitle)}</span></p>
+      <h3 id="deck-${esc(id)}">${titleParts}</h3>
+      <p class="card-desc">${esc(description)}</p>
+      <ul class="deck-specs" aria-label="演示规格">
+        <li>${slides.length} 页完整画卷</li>
+        <li>${esc(aspect)}</li>
+        <li>PPTX · ${esc(fileSize)}</li>
+      </ul>
+      <ul class="tags" aria-label="亮点">${tags.map(tag => `<li>${esc(tag)}</li>`).join('')}</ul>
+      <div class="card-actions">
+        <button type="button" class="button primary-button" data-open-deck="${esc(id)}" data-slide-index="0">${icon('slides')}在线放映</button>
+        <a class="button secondary-button" href="${esc(downloadSrc)}" download="${esc(downloadName)}">${icon('download')}下载原版 PPTX</a>
+        <button type="button" class="copy-project" data-copy="${esc(shareUrl)}" aria-label="复制 ${esc(brand)} 分享链接">${icon('copy')}复制链接</button>
+      </div>
+    </div>
+  </article>`
+}
+
 export function renderHome(): string {
   const sorted = [...projects].sort((a, b) => Number(!!b.featured) - Number(!!a.featured))
   const live = projects.filter(p => p.status === 'live').length
@@ -81,7 +121,7 @@ export function renderHome(): string {
     <header class="topbar">
       <div class="frame nav-inner">
         <a class="brand" href="#home" aria-label="${esc(profile.siteName)} 首页"><span class="brand-symbol">${icon('orbit')}</span><span>${brand}</span></a>
-        <nav class="section-nav" aria-label="站内导航"><a href="#projects">作品库</a><a href="#videos">视频作品</a><a href="#about">关于实验室</a></nav>
+        <nav class="section-nav" aria-label="站内导航"><a href="#projects">作品库</a><a href="#videos">视频作品</a><a href="#decks">PPT 作品</a><a href="#about">关于实验室</a></nav>
         <div class="nav-tools">
           <a href="#projects" class="total-pill" aria-label="查看全部 ${projects.length} 个作品">${icon('layers')}<span>${projects.length} 个作品</span></a>
           <span class="nav-rule" aria-hidden="true"></span>
@@ -115,6 +155,10 @@ export function renderHome(): string {
         <div class="section-head"><div class="heading-group"><span class="section-line"></span><h2 id="videos-title">视频作品</h2><span class="section-en" lang="en">Selected videos</span></div><span class="result-count">共 ${videos.length} 部精选 · 站内原生播放</span></div>
         <div class="video-grid" id="video-grid">${videos.map(videoCard).join('')}</div>
       </section>
+      <section id="decks" class="deck-section" aria-labelledby="decks-title">
+        <div class="section-head"><div class="heading-group"><span class="section-line"></span><h2 id="decks-title">PPT 作品</h2><span class="section-en" lang="en">Presentation decks</span></div><span class="result-count">共 ${decks.length} 套精选 · 在线放映 &amp; 原件下载</span></div>
+        <div class="deck-list" id="deck-list">${decks.map(deckCard).join('')}</div>
+      </section>
       <section id="about" class="follow-section" aria-labelledby="follow-title">
         <div class="follow-copy"><span class="follow-icon">${icon('orbit')}</span><div><h2 id="follow-title">关注实验室</h2><p>${esc(profile.about)}</p>
           <div class="socials">${configuredSocials.map(s => `<a href="${esc(s.url)}"${s.kind === 'mail' ? '' : ' target="_blank" rel="noopener noreferrer"'}>${icon(s.kind)}${esc(s.label)}${icon('external','tiny-arrow')}</a>`).join('')}</div></div></div>
@@ -144,6 +188,41 @@ export function renderHome(): string {
           <a class="button primary-button" id="video-dialog-related" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
           <button type="button" class="button secondary-button" id="video-dialog-share">${icon('copy')}复制分享链接</button>
         </div>
+      </div>
+    </dialog>
+    <dialog id="deck-dialog" class="deck-dialog" aria-labelledby="deck-dialog-title">
+      <div class="deck-dialog-head">
+        <div class="deck-dialog-title-wrap">
+          <div class="deck-dialog-meta">
+            <span class="deck-dialog-badge" id="deck-dialog-category">PPT 作品</span>
+            <span class="deck-dialog-counter" id="deck-dialog-counter">01 / 11</span>
+          </div>
+          <h3 id="deck-dialog-title"></h3>
+        </div>
+        <div class="deck-dialog-head-tools">
+          <button type="button" class="deck-head-btn" id="deck-dialog-fullscreen" aria-label="全屏放映">${icon('expand')}<span>全屏放映</span></button>
+          <a class="deck-head-btn" id="deck-dialog-download" href="#" download>${icon('download')}<span>下载 PPTX</span></a>
+          <button type="button" class="icon-button video-dialog-close" id="deck-dialog-close" aria-label="关闭 PPT 放映窗口">${icon('close')}</button>
+        </div>
+      </div>
+      <div class="deck-stage" id="deck-stage">
+        <img class="deck-stage-img" id="deck-stage-img" src="" alt="">
+        <button type="button" class="deck-nav-btn deck-nav-prev" id="deck-prev" aria-label="上一页">${icon('chevronLeft')}</button>
+        <button type="button" class="deck-nav-btn deck-nav-next" id="deck-next" aria-label="下一页">${icon('chevronRight')}</button>
+        <span class="deck-kbd-hint" aria-hidden="true">← / → 翻页 · F 全屏 · ESC 退出</span>
+      </div>
+      <div class="deck-dialog-foot">
+        <div class="deck-caption-row">
+          <div class="deck-caption-copy">
+            <span class="deck-slide-chapter" id="deck-slide-chapter"></span>
+            <p class="deck-slide-title" id="deck-slide-title"></p>
+            <p class="deck-slide-caption" id="deck-slide-caption"></p>
+          </div>
+          <div class="deck-caption-actions">
+            <button type="button" class="button secondary-button" id="deck-dialog-share">${icon('copy')}复制分享链接</button>
+          </div>
+        </div>
+        <div class="deck-thumbs" id="deck-thumbs" role="tablist" aria-label="幻灯片目录"></div>
       </div>
     </dialog>`
 }
