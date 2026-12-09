@@ -23,6 +23,7 @@ const paths = {
   bilibili: '<rect x="3" y="6.5" width="18" height="14.5" rx="3"/><path d="m7 3 3 3m7-3-3 3m-7 6h2m6 0h2m-7 3q2 2 4 0"/>',
   xiaohongshu: '<path d="M4 5h11v14H4zM15 8h3l2 2v9h-5M7 9h5m-5 4h5"/>',
   qr: '<path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM14 14h3v3h4m-8 4h4m4-2v2"/>',
+  video: '<rect x="2.8" y="5" width="18.4" height="14" rx="2.6"/><path d="m10 9.2 5.2 2.8L10 14.8z"/>',
 } as const
 
 export type IconName = keyof typeof paths

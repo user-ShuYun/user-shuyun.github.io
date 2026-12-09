@@ -1,6 +1,7 @@
 @import "../visuals/hero.css";
 @import "../visuals/covers.css";
 @import "./gallery.css";
+@import "./videos.css";
 
 :root {
   color-scheme: dark;

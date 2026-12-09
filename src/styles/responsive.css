@@ -8,6 +8,7 @@
   .hero-description { max-width: 30em; font-size: 14px; }
   .card-body { padding: 15px 16px; }
   .is-compact { grid-template-columns: 105px minmax(0,1fr); }
+  .video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
 }
 @media (max-width: 760px) {
   .frame { width: calc(100% - 38px); }
@@ -54,6 +55,13 @@
   .search-box input { width: 100%; font-size: 16px; }
   .search-box kbd { display: none; }
   .project-grid { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .video-section { padding-top: 26px; }
+  .video-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+  .video-dialog { width: 96vw; border-radius: 13px; }
+  .video-dialog-head { padding: 12px 14px; }
+  .video-dialog-foot { padding: 12px 14px 14px; gap: 12px; }
+  .video-dialog-actions { width: 100%; }
+  .video-dialog-actions .button { flex: 1 1 auto; }
   .card-cover { aspect-ratio: 2.55; }
   .card-body, .is-compact .card-body { padding: 15px; }
   .card-body h3 { font-size: 17px; }

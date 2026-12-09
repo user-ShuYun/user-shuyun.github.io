@@ -1,5 +1,6 @@
 import { setupAmbient } from './effects/ambient'
 import { setupSpotlight } from './effects/spotlight'
+import { videos } from './data/videos'
 import { icon } from './ui/icons'
 
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
@@ -117,5 +118,77 @@ function displayLoadTime(): void {
 if (document.readyState === 'complete') window.setTimeout(displayLoadTime)
 else window.addEventListener('load', () => window.setTimeout(displayLoadTime), { once: true })
 
+const videoGrid = byId('video-grid')
+const videoDialog = byId<HTMLDialogElement>('video-dialog')
+const videoPlayer = byId<HTMLVideoElement>('video-player')
+const videoTitle = byId('video-dialog-title')
+const videoCategory = byId('video-dialog-category')
+const videoDuration = byId('video-dialog-duration')
+const videoDesc = byId('video-dialog-desc')
+const videoTags = byId('video-dialog-tags')
+const videoRelated = byId<HTMLAnchorElement>('video-dialog-related')
+const videoShare = byId<HTMLButtonElement>('video-dialog-share')
+const videoMap = new Map(videos.map(item => [item.id, item]))
+let activeVideoShareUrl = ''
+
+function stopVideoPlayer(): void {
+  videoPlayer.pause()
+  videoPlayer.removeAttribute('src')
+  videoPlayer.load()
+}
+
+function openVideo(id: string, autoPlay = true): void {
+  const item = videoMap.get(id)
+  if (!item) return
+  videoTitle.textContent = item.title
+  videoCategory.textContent = item.category
+  videoDuration.textContent = `${item.englishSubtitle.toUpperCase()} · ${item.duration}`
+  videoDesc.textContent = item.description
+  videoTags.replaceChildren(...item.tags.map(tag => {
+    const li = document.createElement('li')
+    li.textContent = tag
+    return li
+  }))
+  if (item.relatedUrl) {
+    videoRelated.hidden = false
+    videoRelated.href = item.relatedUrl
+    videoRelated.innerHTML = `${item.relatedLabel ?? '相关体验'} ${icon('external')}`
+  } else {
+    videoRelated.hidden = true
+    videoRelated.removeAttribute('href')
+  }
+  activeVideoShareUrl = `${window.location.origin}${window.location.pathname}?video=${encodeURIComponent(item.id)}`
+  videoPlayer.poster = item.posterSrc
+  videoPlayer.src = item.videoSrc
+  videoPlayer.currentTime = 0
+  if (!videoDialog.open) videoDialog.showModal()
+  if (autoPlay) {
+    void videoPlayer.play().catch(() => {
+      // Autoplay can be blocked on initial page-load deep links; user can press play manually.
+    })
+  }
+}
+
+document.querySelectorAll<HTMLElement>('[data-play-video]').forEach(trigger => {
+  trigger.addEventListener('click', () => {
+    const id = trigger.dataset.playVideo
+    if (id) openVideo(id, true)
+  })
+})
+byId('video-dialog-close').addEventListener('click', () => videoDialog.close())
+videoDialog.addEventListener('close', stopVideoPlayer)
+videoDialog.addEventListener('click', (event) => {
+  if (event.target === videoDialog) videoDialog.close()
+})
+videoShare.addEventListener('click', () => {
+  if (activeVideoShareUrl) void copyLink(activeVideoShareUrl)
+})
+
+const requestedVideo = new URLSearchParams(window.location.search).get('video')
+if (requestedVideo && videoMap.has(requestedVideo)) {
+  openVideo(requestedVideo, false)
+}
+
 setupSpotlight(grid)
+setupSpotlight(videoGrid)
 setupAmbient(byId<HTMLCanvasElement>('ambient'))
