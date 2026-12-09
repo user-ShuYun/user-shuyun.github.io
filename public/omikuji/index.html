@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF5EA" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="小狐日签" />
+  <meta name="description" content="日系治愈手绘御神签 App：每日一签，摇筒听铃，收获今日宜忌、幸运色、5 分钟转运小行动与小狐狸的温柔护佑。" />
+  <title>小狐日签 · 治愈系御神签</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-512.png" />
+
+  <!-- 优雅衬线与手写感字体（离线时自动降级到本机楷体/宋体） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles/style.css" />
+</head>
+<body>
+  <!-- 柔和日光桌面背景（桌面端模拟手握手机 App，移动端全屏铺满） -->
+  <div class="app-stage">
+    <main class="app-shell" id="appShell">
+      <!-- 飘落樱花瓣与金光粒子层 -->
+      <canvas id="petalCanvas" class="petal-canvas" aria-hidden="true"></canvas>
+
+      <!-- 和纸细微肌理覆盖层 -->
+      <div class="washi-grain" aria-hidden="true"></div>
+
+      <!-- 顶部神社木檐与柔和樱枝装饰 -->
+      <div class="shrine-canopy" aria-hidden="true">
+        <svg viewBox="0 0 430 78" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+          <!-- 暖阳晕光 -->
+          <circle cx="355" cy="14" r="68" fill="url(#sunGlow)" />
+          <!-- 淡墨手绘樱枝 -->
+          <path d="M-8 16 C 48 26, 94 18, 138 36 C 160 45, 182 40, 204 28" stroke="#9B7E68" stroke-width="2.2" stroke-linecap="round" opacity="0.45"/>
+          <path d="M62 24 C 76 38, 92 48, 114 48" stroke="#9B7E68" stroke-width="1.5" stroke-linecap="round" opacity="0.38"/>
+          <!-- 手绘小樱花 -->
+          <g opacity="0.72">
+            <circle cx="48" cy="24" r="6" fill="#F2BCC6"/>
+            <circle cx="53" cy="28" r="5" fill="#F7D2D9"/>
+            <circle cx="48" cy="26" r="2" fill="#E3A857"/>
+            <circle cx="118" cy="46" r="5.5" fill="#F2BCC6"/>
+            <circle cx="123" cy="42" r="4.5" fill="#F9DCE2"/>
+            <circle cx="120" cy="45" r="1.8" fill="#E3A857"/>
+            <circle cx="182" cy="34" r="4.5" fill="#F2BCC6"/>
+            <circle cx="186" cy="31" r="3.5" fill="#F8D8DE"/>
+          </g>
+          <!-- 右侧抹茶小叶 -->
+          <path d="M352 12 C 366 26, 388 30, 412 22" stroke="#85A17D" stroke-width="1.8" stroke-linecap="round" opacity="0.5"/>
+          <ellipse cx="372" cy="25" rx="9" ry="4.2" transform="rotate(-18 372 25)" fill="#A5BE9B" opacity="0.55"/>
+          <ellipse cx="398" cy="26" rx="8" ry="3.8" transform="rotate(14 398 26)" fill="#8CA884" opacity="0.5"/>
+          <defs>
+            <radialGradient id="sunGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(355 14) rotate(90) scale(68)">
+              <stop stop-color="#F7DF9E" stop-opacity="0.55"/>
+              <stop offset="1" stop-color="#F7DF9E" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <!-- 顶部导航栏 -->
+      <header class="top-bar">
+        <div class="brand-block">
+          <div class="brand-title-row">
+            <span class="brand-seal" aria-hidden="true">狐</span>
+            <h1 class="brand-name">小狐日签</h1>
+          </div>
+          <p class="date-subtitle" id="dateSubtitle">载入今日晴光…</p>
+        </div>
+
+        <div class="top-actions">
+          <button class="icon-btn" id="btnSound" type="button" aria-label="切换音效" title="音效开关">
+            <svg class="icon-svg" id="iconSoundOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <svg class="icon-svg hidden" id="iconSoundOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              <path d="M18.63 13A17.89 17.89 0 0 1 18 8"/>
+              <path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/>
+              <path d="M18 8a6 6 0 0 0-9.33-5"/>
+              <line x1="2" y1="2" x2="22" y2="22"/>
+            </svg>
+          </button>
+
+          <button class="pill-action-btn" id="btnToolbox" type="button" aria-label="打开小狐狸签簿与试抽箱" title="试抽箱与签簿">
+            <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+              <path d="M9 7h6"/>
+              <path d="M9 11h4"/>
+            </svg>
+            <span>签簿·试抽</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ==================== 视图一：神社摇签主页 ==================== -->
+      <section class="view view-shrine active" id="viewShrine" aria-label="每日摇签">
+        <!-- 小狐狸对话框 -->
+        <div class="fox-speech-card">
+          <p class="fox-speech-text" id="foxGreeting">早安呀～ 静下心默念今天的小愿望，摇摇签筒吧。</p>
+        </div>
+
+        <!-- 心境选择标签（先选心境，再求签） -->
+        <div class="topic-pills" id="topicPills" role="tablist" aria-label="选择求签心境">
+          <!-- JS 动态渲染 -->
+        </div>
+
+        <!-- 核心手绘互动舞台：水彩小狐狸 + 六角杉木签筒 -->
+        <div class="shrine-stage" id="shrineStage">
+          <!-- 暖阳背光环与蓄力进度圈 -->
+          <div class="stage-halo" aria-hidden="true"></div>
+          <svg class="charge-ring-svg" viewBox="0 0 260 260" aria-hidden="true">
+            <circle class="charge-ring-track" cx="130" cy="130" r="118" />
+            <circle class="charge-ring-fill" id="chargeRingFill" cx="130" cy="130" r="118" />
+          </svg>
+
+          <!-- 水彩手绘小狐狸神使 -->
+          <div class="fox-mascot-wrap" id="foxMascotWrap">
+            <img src="./assets/fox-mascot.png" alt="微笑的小白狐狸神社神使" class="fox-mascot-img" draggable="false" />
+          </div>
+
+          <!-- 可交互六角木签筒 -->
+          <div class="cylinder-wrap" id="cylinderWrap" role="button" tabindex="0" aria-label="长按或点击摇动御神签筒">
+            <!-- 即将滑出的那支幸运竹签 -->
+            <div class="emerging-stick" id="emergingStick" aria-hidden="true">
+              <span class="stick-tip"></span>
+              <span class="stick-num" id="emergingStickNum">第一签</span>
+            </div>
+
+            <!-- 精细手绘感 SVG 六角杉木签筒 -->
+            <svg class="cylinder-svg" viewBox="0 0 180 245" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="woodLeft" x1="34" y1="68" x2="72" y2="215" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#E7C294"/>
+                  <stop offset="1" stop-color="#D4A36E"/>
+                </linearGradient>
+                <linearGradient id="woodCenter" x1="68" y1="74" x2="118" y2="225" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#DFB17B"/>
+                  <stop offset="0.55" stop-color="#CE9961"/>
+                  <stop offset="1" stop-color="#C08850"/>
+                </linearGradient>
+                <linearGradient id="woodRight" x1="114" y1="70" x2="148" y2="214" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#C78F59"/>
+                  <stop offset="1" stop-color="#AB7342"/>
+                </linearGradient>
+                <linearGradient id="stickWood" x1="0" y1="0" x2="1" y2="0">
+                  <stop stop-color="#F6DFB5"/>
+                  <stop offset="1" stop-color="#DFBC84"/>
+                </linearGradient>
+              </defs>
+
+              <!-- 地面柔影 -->
+              <ellipse cx="92" cy="229" rx="54" ry="11" fill="#8D7156" opacity="0.18"/>
+
+              <!-- 筒内多支竹签（摇晃时各自微动） -->
+              <g class="sticks-cluster" id="sticksCluster">
+                <g class="cluster-stick s1">
+                  <rect x="61" y="24" width="9" height="62" rx="4" transform="rotate(-11 61 24)" fill="url(#stickWood)" stroke="#8B6342" stroke-width="1.3"/>
+                  <rect x="61.5" y="24.5" width="8" height="10" rx="3" transform="rotate(-11 61 24)" fill="#D45B49" opacity="0.88"/>
+                </g>
+                <g class="cluster-stick s2">
+                  <rect x="76" y="16" width="9" height="68" rx="4" transform="rotate(-4 76 16)" fill="url(#stickWood)" stroke="#8B6342" stroke-width="1.3"/>
+                  <rect x="76.5" y="16.5" width="8" height="10" rx="3" transform="rotate(-4 76 16)" fill="#D45B49" opacity="0.9"/>
+                </g>
+                <g class="cluster-stick s3">
+                  <rect x="91" y="14" width="9" height="70" rx="4" transform="rotate(3 91 14)" fill="url(#stickWood)" stroke="#8B6342" stroke-width="1.3"/>
+                  <rect x="91.5" y="14.5" width="8" height="10" rx="3" transform="rotate(3 91 14)" fill="#E3AA4D" opacity="0.92"/>
+                </g>
+                <g class="cluster-stick s4">
+                  <rect x="106" y="21" width="9" height="64" rx="4" transform="rotate(10 106 21)" fill="url(#stickWood)" stroke="#8B6342" stroke-width="1.3"/>
+                  <rect x="106.5" y="21.5" width="8" height="10" rx="3" transform="rotate(10 106 21)" fill="#D45B49" opacity="0.85"/>
+                </g>
+                <g class="cluster-stick s5">
+                  <rect x="83" y="25" width="8.5" height="60" rx="4" transform="rotate(-1 83 25)" fill="#F3D9AA" stroke="#8B6342" stroke-width="1.2"/>
+                </g>
+              </g>
+
+              <!-- 六角木筒口部内暗影 -->
+              <polygon points="44,72 68,60 112,60 136,72 114,83 66,83" fill="#6F4C30" stroke="#7A5235" stroke-width="1.8" stroke-linejoin="round"/>
+              <polygon points="50,72 70,63 110,63 130,72 111,80 69,80" fill="#503520"/>
+
+              <!-- 六角木筒左面 -->
+              <polygon points="44,72 66,83 69,221 48,209" fill="url(#woodLeft)" stroke="#7A5235" stroke-width="1.9" stroke-linejoin="round"/>
+              <!-- 六角木筒正面 -->
+              <polygon points="66,83 114,83 111,221 69,221" fill="url(#woodCenter)" stroke="#7A5235" stroke-width="1.9" stroke-linejoin="round"/>
+              <!-- 六角木筒右面 -->
+              <polygon points="114,83 136,72 132,209 111,221" fill="url(#woodRight)" stroke="#7A5235" stroke-width="1.9" stroke-linejoin="round"/>
+
+              <!-- 细微木纹手绘线 -->
+              <path d="M55 92 Q 57 148 56 198" stroke="#9C6E42" stroke-width="1" stroke-linecap="round" opacity="0.35"/>
+              <path d="M123 94 Q 121 150 122 197" stroke="#80532F" stroke-width="1" stroke-linecap="round" opacity="0.35"/>
+
+              <!-- 底部收边木托 -->
+              <polygon points="47,203 69,215 111,215 133,203 132,211 111,223 69,223 48,211" fill="#A97242" stroke="#7A5235" stroke-width="1.7" stroke-linejoin="round"/>
+
+              <!-- 红白神社水引装饰绳 -->
+              <path d="M46 105 L67 115 L113 115 L134 105" stroke="#D25241" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M46 108.5 L67 118.5 L113 118.5 L134 108.5" stroke="#FAF4E8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- 水引小蝴蝶结 -->
+              <circle cx="90" cy="116" r="5" fill="#E3AA4D" stroke="#7A5235" stroke-width="1.3"/>
+              <path d="M86 117 C 76 112, 74 123, 85 119" stroke="#D25241" stroke-width="2" fill="none"/>
+              <path d="M94 117 C 104 112, 106 123, 95 119" stroke="#D25241" stroke-width="2" fill="none"/>
+
+              <!-- 正面和纸竖贴「御神籤」 -->
+              <rect x="75" y="128" width="30" height="76" rx="4" fill="#FCF7EB" stroke="#8C6747" stroke-width="1.4"/>
+              <rect x="78" y="131" width="24" height="70" rx="2" fill="none" stroke="#D25241" stroke-width="0.9" opacity="0.65"/>
+              <text x="90" y="150" text-anchor="middle" fill="#463529" font-size="14" font-family="'Noto Serif SC', 'Kaiti SC', serif" font-weight="700">御</text>
+              <text x="90" y="170" text-anchor="middle" fill="#463529" font-size="14" font-family="'Noto Serif SC', 'Kaiti SC', serif" font-weight="700">神</text>
+              <text x="90" y="190" text-anchor="middle" fill="#463529" font-size="14" font-family="'Noto Serif SC', 'Kaiti SC', serif" font-weight="700">籤</text>
+              <!-- 底部极小朱印 -->
+              <rect x="85.5" y="194" width="9" height="5" rx="1" fill="#D25241" opacity="0.8"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 摇签操作区 -->
+        <div class="shrine-controls">
+          <button class="draw-btn" id="btnDraw" type="button">
+            <span class="draw-btn-inner">
+              <span class="draw-btn-icon" aria-hidden="true">✦</span>
+              <span class="draw-btn-label" id="btnDrawLabel">长按摇签 · 或轻点抽签</span>
+            </span>
+          </button>
+
+          <p class="shrine-hint" id="shrineHint">轻点自动摇签，长按可亲手蓄力摇筒，也可摇晃手机</p>
+
+          <!-- 若今日已经抽过签，提供一键直达今日签文入口 -->
+          <button class="today-shortcut hidden" id="btnViewToday" type="button">
+            <span class="today-shortcut-dot"></span>
+            <span id="todayShortcutText">查看今日已抽签文 →</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== 视图二：御神签结果展开页 ==================== -->
+      <section class="view view-fortune" id="viewFortune" aria-label="今日御神签结果" aria-hidden="true">
+        <article class="fortune-paper" id="fortunePaper">
+          <!-- 化煞转运时的暖阳光波覆盖层 -->
+          <div class="purify-glow-wave" id="purifyGlowWave" aria-hidden="true"></div>
+
+          <!-- 化煞后贴上的手绘水彩御守贴纸 -->
+          <div class="omamori-stamp" id="omamoriStamp" aria-hidden="true">
+            <img src="./assets/omamori-charm.png" alt="小狐狸转运御守贴纸" class="omamori-stamp-img" />
+            <span class="omamori-stamp-ribbon">小狐护佑</span>
+          </div>
+
+          <!-- 纸签顶部神社眉栏 -->
+          <div class="paper-header">
+            <span class="paper-shrine-name">小狐神社 · 御神籤</span>
+            <span class="paper-number" id="resNumber">第一签</span>
+          </div>
+
+          <!-- 签级朱印与诗意主题 -->
+          <div class="paper-hero">
+            <div class="luck-crest" id="resLuckCrest">
+              <span class="luck-level" id="resLevel">大吉</span>
+              <span class="luck-sub" id="resLevelTag">上上之喜</span>
+            </div>
+
+            <div class="paper-verse-box">
+              <h2 class="fortune-title" id="resTitle">晴光入怀，好事将近</h2>
+              <p class="fortune-poem" id="resPoem">春风绕过长廊角，
+满树樱花正为你开。</p>
+            </div>
+          </div>
+
+          <!-- 抽到下签时的「一键化煞 / 贴转运符」彩蛋互动区 -->
+          <div class="purify-panel hidden" id="purifyPanel">
+            <div class="purify-panel-top">
+              <img src="./assets/omamori-charm.png" alt="" class="purify-preview-charm" />
+              <div class="purify-copy">
+                <p class="purify-heading">哎呀，今天有一朵调皮的小乌云</p>
+                <p class="purify-desc">不用担心！请小狐狸帮你贴上一枚手绘转运御守，把小逆风一键化成平安好运吧。</p>
+              </div>
+            </div>
+            <button class="purify-btn" id="btnPurify" type="button">
+              <span class="purify-btn-sparkle" aria-hidden="true">✦</span>
+              <span>贴上小狐转运符 · 一键化煞</span>
+            </button>
+          </div>
+
+          <!-- 小狐狸温柔解签 -->
+          <div class="whisper-box">
+            <div class="whisper-avatar">
+              <img src="./assets/fox-mascot.png" alt="小狐狸" />
+            </div>
+            <div class="whisper-content">
+              <div class="whisper-label-row">
+                <span class="whisper-label">小狐狸的温柔解签</span>
+                <span class="whisper-topic-tag" id="resTopicTag">今日综合</span>
+              </div>
+              <p class="whisper-text" id="resWhisper"></p>
+            </div>
+          </div>
+
+          <!-- 四维小运势指数 -->
+          <div class="scores-strip" id="resScores">
+            <!-- JS 动态渲染 -->
+          </div>
+
+          <!-- 现代版「今日宜 & 忌」 -->
+          <div class="almanac-grid">
+            <div class="almanac-col almanac-yi">
+              <div class="almanac-head">
+                <span class="almanac-badge yi-badge">宜</span>
+                <span class="almanac-title">今日温柔宜做</span>
+              </div>
+              <ul class="almanac-list" id="resYiList"></ul>
+            </div>
+            <div class="almanac-col almanac-ji">
+              <div class="almanac-head">
+                <span class="almanac-badge ji-badge">忌</span>
+                <span class="almanac-title">今日悄悄避开</span>
+              </div>
+              <ul class="almanac-list" id="resJiList"></ul>
+            </div>
+          </div>
+
+          <!-- 今日幸运色（真实色块）+ 幸运小物 -->
+          <div class="lucky-row">
+            <div class="lucky-card lucky-color-card">
+              <span class="lucky-swatch" id="resColorSwatch" aria-hidden="true"></span>
+              <div class="lucky-meta">
+                <span class="lucky-meta-label">今日幸运色</span>
+                <strong class="lucky-meta-value" id="resColorName">樱饼粉</strong>
+                <span class="lucky-meta-desc" id="resColorDesc">柔软又自带好运气场</span>
+              </div>
+            </div>
+            <div class="lucky-card lucky-item-card">
+              <span class="lucky-item-icon" aria-hidden="true">✿</span>
+              <div class="lucky-meta">
+                <span class="lucky-meta-label">幸运小物</span>
+                <strong class="lucky-meta-value" id="resLuckyItem">温热的陶土马克杯</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- 今日 5 分钟转运小行动（可勾选打卡） -->
+          <div class="micro-action-card" id="microActionCard">
+            <div class="micro-action-header">
+              <span class="micro-action-badge">✦ 今日 5 分钟转运小行动</span>
+              <span class="micro-action-status" id="microActionStatus">点一下打卡</span>
+            </div>
+            <button class="micro-action-btn" id="btnMicroAction" type="button" aria-pressed="false">
+              <span class="micro-check-circle" id="microCheckCircle" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none">
+                  <path d="M4.5 10.5L8.2 14.2L15.5 6.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="micro-action-text" id="resMicroAction"></span>
+            </button>
+            <p class="micro-cheer hidden" id="microCheerText">太棒啦！小狐狸替你记下这份小好运，今天一定会顺顺当当的 ✿</p>
+          </div>
+        </article>
+
+        <!-- 底部操作栏 -->
+        <div class="fortune-footer-actions">
+          <button class="secondary-btn" id="btnBackShrine" type="button">← 回到签筒</button>
+          <button class="secondary-btn" id="btnCopyFortune" type="button">复制今日签文</button>
+          <button class="ghost-accent-btn" id="btnRedrawQuick" type="button">再摇一签</button>
+        </div>
+      </section>
+
+      <!-- ==================== 底部抽屉：小狐狸试抽箱与历史签簿 ==================== -->
+      <div class="sheet-backdrop hidden" id="sheetBackdrop" aria-hidden="true">
+        <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+          <div class="sheet-handle" aria-hidden="true"></div>
+          <div class="sheet-header">
+            <h3 class="sheet-title" id="sheetTitle">小狐狸的签簿与试抽箱</h3>
+            <button class="sheet-close" id="btnCloseSheet" type="button" aria-label="关闭">✕</button>
+          </div>
+
+          <div class="sheet-section">
+            <p class="sheet-section-label">互动体验工具</p>
+            <div class="sheet-action-grid">
+              <button class="sheet-card-btn" id="btnTestRedraw" type="button">
+                <span class="sheet-btn-emoji">🎋</span>
+                <span>
+                  <strong>重新摇一签</strong>
+                  <small>不限次数体验摇签动效</small>
+                </span>
+              </button>
+              <button class="sheet-card-btn highlight" id="btnTestUnlucky" type="button">
+                <span class="sheet-btn-emoji">☁️</span>
+                <span>
+                  <strong>试抽「逆风签」</strong>
+                  <small>马上体验贴转运符一键化煞</small>
+                </span>
+              </button>
+              <button class="sheet-card-btn" id="btnEnableMotion" type="button">
+                <span class="sheet-btn-emoji">📱</span>
+                <span>
+                  <strong id="motionBtnTitle">开启手机摇一摇</strong>
+                  <small id="motionBtnSub">晃动手机即可物理摇出竹签</small>
+                </span>
+              </button>
+              <button class="sheet-card-btn" id="btnSheetSound" type="button">
+                <span class="sheet-btn-emoji">🔔</span>
+                <span>
+                  <strong id="sheetSoundTitle">神社音效：已开启</strong>
+                  <small>竹签碰撞与金铃清音</small>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="sheet-section">
+            <div class="sheet-section-row">
+              <p class="sheet-section-label">最近抽过的签</p>
+              <span class="sheet-count" id="historyCount">0 支</span>
+            </div>
+            <div class="history-list" id="historyList">
+              <!-- JS 动态渲染 -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 轻提示 Toast -->
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script src="./data/fortunes.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

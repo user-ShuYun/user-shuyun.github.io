@@ -144,7 +144,72 @@ function clip(): string {
     <g fill="none" stroke="#ecc9b7" stroke-width="1.5" opacity=".8"><path d="M184 56V44h12m173 105v13h-12m21-98h9m-4.5-4.5v9M173 146h7m-3.5-3.5v7"/></g>`
 }
 
-const templates: Readonly<Record<string, () => string>> = { race: racing, vault, pulse, clip }
+function omikuji(): string {
+  return `<defs>
+    <radialGradient id="@shrine-sky" cx="56%" cy="38%" r="76%">
+      <stop stop-color="#5d333c"/><stop offset=".52" stop-color="#33202d"/><stop offset="1" stop-color="#1c1522"/></radialGradient>
+    <radialGradient id="@lantern-glow">
+      <stop stop-color="#ffe5a6" stop-opacity=".82"/><stop offset=".45" stop-color="#f0926e" stop-opacity=".28"/><stop offset="1" stop-color="#d25241" stop-opacity="0"/></radialGradient>
+    <linearGradient id="@wood-a" x1="0" y1="0" x2=".9" y2="1">
+      <stop stop-color="#f0c892"/><stop offset="1" stop-color="#c98e57"/></linearGradient>
+    <linearGradient id="@wood-b" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#d49961"/><stop offset="1" stop-color="#9e6639"/></linearGradient>
+    <linearGradient id="@stick-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fff4cc"/><stop offset="1" stop-color="#e3a94f"/></linearGradient>
+    <pattern id="@washi-dots" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r=".7" fill="#ffd9c4" opacity=".14"/></pattern>
+  </defs>
+  <path d="M0 0h560v212H0z" fill="url(#@shrine-sky)"/>
+  <path d="M0 0h560v212H0z" fill="url(#@washi-dots)"/>
+  <ellipse cx="290" cy="96" rx="188" ry="92" fill="url(#@lantern-glow)"/>
+  <circle cx="316" cy="76" r="44" fill="#ffe7b5" opacity=".88"/>
+  <g fill="#743439" opacity=".62">
+    <path d="M0 156q92-36 188-12t194-18 178 16v70H0Z"/>
+  </g>
+  <g opacity=".72">
+    <path d="M126 62q78 10 156 0l6 10q-84 10-168 0Z" fill="#c94f40"/>
+    <path d="M142 78h124v8H142Z" fill="#b34235"/>
+    <path d="M161 72h11v96h-11Zm75 0h11v96h-11Z" fill="#9c382f"/>
+    <rect x="199" y="71" width="11" height="16" rx="2" fill="#e6b05c"/>
+  </g>
+  <g transform="translate(268 48)">
+    <ellipse cx="52" cy="138" rx="68" ry="12" fill="#170f1a" opacity=".45"/>
+    <g class="lab-cover-omikuji-stick">
+      <rect x="47" y="-8" width="11" height="58" rx="4" transform="rotate(6 52 20)" fill="url(#@stick-gold)" stroke="#8c5a32" stroke-width="1.2"/>
+      <rect x="48" y="-7" width="9" height="9" rx="2.5" transform="rotate(6 52 20)" fill="#d65442"/>
+    </g>
+    <g fill="#efd19b" stroke="#855a36" stroke-width="1.1">
+      <rect x="33" y="10" width="8" height="40" rx="3" transform="rotate(-11 33 10)"/>
+      <rect x="63" y="13" width="8" height="38" rx="3" transform="rotate(13 63 13)"/>
+    </g>
+    <polygon points="22,42 38,34 68,34 84,42 69,49 37,49" fill="#5b3922" stroke="#7d5031" stroke-width="1.3"/>
+    <polygon points="22,42 37,49 39,134 25,126" fill="url(#@wood-a)" stroke="#6d4327" stroke-width="1.3" stroke-linejoin="round"/>
+    <polygon points="37,49 69,49 67,134 39,134" fill="url(#@wood-a)" stroke="#6d4327" stroke-width="1.3" stroke-linejoin="round"/>
+    <polygon points="69,49 84,42 81,126 67,134" fill="url(#@wood-b)" stroke="#6d4327" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M23 64l15 7h30l15-7" fill="none" stroke="#d85443" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M23 67l15 7h30l15-7" fill="none" stroke="#fff6e6" stroke-width="1.4" stroke-linecap="round"/>
+    <rect x="44" y="79" width="18" height="44" rx="2.5" fill="#fdf6e7" stroke="#8c6240" stroke-width="1.1"/>
+    <path d="M53 88v24" stroke="#5b4333" stroke-width="1.6" stroke-dasharray="4 3" stroke-linecap="round"/>
+    <circle cx="53" cy="117" r="2.2" fill="#d85443"/>
+  </g>
+  <g transform="translate(362 96)">
+    <path d="M40 62c18 0 28-14 25-32-2 10-9 15-16 14 2-9-3-18-11-22l-5-17-9 12a18 18 0 0 0-12 0L3 5l-4 17c-8 6-11 16-7 25 3 8 11 15 24 15Z" fill="#fff7ea" stroke="#8b654b" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M6 12l2 8 6-5Zm26 0-2 8-6-5Z" fill="#f2b5bf"/>
+    <path d="M10 31q3-3 6 0m10 0q3-3 6 0" fill="none" stroke="#594032" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="21" cy="35" r="1.7" fill="#594032"/>
+    <path d="M12 43q9 5 18 0l2 9q-11 4-22 0Z" fill="#dc5a47"/>
+    <circle cx="21" cy="46" r="3" fill="#efc05a" stroke="#7d5232" stroke-width="1"/>
+  </g>
+  <g class="lab-cover-petals">
+    <ellipse cx="118" cy="48" rx="6" ry="3.2" transform="rotate(-24 118 48)" fill="#f8c3ce" opacity=".82"/>
+    <ellipse cx="222" cy="36" rx="5.5" ry="2.8" transform="rotate(18 222 36)" fill="#ffd8df" opacity=".78"/>
+    <ellipse cx="436" cy="58" rx="6.2" ry="3.1" transform="rotate(-16 436 58)" fill="#f8c3ce" opacity=".85"/>
+    <ellipse cx="468" cy="128" rx="5" ry="2.6" transform="rotate(28 468 128)" fill="#f5b8c5" opacity=".76"/>
+    <path d="m256 42 1.2 3.6 3.6 1.2-3.6 1.2-1.2 3.6-1.2-3.6-3.6-1.2 3.6-1.2Zm154 8 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" fill="#ffe5a0" opacity=".9"/>
+  </g>`
+}
+
+const templates: Readonly<Record<string, () => string>> = { race: racing, vault, omikuji, pulse, clip }
 
 export function projectCover(template: string, instanceId = template): string {
   const name = Object.prototype.hasOwnProperty.call(templates, template) ? template : 'generic'

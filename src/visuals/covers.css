@@ -9,7 +9,9 @@
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .lab-cover-shield,
   .lab-cover-paper,
-  .lab-cover-pulse {
+  .lab-cover-pulse,
+  .lab-cover-omikuji-stick,
+  .lab-cover-petals {
     transition: transform 650ms cubic-bezier(.2, .75, .25, 1);
     transform-box: fill-box;
     transform-origin: center;
@@ -17,6 +19,13 @@
   .project-card:hover .lab-cover-shield,
   .project-card:focus-within .lab-cover-shield {
     transform: translateY(-4px);
+  }
+  .project-card:hover .lab-cover-omikuji-stick,
+  .project-card:focus-within .lab-cover-omikuji-stick {
+    transform: translateY(-9px) rotate(4deg);
+  }
+  .project-card:hover .lab-cover-petals {
+    transform: translate(5px, -3px);
   }
   .project-card:hover .lab-cover-paper {
     transform: translateY(-3px) rotate(2deg);

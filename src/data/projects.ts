@@ -1,5 +1,5 @@
 export type ProjectStatus = 'live' | 'building' | 'planned'
-export type Cover = 'race' | 'vault' | 'pulse' | 'clip' | 'generic'
+export type Cover = 'race' | 'vault' | 'omikuji' | 'pulse' | 'clip' | 'generic'
 
 export interface Project {
   id: string
@@ -41,6 +41,19 @@ export const projects: Project[] = [
     url: 'https://user-shuyun.github.io/LocalVault/', // 可随时替换为实际发布路径。
     accent: '#10B981',
     template: 'vault',
+    featured: true,
+  },
+  {
+    id: 'omikuji',
+    title: '小狐日签 · 日系治愈御神签',
+    englishSubtitle: 'Daily omikuji',
+    description: '摇筒听铃，抽一支今天的温柔签文。附今日宜忌、幸运色、5 分钟微动作与下签一键化煞符。',
+    category: '治愈轻应用',
+    tags: ['长按 / 摇一摇抽签', '离线神社音效', '今日宜忌幸运色', '5 分钟微动作', '下签一键化煞'],
+    status: 'live',
+    url: 'https://user-shuyun.github.io/omikuji/',
+    accent: '#E06450',
+    template: 'omikuji',
     featured: true,
   },
   {

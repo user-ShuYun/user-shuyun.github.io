@@ -1,0 +1,26 @@
+{
+  "name": "小狐日签 · 治愈系御神签",
+  "short_name": "小狐日签",
+  "description": "日系治愈手绘御神签 App：摇筒听铃，收获今日宜忌、幸运色、5 分钟转运小行动与小狐狸的温柔护佑。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF5EA",
+  "theme_color": "#FAF5EA",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
