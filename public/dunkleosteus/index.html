@@ -22,16 +22,153 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
---><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="model-sha256" content="74a8cdd5f82b82be4ff5ef116bfe701886460ad9f3c47b47a6436dfd615ea5a5"><meta name="model-url" content="./dunkleosteus.glb"><title>邓氏鱼 · 动态模型 · 沧海纪元</title><style>
-:root{color-scheme:dark;--bg:#091b25;--text:#deebe6;--muted:#99b6c0;--line:#9ebdbb30;--accent:#a7cfb6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:13px/1.6 "Microsoft YaHei UI","Microsoft YaHei",sans-serif}#stage{position:fixed;inset:0 290px 0 0}canvas{display:block;touch-action:none}header{position:fixed;left:32px;top:28px;pointer-events:none;max-width:calc(100% - 340px)}.brand{font-size:10px;letter-spacing:4px;color:#ceb993}h1{font-size:30px;font-weight:500;letter-spacing:3px;margin:10px 0 5px}.badge{font-size:12px;color:#c7d4ad}#live-status{font-size:11px;color:var(--muted);margin-top:12px}.filename{font-size:11px;color:#7f9da6;margin-top:4px;overflow-wrap:anywhere}aside{position:fixed;right:0;top:0;bottom:0;width:290px;padding:27px 22px;background:#102832;border-left:1px solid var(--line);overflow-y:auto}.label{font-size:11px;color:var(--muted);letter-spacing:2px;margin:0 0 10px}.section{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:20px}.buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}button{background:#153541;border:1px solid #68899544;border-radius:8px;padding:9px 4px;color:var(--text);font:inherit;font-size:12px;cursor:pointer}button:hover,button.active{border-color:#a7cfb677;background:#2b4d48}button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.modes{grid-template-columns:repeat(3,minmax(0,1fr))}.stat{display:flex;justify-content:space-between;gap:10px;margin:7px 0;font-size:12px;color:var(--muted)}.stat strong{font-weight:500;color:var(--text)}.textures{font-size:10px;color:#809ea8;line-height:1.8;margin-top:11px}.hint{font-size:11px;color:#7f9da6;line-height:1.9}.hint a{color:#b9d5c8}footer{position:fixed;left:32px;bottom:23px;font-size:11px;color:#b0c8cf;pointer-events:none}.static-note{color:#829ea8;font-size:10px;margin-top:6px}#status{position:fixed;left:calc((100% - 290px)/2);top:50%;transform:translate(-50%,-50%);padding:20px 24px;border:1px solid var(--line);border-radius:12px;background:#112d38e8;max-width:80vw}#status.loaded{display:none}#status.error{color:#ffc2a9}@media(max-width:850px){aside{width:225px;padding:20px 14px}#stage{right:225px}header{max-width:calc(100% - 260px);left:20px;top:20px}h1{font-size:23px}.brand{letter-spacing:1px}footer{left:20px;max-width:calc(100% - 250px)}#status{left:calc((100% - 225px)/2)}}@media(max-width:600px){#stage{inset:0 0 200px 0}aside{top:auto;left:0;width:100%;height:200px;display:flex;gap:18px;overflow:auto;padding:14px;border-left:0;border-top:1px solid var(--line)}.section{flex:0 0 180px;margin:0;border-bottom:0;padding:0}.stats{flex-basis:160px}aside>.hint{flex:0 0 200px;margin:0}header{max-width:90%;left:16px;top:14px}h1{font-size:21px;margin:7px 0 4px}#live-status,.filename{display:none}footer{left:16px;bottom:214px;max-width:95%}.static-note{display:none}#status{left:50%;top:40%}}
-select,input{font:inherit}select{width:100%;background:#153541;color:var(--text);border:1px solid #68899566;border-radius:8px;padding:10px}#play{width:100%;margin-top:8px}.speed-label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:12px}input[type=range]{width:100%;accent-color:var(--accent)}aside{padding-top:20px;padding-bottom:20px}.section{padding-bottom:14px;margin-bottom:14px}.label{margin-bottom:8px}.quality a{display:block;text-decoration:none;color:#adc7ce;border:1px solid #68899544;border-radius:7px;padding:6px 9px;font-size:11px;margin-bottom:5px}.quality a.selected{color:#d9edce;background:#294740;border-color:#a7cfb655}
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#040d14">
+  <meta name="model-sha256" content="74a8cdd5f82b82be4ff5ef116bfe701886460ad9f3c47b47a6436dfd615ea5a5">
+  <meta name="model-url" content="./dunkleosteus.glb">
+  <title>邓氏鱼 · 动态骨骼展厅 · 沧海纪元</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./viewer-ui.css">
+</head>
+<body>
+  <!-- 全屏 3D 深海展厅舞台 -->
+  <main id="stage"></main>
 
-.home-link{display:inline-block;margin-bottom:9px;font-size:12px;color:#b9d5c8;pointer-events:auto;text-underline-offset:3px}
-</style></head><body><main id="stage"></main><header><a class="home-link" href="../#projects">← 返回作品库</a><div class="brand">沧海纪元 · OCEAN EPOCHS</div><h1>邓氏鱼 · 动态模型</h1><div class="badge">14 根骨骼 · 5 组独立动作</div><div id="live-status">正在载入骨骼与动作…</div><div class="filename">邓氏鱼-动态.glb</div></header><aside>
-<section class="section"><label class="label" for="animation" style="display:block">动作预览</label><select id="animation"><option>正在载入…</option></select><button id="play" aria-pressed="false">暂停动作</button><label class="speed-label" for="speed"><span>播放速度</span><span id="speed-value">1.0×</span></label><input id="speed" type="range" min="0.25" max="2" step="0.25" value="1"></section>
-<section class="section quality"><p class="label">模型精度</p><a href="./" class="selected">标准版 · 13.3 MB</a><a href="./full.html" class="">完整精度 · 77.6 MB</a><p class="hint" style="margin:7px 0 0">当前：标准版。切换后加载所选模型。</p></section>
-<section class="section"><p class="label">观察角度</p><div class="buttons"><button data-view="perspective" class="active">立体视角</button><button data-view="side">侧面</button><button data-view="front">轴向正面</button><button data-view="back">轴向背面</button><button data-view="top">背部俯视</button><button data-view="belly">腹部仰视</button></div></section>
-<section class="section"><p class="label">表面检查</p><div class="buttons modes"><button data-mode="texture" class="active">纹理</button><button data-mode="grey">灰模</button><button data-mode="wire">线框</button></div><div class="buttons" style="margin-top:9px"><button id="rotate">自动环绕</button><button id="reset">重置视角</button></div></section>
-<section class="section stats"><p class="label">文件中的实际数据</p><div class="stat"><span>三角面</span><strong id="triangles">240,000</strong></div><div class="stat"><span>材质</span><strong id="materials">1</strong></div><div class="stat"><span>贴图</span><strong id="textures">1</strong></div><div class="stat"><span>蒙皮 / 动作</span><strong>1 / 5</strong></div><div class="textures">图 1 · 4096 × 4096</div></section>
-<p class="hint">游动、冲刺、捕食和转向均播放模型内的骨骼动作。自动环绕仅转动观察视角。<br>Tripo 网格经本地绑定与动画制作，仍可继续调整权重与动作。<br><a href="./model-report.json" target="_blank" rel="noopener">查看模型检查报告 ↗</a></p></aside>
-<footer>左键拖动旋转 · 滚轮缩放 · 右键拖动平移<div class="static-note">动作可切换、暂停及调速 · 可绕模型观察 360°</div></footer><div id="status" role="status">正在准备骨骼动画预览…</div><script id="inspection" type="application/json">{"source":"Tripo mesh with locally authored skeleton and animation","sourceFile":"dunkleosteus.glb","generated":"2026-11-08T05:07:20.515Z","sha256":"74a8cdd5f82b82be4ff5ef116bfe701886460ad9f3c47b47a6436dfd615ea5a5","bytes":13276184,"geometry":{"meshes":1,"primitives":1,"vertices":129020,"triangles":240000,"meshStats":[{"index":0,"triangles":240000,"vertices":129020}],"bounds":{"min":[-0.7800067663192749,-0.27981266379356384,-0.3608435392379761],"max":[0.7800066471099854,0.27983197569847107,0.36078163981437683],"size":[1.5600134134292603,0.5596446394920349,0.7216251790523529],"space":"scene_world"},"nonfinitePositions":0},"materials":{"count":1,"textures":1,"images":[{"index":0,"mimeType":"image/jpeg","embedded":true,"bytes":3592037,"format":"JPEG","width":4096,"height":4096}]},"rigging":{"skins":1,"joints":14,"animations":5,"clips":[{"index":0,"name":"Swim","channels":42,"duration":2.0416667461395264,"movingChannels":13},{"index":1,"name":"Sprint","channels":42,"duration":2.0416667461395264,"movingChannels":13},{"index":2,"name":"Feeding","channels":42,"duration":2.0416667461395264,"movingChannels":14},{"index":3,"name":"TurnLeft","channels":42,"duration":2.0416667461395264,"movingChannels":14},{"index":4,"name":"TurnRight","channels":42,"duration":2.0416667461395264,"movingChannels":14}]},"requiredExtensions":[],"warnings":[],"errors":[],"structuralInspectionPassed":true,"browserVerified":true}</script><script defer src="./viewer.min.js"></script></body></html>
+  <!-- 深海氛围光影与浮游微光层（纯视觉装饰，不阻挡鼠标旋转操作） -->
+  <div class="abyss-atmosphere" aria-hidden="true">
+    <div class="abyss-rays"></div>
+    <canvas id="marine-snow" class="marine-snow-canvas"></canvas>
+    <div class="abyss-vignette"></div>
+  </div>
+
+  <!-- 原生 select 保留供 viewer.min.js 驱动，由底部动作胶囊同步控制 -->
+  <select id="animation" class="sr-only-select" aria-label="选择骨骼动作"><option>正在载入…</option></select>
+
+  <!-- 左上角：深海博物馆标本展签 -->
+  <header class="exhibit-header">
+    <a class="back-pill" href="../#projects">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      <span>返回 SHUYUN LAB</span>
+    </a>
+    <p class="era-eyebrow">DEVONIAN APEX · 晚泥盆世 · 约 3.6 亿年前</p>
+    <div class="exhibit-title-row">
+      <h1>邓氏鱼</h1>
+      <span class="latin-name" lang="la">Dunkleosteus terrelli</span>
+    </div>
+    <div class="status-pills-row">
+      <span class="live-chip"><i class="live-dot" aria-hidden="true"></i><span id="live-status">正在载入骨骼与动作…</span></span>
+      <span class="meta-chip">14 骨骼 · 5 动作 · 4K 纹理</span>
+    </div>
+  </header>
+
+  <!-- 右上角：模型精度切换 + 面板与纯净模式按钮 -->
+  <div class="top-tools">
+    <nav class="quality-switch" aria-label="模型精度选择">
+      <a href="./" class="selected">标准版 <small>13.3M</small></a>
+      <a href="./full.html">完整精度 <small>77.6M</small></a>
+    </nav>
+    <button type="button" class="tool-btn" id="btn-toggle-panel" aria-controls="inspector-panel" aria-expanded="true" title="展开或收起视角检视面板">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg>
+      <span>检视面板</span>
+    </button>
+    <button type="button" class="tool-btn tool-btn-icon-only" id="btn-toggle-hud" aria-pressed="false" title="纯净观展模式（H）" aria-label="纯净观展模式">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+  </div>
+
+  <!-- 右侧可折叠悬浮毛玻璃检视面板 -->
+  <aside class="inspector-panel" id="inspector-panel" aria-label="视角与模型检视">
+    <section class="panel-block mobile-quality-block">
+      <p class="panel-label">模型精度</p>
+      <div class="mobile-quality-links">
+        <a href="./" class="selected">标准版 · 13.3M</a>
+        <a href="./full.html">完整精度 · 77.6M</a>
+      </div>
+    </section>
+
+    <section class="panel-block">
+      <p class="panel-label"><span>观察机位</span><span>CAMERA</span></p>
+      <div class="view-grid">
+        <button type="button" class="panel-btn active" data-view="perspective">立体视角</button>
+        <button type="button" class="panel-btn" data-view="side">正侧身姿</button>
+        <button type="button" class="panel-btn" data-view="front">正视颌刃</button>
+        <button type="button" class="panel-btn" data-view="back">尾鳍视角</button>
+        <button type="button" class="panel-btn" data-view="top">背部俯视</button>
+        <button type="button" class="panel-btn" data-view="belly">腹部仰视</button>
+      </div>
+    </section>
+
+    <section class="panel-block">
+      <p class="panel-label"><span>材质检视</span><span>SHADER</span></p>
+      <div class="mode-grid">
+        <button type="button" class="panel-btn active" data-mode="texture">4K 纹理</button>
+        <button type="button" class="panel-btn" data-mode="grey">灰模素描</button>
+        <button type="button" class="panel-btn" data-mode="wire">拓扑线框</button>
+      </div>
+    </section>
+
+    <section class="panel-block">
+      <p class="panel-label"><span>古生物档案</span><span>SPECIMEN</span></p>
+      <div class="dossier-grid">
+        <div class="dossier-tile is-amber">
+          <span>生存年代</span>
+          <strong>晚泥盆世</strong>
+        </div>
+        <div class="dossier-tile is-amber">
+          <span>估算咬合力</span>
+          <strong>~5,000 N</strong>
+        </div>
+        <div class="dossier-tile">
+          <span>分类归属</span>
+          <strong>盾皮鱼纲</strong>
+        </div>
+        <div class="dossier-tile">
+          <span>标志特征</span>
+          <strong>骨板剪刃颌</strong>
+        </div>
+      </div>
+
+      <div class="spec-row"><span>三角面数</span><strong id="triangles">240,000</strong></div>
+      <div class="spec-row"><span>贴图精度</span><strong>4096 × 4096</strong></div>
+      <div class="spec-row"><span>骨骼 / 动作</span><strong>14 骨 / 5 组</strong></div>
+      <div class="spec-row"><span>材质 / 贴图</span><span><strong id="materials">1</strong> / <strong id="textures">1</strong></span></div>
+      <a class="report-link" href="./model-report.json" target="_blank" rel="noopener">查看结构检查报告 ↗</a>
+    </section>
+  </aside>
+
+  <!-- 底部悬浮动作控制坞：5 动作一键直切 + 播放/暂停 + 调速 + 环绕/重置 -->
+  <div class="command-dock" role="region" aria-label="骨骼动画控制坞">
+    <button type="button" id="play" aria-pressed="false">暂停动作</button>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <div class="clip-pills" id="clip-pills" role="group" aria-label="动作切换">
+      <button type="button" class="clip-pill active" disabled>载入动作…</button>
+    </div>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <label class="speed-control" for="speed" title="调整动作播放倍速">
+      <input id="speed" type="range" min="0.25" max="2" step="0.25" value="1" aria-label="播放速度">
+      <span id="speed-value">1.0×</span>
+    </label>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <div class="dock-mini-actions">
+      <button type="button" class="dock-mini-btn" id="rotate">自动环绕</button>
+      <button type="button" class="dock-mini-btn" id="reset">重置</button>
+    </div>
+  </div>
+
+  <!-- 左下角极简交互提示 -->
+  <div class="stage-footnote" aria-hidden="true">左键旋转 · 滚轮缩放 · 右键平移 · 空格暂停 · H 纯净观展</div>
+
+  <!-- 深海加载指示器 -->
+  <div id="status" role="status">正在唤醒泥盆纪霸主…</div>
+
+  <script id="inspection" type="application/json">{"source":"Tripo mesh with locally authored skeleton and animation","sourceFile":"dunkleosteus.glb","generated":"2026-11-08T05:07:20.515Z","sha256":"74a8cdd5f82b82be4ff5ef116bfe701886460ad9f3c47b47a6436dfd615ea5a5","bytes":13276184,"geometry":{"meshes":1,"primitives":1,"vertices":129020,"triangles":240000,"meshStats":[{"index":0,"triangles":240000,"vertices":129020}],"bounds":{"min":[-0.7800067663192749,-0.27981266379356384,-0.3608435392379761],"max":[0.7800066471099854,0.27983197569847107,0.36078163981437683],"size":[1.5600134134292603,0.5596446394920349,0.7216251790523529],"space":"scene_world"},"nonfinitePositions":0},"materials":{"count":1,"textures":1,"images":[{"index":0,"mimeType":"image/jpeg","embedded":true,"bytes":3592037,"format":"JPEG","width":4096,"height":4096}]},"rigging":{"skins":1,"joints":14,"animations":5,"clips":[{"index":0,"name":"Swim","channels":42,"duration":2.0416667461395264,"movingChannels":13},{"index":1,"name":"Sprint","channels":42,"duration":2.0416667461395264,"movingChannels":13},{"index":2,"name":"Feeding","channels":42,"duration":2.0416667461395264,"movingChannels":14},{"index":3,"name":"TurnLeft","channels":42,"duration":2.0416667461395264,"movingChannels":14},{"index":4,"name":"TurnRight","channels":42,"duration":2.0416667461395264,"movingChannels":14}]},"requiredExtensions":[],"warnings":[],"errors":[],"structuralInspectionPassed":true,"browserVerified":true}</script>
+  <script defer src="./viewer-ui.js"></script>
+  <script defer src="./viewer.min.js"></script>
+</body>
+</html>
