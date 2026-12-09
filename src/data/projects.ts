@@ -1,5 +1,5 @@
 export type ProjectStatus = 'live' | 'building' | 'planned'
-export type Cover = 'race' | 'vault' | 'omikuji' | 'pulse' | 'clip' | 'generic'
+export type Cover = 'race' | 'vault' | 'omikuji' | 'wick' | 'pulse' | 'clip' | 'generic'
 
 export interface Project {
   id: string
@@ -17,6 +17,19 @@ export interface Project {
 
 // 同组按数组顺序展示；新分类会自动出现在筛选栏。
 export const projects: Project[] = [
+  {
+    id: 'ashen-wick',
+    title: '烬烛契约 · 暗黑肉鸽卡牌',
+    englishSubtitle: 'Dark roguelike deckbuilder',
+    description: '火光熄灭之前，不要直视牌桌对面。3 职业、48 张牌、18 件圣骸遗物与两阶段终焉 Boss。',
+    category: '暗黑独立游戏',
+    tags: ['三大守烛人职业', '48 张塔罗卡牌', '魂烛 × 侵蚀机制', '6 种随身魂瓶', '纯前端打开即玩'],
+    status: 'live',
+    url: 'https://user-shuyun.github.io/ashen-wick/',
+    accent: '#F59E0B',
+    template: 'wick',
+    featured: true,
+  },
   {
     id: 'apexline',
     title: 'APEXLINE · 极线 3D 赛车',

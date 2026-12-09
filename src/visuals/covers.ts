@@ -209,7 +209,71 @@ function omikuji(): string {
   </g>`
 }
 
-const templates: Readonly<Record<string, () => string>> = { race: racing, vault, omikuji, pulse, clip }
+function wick(): string {
+  return `<defs>
+    <radialGradient id="@crypt" cx="38%" cy="46%" r="76%"><stop stop-color="#3a2330"/><stop offset=".48" stop-color="#191322"/><stop offset="1" stop-color="#0b0912"/></radialGradient>
+    <radialGradient id="@amber"><stop stop-color="#ffd57a" stop-opacity=".82"/><stop offset=".45" stop-color="#ff8a34" stop-opacity=".30"/><stop offset="1" stop-color="#ff6b26" stop-opacity="0"/></radialGradient>
+    <radialGradient id="@dread"><stop stop-color="#c878ff" stop-opacity=".55"/><stop offset="1" stop-color="#8b32d6" stop-opacity="0"/></radialGradient>
+    <linearGradient id="@wax" x1="0" x2="1"><stop stop-color="#b8a58e"/><stop offset=".38" stop-color="#f5e6cb"/><stop offset="1" stop-color="#8c7a66"/></linearGradient>
+    <linearGradient id="@cardA" x2="0" y2="1"><stop stop-color="#4c1f29"/><stop offset="1" stop-color="#1a0e16"/></linearGradient>
+    <linearGradient id="@cardB" x2="0" y2="1"><stop stop-color="#351e48"/><stop offset="1" stop-color="#160e24"/></linearGradient>
+    <linearGradient id="@cardC" x2="0" y2="1"><stop stop-color="#1f3149"/><stop offset="1" stop-color="#101726"/></linearGradient>
+  </defs>
+  <path d="M0 0h560v212H0z" fill="url(#@crypt)"/>
+  <g fill="none" stroke="#3c2f48" stroke-width="2" opacity=".6">
+    <path d="M40 212V86a90 90 0 0 1 180 0v126M190 212V74a90 90 0 0 1 180 0v138M340 212V86a90 90 0 0 1 180 0v126"/>
+  </g>
+  <ellipse cx="182" cy="96" rx="168" ry="102" fill="url(#@amber)"/>
+  <ellipse cx="428" cy="78" rx="110" ry="74" fill="url(#@dread)"/>
+  <path d="M0 162h560v50H0z" fill="#130f1a"/><path d="M0 162h560" stroke="#5b4536" stroke-width="1.5"/>
+  <ellipse cx="280" cy="186" rx="190" ry="20" fill="none" stroke="#7b5c42" stroke-opacity=".42"/>
+  <g opacity=".72">
+    <path d="M412 58q16-10 32 0-16 10-32 0Z" fill="#221032" stroke="#d594ff" stroke-width="1.4"/>
+    <circle cx="428" cy="58" r="4.5" fill="#d594ff"/><path d="M428 54v8" stroke="#0c0712" stroke-width="1.8"/>
+    <path d="M468 82q12-7 24 0-12 7-24 0Z" fill="#221032" stroke="#ff6e78" stroke-width="1.2"/>
+    <circle cx="480" cy="82" r="3.4" fill="#ff6e78"/>
+  </g>
+  <g transform="translate(152 104)">
+    <ellipse cy="66" rx="34" ry="8" fill="#5e4324" stroke="#e2b468" stroke-width="1.5"/>
+    <rect x="-14" y="10" width="28" height="54" rx="4" fill="url(#@wax)"/>
+    <ellipse cy="10" rx="14" ry="4" fill="#ffe4ad"/>
+    <rect x="-11" y="12" width="4.5" height="19" rx="2" fill="#f6e7cc"/><rect x="6" y="13" width="4" height="12" rx="2" fill="#dfd0b2"/>
+    <path d="M0 2v8" stroke="#241614" stroke-width="2"/>
+    <g class="lab-cover-wick-flame">
+      <path d="M0-30c12 14 13 25 0 33-13-8-12-19 0-33Z" fill="#ff8e36"/>
+      <path d="M0-19c6 8 7 15 0 21-7-6-6-13 0-21Z" fill="#fff3c2"/>
+    </g>
+  </g>
+  <g class="lab-cover-wick-cards">
+    <g transform="translate(274 114) rotate(-13)">
+      <rect x="-38" y="-56" width="76" height="112" rx="7" fill="url(#@cardA)" stroke="#ff8266" stroke-width="1.8"/>
+      <rect x="-31" y="-36" width="62" height="44" rx="3" fill="#220f16" stroke="#ff9c54" stroke-width="1"/>
+      <path d="M0-28c10 11 10 21 0 28-10-7-10-17 0-28Z" fill="#ff9842"/><circle cx="-26" cy="-44" r="7" fill="#5c3618" stroke="#fcde98"/>
+      <path d="M-24 22h48m-40 10h32m-36 10h40" stroke="#e4d6c4" stroke-width="2.2" stroke-linecap="round" opacity=".7"/>
+    </g>
+    <g transform="translate(332 104) rotate(0)">
+      <rect x="-40" y="-58" width="80" height="116" rx="7" fill="url(#@cardB)" stroke="#fcde98" stroke-width="2"/>
+      <rect x="-33" y="-38" width="66" height="46" rx="3" fill="#160d24" stroke="#d48eff" stroke-width="1.2"/>
+      <path d="M-20-15q20-16 40 0-20 16-40 0Z" fill="#351854" stroke="#e2a8ff" stroke-width="1.5"/>
+      <circle cy="-15" r="8" fill="#c672ff"/><path d="M0-22v14" stroke="#0d0814" stroke-width="2.5"/>
+      <circle cx="-28" cy="-46" r="7.5" fill="#6b421c" stroke="#fcde98"/>
+      <path d="M-26 22h52m-42 10h34m-38 10h44" stroke="#f2e6d4" stroke-width="2.2" stroke-linecap="round" opacity=".82"/>
+    </g>
+    <g transform="translate(392 116) rotate(13)">
+      <rect x="-38" y="-56" width="76" height="112" rx="7" fill="url(#@cardC)" stroke="#7ad4ff" stroke-width="1.8"/>
+      <rect x="-31" y="-36" width="62" height="44" rx="3" fill="#101b2e" stroke="#84daff" stroke-width="1"/>
+      <path d="M0-28l18 7-3 17-15 11-15-11-3-17Z" fill="#2c6ea4" stroke="#d6f2ff" stroke-width="1.3"/>
+      <circle cx="-26" cy="-44" r="7" fill="#1d5642" stroke="#9effc4"/>
+      <path d="M-24 22h48m-40 10h32m-36 10h40" stroke="#d8e6f2" stroke-width="2.2" stroke-linecap="round" opacity=".7"/>
+    </g>
+  </g>
+  <g fill="#ffd478" opacity=".85">
+    <circle cx="136" cy="54" r="1.8"/><circle cx="174" cy="44" r="2.1"/><circle cx="212" cy="68" r="1.5"/>
+    <circle cx="118" cy="96" r="1.4"/><circle cx="308" cy="34" r="1.7"/><circle cx="448" cy="134" r="1.6"/>
+  </g>`
+}
+
+const templates: Readonly<Record<string, () => string>> = { race: racing, vault, omikuji, wick, pulse, clip }
 
 export function projectCover(template: string, instanceId = template): string {
   const name = Object.prototype.hasOwnProperty.call(templates, template) ? template : 'generic'

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>烬烛契约 · THE ASHEN WICK — 暗黑奇幻肉鸽卡牌</title>
+  <meta name="description" content="火光熄灭之前，不要直视牌桌对面。3 位守烛人职业、48 张塔罗卡牌、18 件圣骸遗物、6 种诡秘魂瓶与两阶段终焉 Boss，纯前端打开即玩。" />
+  <meta name="theme-color" content="#09070e" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23181224'/%3E%3Cpath d='M16 4c4 5 5 8 0 12-5-4-4-7 0-12Z' fill='%23ffae42'/%3E%3Crect x='12' y='16' width='8' height='11' rx='2' fill='%23eadbc2'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <div id="bg-layer"></div>
+    <div id="dark-candle-overlay"></div>
+    <div id="boss-aura-overlay"></div>
+    <div id="vignette-base"></div>
+    <div id="vignette-dread"></div>
+    <div id="screen-flash"></div>
+
+    <!-- 顶部常驻哥特状态栏 -->
+    <header id="top-bar" hidden></header>
+
+    <!-- 主场景挂载容器 -->
+    <main id="screen-root"></main>
+
+    <!-- 居中戏剧通告横幅 -->
+    <div id="banner-toast" hidden>
+      <div class="banner-title"></div>
+      <div class="banner-sub"></div>
+    </div>
+
+    <!-- 模态弹窗（牌组检视 / 强化 / 焚毁 / 守烛人秘典） -->
+    <div id="modal-root" hidden></div>
+
+    <!-- 悬浮工具提示（遗物 / 魂瓶 / 卡牌词条） -->
+    <div id="tooltip-box" hidden></div>
+
+    <!-- 全屏硬件加速 Canvas 特效层（微尘、烛光辉光、阴影之瞳、打击粒子、贝塞尔瞄准线、飘字） -->
+    <canvas id="vfx-canvas"></canvas>
+  </div>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/engine.js"></script>
+  <script src="./js/vfx.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

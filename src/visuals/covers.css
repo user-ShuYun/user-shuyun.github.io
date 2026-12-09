@@ -10,11 +10,21 @@
   .lab-cover-shield,
   .lab-cover-paper,
   .lab-cover-pulse,
+  .lab-cover-wick-cards,
+  .lab-cover-wick-flame,
   .lab-cover-omikuji-stick,
   .lab-cover-petals {
     transition: transform 650ms cubic-bezier(.2, .75, .25, 1);
     transform-box: fill-box;
     transform-origin: center;
+  }
+  .project-card:hover .lab-cover-wick-cards,
+  .project-card:focus-within .lab-cover-wick-cards {
+    transform: translateY(-6px) scale(1.03);
+  }
+  .project-card:hover .lab-cover-wick-flame,
+  .project-card:focus-within .lab-cover-wick-flame {
+    transform: scale(1.12, 1.18) translateY(-2px);
   }
   .project-card:hover .lab-cover-shield,
   .project-card:focus-within .lab-cover-shield {
