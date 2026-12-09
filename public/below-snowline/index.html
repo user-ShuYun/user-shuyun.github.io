@@ -1,0 +1,6307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07090d">
+<title>雪线以下 · v4 导演剪辑版</title>
+<style>
+:root{
+  --bg:#07090d; --bg2:#0b0f15; --card:#0e141c; --card2:#121a24;
+  --line:#1e2833; --line2:#2c3946;
+  --tx:#cfd9e2; --tx2:#93a2b1; --tx3:#66737f;
+  --ice:#8cc5e8; --ice2:#4d8fb8;
+  --warn:#c08a45; --bad:#a2453c; --good:#5f9e78; --hide:#8a6fb0;
+  --mono:"Cascadia Mono","Consolas","SFMono-Regular",Menlo,monospace;
+  --serif:"Songti SC","SimSun",Georgia,"Times New Roman",serif;
+  --sans:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background:var(--bg); color:var(--tx); font-family:var(--sans);
+  font-size:15px; line-height:1.9; overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{ /* 雪噪点 */
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+body::after{ /* 暗角 */
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+  background:radial-gradient(ellipse at 50% 45%,transparent 40%,#000 130%);
+  opacity:.65;
+}
+
+/* ══════════ 舞台 ══════════ */
+#stage{position:relative;z-index:2;max-width:760px;margin:0 auto;padding:0 22px 140px;min-height:100%}
+
+/* ══════════ HUD ══════════ */
+#hud{
+  position:fixed;top:0;left:0;right:0;z-index:30;
+  display:flex;gap:0;background:#07090de8;backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+  transform:translateY(-100%);transition:transform .5s ease;
+}
+#hud.on{transform:none}
+#hud .cell{flex:1;padding:9px 6px 8px;text-align:center;border-right:1px solid var(--line)}
+#hud .cell:last-child{border-right:none}
+#hud .k{font-size:9.5px;letter-spacing:.16em;color:var(--tx3);font-family:var(--mono)}
+#hud .v{font-size:14px;font-family:var(--mono);margin-top:2px;transition:color .4s}
+#hud .v.ice{color:var(--ice)} #hud .v.hot{color:var(--warn)} #hud .v.bad{color:#cf7f74}
+#hud .v.bump{animation:bump .5s}
+@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.45)}100%{transform:scale(1)}}
+#fearbar{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,#3d5a70,var(--warn),#a2453c);z-index:31;width:0;transition:width .8s}
+
+/* ══════════ 通用 ══════════ */
+.screen{display:none;animation:fade .7s ease both}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sp{height:26vh}
+.sp2{height:12vh}
+p{margin:0 0 1.35em;color:var(--tx2)}
+p.b{color:#dbe5ee}
+p i{font-style:normal;color:var(--ice)}
+p .r{color:#d98a80}
+p .g{color:var(--tx3)}
+.hint{color:var(--tx3);font-size:13px;font-family:var(--mono);letter-spacing:.04em}
+.rule-line{color:var(--ice);font-family:var(--serif);letter-spacing:.05em}
+
+/* ── 前人的手迹 ──
+   册子上的字、墙上写下的规则（显式标记 class='hand'）。
+   和"我"的叙述拉开距离：偏斜、更淡、左边一道细线。 */
+p.old{
+  font-family:var(--serif);
+  color:#7fa8c4;
+  font-style:italic;
+  letter-spacing:.06em;
+  padding:2px 0 2px 14px;
+  margin-left:2px;
+  border-left:1px solid #22313d;
+  opacity:.92;
+}
+p.old .rule-line,p.old .hand{color:#7fa8c4}
+p.old b,p.old i{color:#9dc3d9}
+.hand{font-style:italic}
+
+/* 括号里的贴注（读的人自己加的话） */
+p.note{color:#5f6d7a;font-size:13px;font-style:italic}
+
+/* 标题 */
+#title{
+  min-height:96vh;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  text-align:center;padding:52px 0;
+}
+#title h1{font-size:clamp(30px,9vw,52px);letter-spacing:.42em;font-weight:500;color:#eaf2f9;text-indent:.42em}
+#title .sub{margin-top:26px;color:var(--tx3);font-size:12px;letter-spacing:.3em;font-family:var(--mono)}
+
+/* 人物表：进游戏前就知道是五个人 */
+#roster{margin-top:52px;width:100%;max-width:330px;text-align:left}
+#roster .rt{
+  font-size:10px;letter-spacing:.3em;color:var(--tx3);font-family:var(--mono);
+  padding-bottom:12px;margin-bottom:6px;border-bottom:1px solid var(--line);
+}
+#roster ul{list-style:none}
+#roster li{
+  display:flex;align-items:baseline;gap:12px;padding:9px 2px;
+  border-bottom:1px solid #12181f;
+}
+#roster li b{
+  font-size:15px;color:#dbe5ee;font-weight:500;letter-spacing:.14em;
+  min-width:52px;
+}
+#roster li span{font-size:11.5px;color:var(--tx3);font-family:var(--mono);letter-spacing:.02em}
+#roster li:first-child b{color:var(--ice)}
+#title .start{
+  margin-top:38px;padding:13px 46px;border:1px solid var(--line2);color:var(--tx);
+  background:none;font-family:inherit;font-size:14px;letter-spacing:.32em;cursor:pointer;
+  transition:.35s;text-indent:.32em;
+}
+#title .start:hover{border-color:var(--ice);color:var(--ice);letter-spacing:.42em}
+#title .foot{margin-top:34px;font-size:11px;color:#3d4854;letter-spacing:.12em;line-height:2}
+
+/* 日期头 */
+.daymark{margin:0 0 34px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.daymark .d{font-family:var(--mono);font-size:11px;color:var(--tx3);letter-spacing:.3em}
+.daymark .n{font-size:19px;letter-spacing:.16em;color:#e3ecf4;margin-top:6px}
+
+/* ══════════ 选择 ══════════ */
+#choicewrap{margin-top:52px;animation:fade .8s ease both}
+.ask{font-size:15px;color:#c4d2de;margin-bottom:22px;padding-left:14px;border-left:2px solid var(--warn);line-height:1.85}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{
+  display:flex;align-items:flex-start;gap:14px;width:100%;text-align:left;
+  padding:16px 18px;background:var(--card);border:1px solid var(--line);
+  border-left:2px solid var(--line2);border-radius:2px;
+  color:var(--tx2);font-family:inherit;font-size:14.5px;line-height:1.65;
+  cursor:pointer;transition:.22s;
+}
+.opt:hover{background:var(--card2);border-color:var(--line2);border-left-color:var(--ice);color:#e2ecf4;transform:translateX(3px)}
+.opt .n{font-family:var(--mono);font-size:11px;color:var(--tx3);padding-top:3px;min-width:14px}
+.opt.ghost{border-style:dashed;opacity:.92}
+.opt:disabled{opacity:.25;cursor:not-allowed;transform:none}
+.timer{height:2px;background:var(--line);margin-top:16px;overflow:hidden}
+.timer .fill{height:100%;background:var(--warn);width:100%}
+.timer.warn .fill{background:#a2453c}
+
+/* ══════════ 后果块 ══════════ */
+.result{margin-top:40px;padding:20px 22px;background:#0a0e14;border:1px solid var(--line);border-radius:2px;animation:fade .8s ease both}
+.result .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--tx3);margin-bottom:14px}
+.result .tag.rule{color:var(--ice)} .result .tag.loss{color:#cf7f74} .result .tag.keep{color:var(--good)}
+.next{
+  margin-top:34px;padding:12px 34px;background:none;border:1px solid var(--line2);
+  color:var(--tx2);font-family:inherit;font-size:13px;letter-spacing:.26em;cursor:pointer;transition:.3s;text-indent:.26em;
+}
+.next:hover{border-color:var(--ice);color:var(--ice)}
+
+/* ══════════ 划痕插页 ══════════ */
+#scratch{
+  position:fixed;inset:0;z-index:60;background:#000;display:none;
+  align-items:center;justify-content:center;
+}
+#scratch.on{display:flex;animation:fade .3s ease both}
+#scratch .wall{width:210px;height:230px;position:relative}
+#scratch svg{position:absolute;inset:0;width:100%;height:100%}
+#scratch .sc{stroke:#6d7b88;stroke-width:1.3;opacity:0}
+#scratch .sc.go{animation:draw .28s ease forwards}
+#scratch .sc.new{stroke:#c08a45}
+#scratch .cnt{position:absolute;bottom:-34px;left:0;right:0;text-align:center;font-family:var(--mono);font-size:11px;color:#4a5661;letter-spacing:.2em;opacity:0}
+
+/* ══════════ 结局 ══════════ */
+#endwrap{padding-top:12vh}
+#endwrap .fid{font-family:var(--mono);font-size:11px;color:var(--tx3);letter-spacing:.3em}
+#endwrap h2{font-size:clamp(24px,7vw,34px);letter-spacing:.2em;color:#eaf2f9;margin:14px 0 30px;font-weight:500}
+#endwrap .cond{font-family:var(--mono);font-size:11px;color:var(--tx3);margin-bottom:32px;letter-spacing:.04em;line-height:2}
+#endwrap .body p{color:var(--tx2)}
+.epilogue{margin-top:56px;padding-top:26px;border-top:1px solid var(--line);color:var(--tx3);font-size:13px;line-height:2.1}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);margin:40px 0;border:1px solid var(--line)}
+.stat div{background:var(--bg2);padding:14px 12px;text-align:center}
+.stat .sk{font-size:9.5px;color:var(--tx3);font-family:var(--mono);letter-spacing:.16em}
+.stat .sv{font-size:18px;font-family:var(--mono);color:var(--tx);margin-top:5px}
+.stat .sv.warn{color:var(--warn)} .stat .sv.bad{color:#cf7f74} .stat .sv.ice{color:var(--ice)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:34px}
+.acts button{
+  flex:1;min-width:130px;padding:13px 18px;background:var(--card);border:1px solid var(--line2);
+  color:var(--tx2);font-family:inherit;font-size:13px;letter-spacing:.14em;cursor:pointer;transition:.25s;border-radius:2px;
+}
+.acts button:hover{border-color:var(--ice);color:var(--ice);background:var(--card2)}
+
+/* ══════════ 收藏面板 ══════════ */
+#panel{
+  position:fixed;z-index:40;left:0;right:0;bottom:0;
+  max-height:82vh;overflow-y:auto;background:#080b10f7;backdrop-filter:blur(10px);
+  border-top:1px solid var(--line2);transform:translateY(102%);transition:transform .38s cubic-bezier(.2,.8,.2,1);
+  padding:26px 22px 40px;
+}
+#panel.on{transform:none}
+#panel .ph{display:flex;justify-content:space-between;align-items:center;max-width:760px;margin:0 auto 20px}
+#panel .ph h3{font-size:12px;letter-spacing:.28em;color:var(--tx2);font-weight:400}
+#panel .ph button{background:none;border:1px solid var(--line);color:var(--tx3);padding:6px 14px;font-family:inherit;font-size:11px;letter-spacing:.12em;cursor:pointer;border-radius:2px}
+#panel .ph button:hover{color:var(--tx);border-color:var(--line2)}
+#panel .inner{max-width:760px;margin:0 auto}
+.rl{display:flex;gap:13px;padding:11px 0;border-bottom:1px solid #141c25}
+.rl .rn{font-family:var(--mono);font-size:11px;color:var(--warn);min-width:26px;padding-top:3px}
+.rl .rt{font-size:14px;color:#d3dee7}
+.rl .rd{font-size:11.5px;color:var(--tx3);font-family:var(--mono);margin-top:3px}
+.rl.locked .rn{color:#2c3946}
+.rl.locked .rt{color:#39434e}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.chip{font-size:12px;padding:5px 12px;border:1px solid var(--line);border-radius:2px;color:var(--tx2);font-family:var(--mono)}
+.chip.gone{color:#5c4a48;border-color:#2a1f1e;text-decoration:line-through}
+.chip.me{color:var(--ice);border-color:#24404f}
+
+#openpanel{
+  position:fixed;z-index:35;right:16px;bottom:16px;
+  padding:10px 15px;background:#0d131ae8;border:1px solid var(--line2);border-radius:2px;
+  color:var(--tx3);font-family:var(--mono);font-size:11px;letter-spacing:.1em;cursor:pointer;transition:.25s;
+  backdrop-filter:blur(6px);
+}
+#openpanel:hover{color:var(--ice);border-color:var(--ice)}
+#openpanel.hide{display:none}
+
+/* 闪烁提示 */
+.blink{animation:bk 2.4s infinite}
+@keyframes bk{0%,100%{opacity:.35}50%{opacity:1}}
+
+/* ── 音频开关 ── */
+#audio{
+  position:fixed;z-index:36;right:16px;top:14px;display:flex;gap:6px;align-items:center;
+}
+#audio button{
+  background:#0d131ae8;border:1px solid var(--line2);border-radius:2px;color:var(--tx3);
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;padding:7px 11px;cursor:pointer;
+  transition:.25s;backdrop-filter:blur(6px);
+}
+#audio button:hover{color:var(--tx);border-color:var(--line2)}
+#audio button.on{color:var(--tx);border-color:#3a4652}
+#audio .vol{width:74px;accent-color:#7c8894;cursor:pointer}
+#toast{
+  position:fixed;z-index:70;left:50%;bottom:80px;transform:translate(-50%,20px);
+  background:#0d131a;border:1px solid var(--ice2);border-left:2px solid var(--ice);
+  padding:12px 20px;font-size:13px;color:var(--ice);border-radius:2px;opacity:0;
+  transition:.4s;pointer-events:none;font-family:var(--serif);letter-spacing:.05em;
+}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ── 插画 ── */
+figure.art{
+  margin:34px 0;padding:0;border:1px solid var(--line);border-radius:2px;overflow:hidden;
+  background:#080b0f;opacity:0;transform:translateY(8px);
+  transition:opacity .9s ease, transform .9s ease;
+}
+figure.art.in{opacity:1;transform:none}
+figure.art svg{display:block;width:100%;height:auto}
+
+/* ── 回溯 ── */
+#hist{
+  position:fixed;z-index:42;inset:0;display:none;align-items:flex-end;justify-content:center;
+  background:#04060ae0;backdrop-filter:blur(3px);
+}
+#hist.on{display:flex}
+#hist .sheet{
+  width:100%;max-width:760px;max-height:78vh;overflow-y:auto;
+  background:var(--bg2);border:1px solid var(--line2);border-bottom:none;border-radius:3px 3px 0 0;
+  padding:22px 20px 34px;
+}
+#hist .hhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+#hist .hhead h3{font-size:12px;letter-spacing:.26em;color:var(--tx2);font-weight:400}
+#hist .hhead button{background:none;border:1px solid var(--line);color:var(--tx3);padding:5px 12px;font-family:inherit;font-size:11px;letter-spacing:.1em;cursor:pointer;border-radius:2px}
+#hist .hhead button:hover{color:var(--tx)}
+#hist .hnote{font-size:11.5px;color:var(--tx3);margin-bottom:16px;line-height:1.8}
+.hw{
+  display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);
+  border-left:2px solid var(--line2);border-radius:2px;padding:12px 14px;margin-bottom:8px;
+  cursor:pointer;font-family:inherit;transition:.2s;
+}
+.hw:hover{background:var(--card2);border-left-color:#5a6672;transform:translateX(2px)}
+.hw .hd{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--tx3);margin-bottom:5px}
+.hw .hl{display:block;font-size:13.5px;color:var(--tx);line-height:1.6}
+#btnHist{
+  position:fixed;z-index:35;right:16px;bottom:60px;
+  padding:10px 15px;background:#0d131ae8;border:1px solid var(--line2);border-radius:2px;
+  color:var(--tx3);font-family:var(--mono);font-size:11px;letter-spacing:.1em;cursor:pointer;transition:.25s;
+  backdrop-filter:blur(6px);
+}
+#btnHist:hover{color:var(--tx);border-color:var(--line2)}
+#btnHist.hide{display:none}
+#btnHist:disabled{opacity:.35;cursor:not-allowed}
+
+@media(max-width:520px){
+  body{font-size:14.5px}
+  #stage{padding:0 17px 130px}
+  #hud .k{font-size:8.5px;letter-spacing:.1em}
+  #hud .v{font-size:12.5px}
+}
+</style>
+<style>
+/* ── v2 地图 / 行动点 / 夜 ── */
+.maphead{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--tx3);margin:0 0 20px}
+#mapList{display:flex;flex-direction:column;gap:12px}
+.place{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:15px 17px;color:var(--tx);font-family:var(--sans);font-size:15px;cursor:pointer;transition:.25s}
+.place:hover{border-color:var(--ice2);background:var(--card2)}
+.place .pn{display:block;font-size:16px;color:var(--ice);letter-spacing:.04em}
+.place .ps{display:block;font-size:12.5px;color:var(--tx3);margin-top:4px}
+.place .pv{display:block;font-size:10.5px;font-family:var(--mono);color:var(--tx3);margin-top:7px;letter-spacing:.14em}
+.place.locked{opacity:.5;cursor:not-allowed}
+.place.locked:hover{border-color:var(--line);background:var(--card)}
+.place.locked .pv{color:var(--warn)}
+.place.exit .pn{color:var(--warn)}
+.place.count .pn{color:var(--hide)}
+.pickhead{font-family:var(--mono);font-size:12.5px;color:var(--tx2);margin:4px 0 14px;letter-spacing:.06em;line-height:1.9}
+.crewgrid{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.crew{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 20px;color:var(--tx2);font-family:inherit;font-size:14px;cursor:pointer;transition:.2s}
+.crew.sel{border-color:var(--ice);color:var(--ice);background:var(--card2)}
+.actbox{margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
+.crew.act{padding:11px 18px;text-align:left;line-height:1.7}
+.crew.act .pv{display:block;font-size:10px;font-family:var(--mono);color:var(--warn);letter-spacing:.1em;margin-top:5px}
+.crew.locked{opacity:.55;cursor:not-allowed;border-style:dashed}
+.maphint{font-family:var(--mono);font-size:11px;color:var(--tx3);margin-top:20px;letter-spacing:.12em}
+.sceneh{font-family:var(--mono);font-size:11.5px;letter-spacing:.24em;color:var(--ice2);margin:0 0 22px}
+.start{display:block;width:100%;margin-top:26px;background:transparent;border:1px solid var(--line2);color:var(--tx2);padding:14px;border-radius:8px;font-family:inherit;font-size:14px;letter-spacing:.3em;cursor:pointer;transition:.25s}
+.start:hover{border-color:var(--ice);color:var(--ice)}
+.rule{padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--tx3);line-height:1.8}
+.rule.on{color:var(--tx)}
+.rule.guess{color:var(--tx2)}
+.rule.guess b{color:var(--hide)}
+.unk{color:var(--tx3);letter-spacing:.16em}
+.rule b{color:var(--ice);font-family:var(--mono);margin-right:9px}
+.rsrc{display:block;font-size:10.5px;color:var(--tx3);font-family:var(--mono);margin-top:5px;letter-spacing:.1em}
+.cht{font-size:10.5px;letter-spacing:.24em;color:var(--tx3);font-family:var(--mono);margin:26px 0 10px;font-weight:400}
+.cw{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--tx2)}
+.cw span{font-family:var(--mono);font-size:11.5px;color:var(--tx3)}
+.cw.off{color:var(--tx3);text-decoration:line-through}
+.bookgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:6px}
+.bookgrid div{background:var(--bg2);padding:12px 10px;text-align:center}
+.bookgrid .bk{font-size:9.5px;color:var(--tx3);font-family:var(--mono);letter-spacing:.14em}
+.bookgrid .bv{font-size:17px;font-family:var(--mono);color:var(--tx);margin-top:4px}
+.bookgrid .bv.ice{color:var(--ice)} .bookgrid .bv.warn{color:var(--warn)} .bookgrid .bv.bad{color:#cf7f74}
+.cl{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--tx2)}
+.cl span{font-family:var(--mono);font-size:10.5px;color:var(--tx3);white-space:nowrap;letter-spacing:.08em}
+#scStory p,#scEnd p{margin:0 0 15px}
+
+/* ═══════ v3 导演剪辑版：光影 / 关系 / 交互 ═══════ */
+:root{--ice:#a9d7ee;--line2:#344858}
+body{background:radial-gradient(ellipse at 55% -10%,#142331 0,#080d15 39%,#05070b 85%)}
+body::after{background:radial-gradient(ellipse at 50% 38%,transparent 17%,#000 115%);opacity:.85}
+#stage{max-width:830px}
+#title h1{text-shadow:0 0 42px #89bedb52;animation:titleBreath 8s ease-in-out infinite}
+@keyframes titleBreath{0%,100%{text-shadow:0 0 25px #89bedb25}50%{text-shadow:0 0 65px #bedef15e}}
+#title .sub{letter-spacing:.2em}
+#title .start,.opt,.place,.crew,.next{transition:background .28s,border-color .28s,transform .25s,box-shadow .25s}
+.place:hover,.opt:hover{box-shadow:0 8px 35px #010407ba}
+#hud{box-shadow:0 8px 35px #0008}
+#fearbar{box-shadow:0 0 12px #b85248}
+.horror-art{height:clamp(155px,30vw,250px);position:relative;overflow:hidden;border:1px solid #263745;border-radius:3px;margin:25px 0 30px;background:#080e15}
+.horror-art svg{display:block;width:100%;height:100%}
+.horror-art:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#05070ba3,transparent 45%);pointer-events:none}
+.horror-art .art-label{position:absolute;z-index:2;bottom:12px;left:18px;font:10px var(--mono);letter-spacing:.2em;color:#8297a7}
+#title .horror-art{width:100%;margin-top:35px;margin-bottom:0}
+.art-fog{animation:fogDrift 14s ease-in-out infinite alternate;transform-origin:center}
+@keyframes fogDrift{from{transform:translateX(-17px);opacity:.3}to{transform:translateX(25px);opacity:.8}}
+#relationStrip{border:1px solid #293b47;padding:17px 18px;margin:18px 0 24px;background:#0c141dcc}
+#relationStrip h3{font:11px var(--mono);letter-spacing:.22em;color:var(--ice);margin-bottom:11px}
+.rel-line{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #18252e;font-size:13px;color:#c4d2dd}
+.rel-line:last-child{border:0}
+.rel-line .name{width:48px;flex:none}.rel-line .meter{flex:1;height:3px;background:#25313c;overflow:hidden;border-radius:2px}
+.rel-line .meter>i{display:block;height:100%;background:#8aaebc;transition:width .5s}
+.rel-line .rel-label{color:#8395a2;font:10px var(--mono);min-width:55px;text-align:right}
+.choice-episode{margin:30px 0;border:1px solid #4d3a36;border-left:3px solid #b36e5c;background:linear-gradient(120deg,#171218,#0b121a);padding:22px}
+.choice-episode .eyebrow{font:10px var(--mono);letter-spacing:.25em;color:#cd8678;margin-bottom:12px}
+.choice-episode .opt{margin:9px 0;background:#111923}
+#weatherCard{margin-bottom:22px}
+#weatherCard .horror-art{margin:0}
+#readerPrefs{position:fixed;z-index:36;left:14px;bottom:17px;display:flex;gap:5px}
+#readerPrefs button{font:11px var(--mono);background:#0d131ae8;border:1px solid #263644;color:#879daa;padding:8px;cursor:pointer}
+body.large-text #scStory p,body.large-text #scNight p{font-size:17px;line-height:2.1}
+body.fear-high #stage{animation:tremor 7s ease-in-out infinite}
+@keyframes tremor{0%,95%,100%{transform:translateX(0)}96%{transform:translateX(-1px)}97%{transform:translateX(2px)}98%{transform:translateX(-1px)}}
+#mapList .place{position:relative;overflow:hidden}
+#mapList .place:before{content:'';position:absolute;top:0;bottom:0;left:0;width:2px;background:#536d81;opacity:0;transition:opacity .2s}
+#mapList .place:hover:before{opacity:1}
+body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* v4：让长篇叙事在手机和键盘上都更容易操作 */
+:root{--focus:#d5edf8}
+button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+html{scroll-behavior:smooth}
+#saveStatus{position:fixed;z-index:36;left:50%;top:14px;transform:translateX(-50%);font:10px var(--mono);letter-spacing:.12em;color:#7f96a4;opacity:0;transition:opacity .3s;pointer-events:none}
+#saveStatus.on{opacity:1}
+#resumeBox{display:none;margin:16px auto 0;max-width:330px;padding:11px 14px;border:1px solid #314956;background:#0d171f;color:#a9d7ee;font:11px var(--mono);letter-spacing:.08em;line-height:1.8}
+#resumeBox.on{display:block}
+#resumeBox button{margin-top:8px;width:100%;padding:8px;background:transparent;border:1px solid #496474;color:#cfe8f3;font:12px var(--sans);cursor:pointer}
+#resumeBox button:hover{background:#142631;border-color:var(--ice)}
+@media(max-width:520px){#saveStatus{top:7px;font-size:9px}.opt{padding:17px 14px}.place{padding:17px 15px}.horror-art{border-radius:6px}}
+@media(max-width:520px){#readerPrefs{bottom:17px;left:8px}#readerPrefs button{padding:6px;font-size:10px}#title .horror-art{margin-top:20px}#openpanel{bottom:13px}#btnHist{bottom:53px}}
+</style>
+<body>
+
+<div id="fearbar"></div>
+<div id="saveStatus" aria-live="polite">已保存</div>
+
+<div id="hud">
+  <div class="cell"><div class="k">DAY</div><div class="v" id="hDay">01</div></div>
+  <div class="cell"><div class="k">时段</div><div class="v ice" id="hSlot">上午</div></div>
+  <div class="cell"><div class="k">规则</div><div class="v" id="hRule">0</div></div>
+  <div class="cell"><div class="k">恐慌</div><div class="v hot" id="hFear">8</div></div>
+  <div class="cell"><div class="k">还剩</div><div class="v bad" id="hLeft">5</div></div>
+  <div class="cell"><div class="k">灯油</div><div class="v" id="hLamp">3</div></div>
+</div>
+
+<div id="stage">
+
+  <section class="screen on" id="scTitle">
+    <div id="title">
+      <h1>雪线以下</h1>
+      <div class="sub">v4 · 导演剪辑版 · 14 天 · 可随时续玩</div>
+      <div id="roster">
+        <div class="rt">去 的 时 候 是 五 个 人</div>
+        <ul>
+          <li>陈屿<span>讲述的人 · 我</span></li>
+          <li>林晚<span>我女朋友 · 吃饭一粒不剩</span></li>
+          <li>陈夏<span>林晚的闺蜜 · 什么都拍</span></li>
+          <li>李程<span>我室友 · 听人说话看人的手</span></li>
+          <li>赵辉<span>我室友 · 认识四年叫错我三次</span></li>
+        </ul>
+      </div>
+      <button class="start" id="btnStart">开 始</button>
+      <div id="resumeBox" aria-live="polite"></div>
+      <div class="foot">
+        上午和下午各去一个地方。夜里不选地点，选怎么过夜。<br>
+        出口不止一条。最后剩下谁，取决于你走过哪些路。<br>
+        <span style="color:#5a6a78">空格 / 回车 继续　·　点正文可以一次显示完</span>
+      </div>
+      <div class="foot" id="collect" style="margin-top:18px">结 局 图 鉴　0 / 11</div>
+    </div>
+  </section>
+
+  <section class="screen" id="scMap">
+    <div class="sp"></div>
+    <div class="maphead" id="mapDay">第 1 天 · 上午</div>
+    <div id="mapList"></div>
+    <div class="maphint" id="mapHint"></div>
+  </section>
+
+  <section class="screen" id="scStory">
+    <div class="sp"></div>
+    <div id="story"></div>
+  </section>
+
+  <section class="screen" id="scNight">
+    <div class="sp"></div>
+    <div id="nightBox"></div>
+  </section>
+
+  <section class="screen" id="scExit">
+    <div class="sp"></div>
+    <div id="exitList"></div>
+  </section>
+
+  <section class="screen" id="scEnd">
+    <div id="endwrap"></div>
+  </section>
+
+</div>
+
+<button id="openpanel">本子 / 规则</button>
+<div id="readerPrefs"><button id="btnTextSize" type="button" title="切换字号">字 A+</button><button id="btnQuiet" type="button" title="减少晃动">动态 ✓</button></div>
+
+<div id="audio">
+  <button id="btnAud" title="全部声音">♪ 声音</button>
+  <input id="vol" class="vol" type="range" min="0" max="100" value="45" title="音量">
+</div>
+
+<div id="panel">
+  <div class="ph">
+    <h3>本 子</h3>
+    <button id="btnClose">关 闭</button>
+  </div>
+  <div class="inner">
+    <div id="bookTop"></div>
+    <h4 class="cht">已 知 规 则</h4>
+    <div id="ruleList"></div>
+    <h4 class="cht">撞 见 过 的 现 象</h4>
+    <div id="clueList"></div>
+    <h4 class="cht">见 过 的 东 西</h4>
+    <div id="bestList"></div>
+    <h4 class="cht">疑 点</h4>
+    <div id="anomList"></div>
+    <h4 class="cht">关 系 · 我 们 之 间</h4>
+     <div id="relationStrip"></div>
+     <h4 class="cht">同 伴</h4>
+    <div id="crewList"></div>
+    <h4 class="cht">身 上 的 东 西</h4>
+    <div id="itemList"></div>
+    <h4 class="cht">出 路</h4>
+    <div id="bookExitList"></div>
+    <h4 class="cht">去 过 的 地 方</h4>
+    <div id="placeList"></div>
+    <h4 class="cht">结 局 图 鉴</h4>
+    <div id="endList"></div>
+  </div>
+</div>
+
+<script>
+/* 《雪线以下》v2 · 引擎与内容骨架
+   —— 地图 + 行动点 + 夜结算。四个地点先上：村子 / 村委会 / 灶房 / 冻湖。
+   纯逻辑函数（pickLayer / resolveNight / advanceTime）不碰 DOM，可在 node 里单测。 */
+
+/* ============================ 〇、声音 ============================
+   全部实时合成（Web Audio），不引用任何外部文件。
+   三样东西：① 环境层（风 / 火 / 低鸣 / 耳鸣）② 生成式配乐（慢和弦垫 + 偶发铃音）
+   ③ 动作音效（脚步 / 开门 / 翻纸 / 凿冰 / 划火柴 / 敲 / 耳语 / 心跳 / 一击）
+   没有 AudioContext 时全部安全空转（跑测试时不会炸）。                     */
+
+const SND = (() => {
+  let ctx = null, master = null, musicBus = null, ambBus = null, sfxBus = null;
+  let on = false, vol = 0.45;
+  const layers = {};
+  let musicTimer = null, mood = null, mIdx = 0, musicRunning = false, heartTimer = null, fearLevel = 0, curScene = null;
+  const now = () => ctx.currentTime;
+
+  function ensure() {
+    if (ctx) return true;
+    if (typeof window === 'undefined') return false;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    ctx = new AC();
+    /* 三条总线：配乐 / 环境 / 音效 —— 出事的时候可以只掐前两条 */
+    master = ctx.createGain(); master.gain.value = vol; master.connect(ctx.destination);
+    musicBus = ctx.createGain(); musicBus.gain.value = 1; musicBus.connect(master);
+    ambBus = ctx.createGain(); ambBus.gain.value = 1; ambBus.connect(master);
+    sfxBus = ctx.createGain(); sfxBus.gain.value = 1; sfxBus.connect(master);
+    return true;
+  }
+
+  /* 掐掉配乐与环境，再慢慢放回来 */
+  function duck(sec) {
+    if (!ctx) return;
+    const t = now();
+    [musicBus, ambBus].forEach(b => {
+      try {
+        b.gain.cancelScheduledValues(t);
+        b.gain.setValueAtTime(b.gain.value, t);
+        b.gain.linearRampToValueAtTime(0.0001, t + 0.09);
+        b.gain.setValueAtTime(0.0001, t + sec);
+        b.gain.linearRampToValueAtTime(1, t + sec + 4.5);
+      } catch (e) {}
+    });
+  }
+
+  let NB = null;
+  function noiseBuf() {
+    if (NB) return NB;
+    const n = Math.floor(ctx.sampleRate * 2);
+    const b = ctx.createBuffer(1, n, ctx.sampleRate);
+    const d = b.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < n; i++) {
+      const w = Math.random() * 2 - 1;
+      last = (last + 0.02 * w) / 1.02;
+      d[i] = last * 3.2;
+    }
+    NB = b;
+    return b;
+  }
+  function nsrc() { const s = ctx.createBufferSource(); s.buffer = noiseBuf(); s.loop = true; return s; }
+
+  function stopLayer(name, fade) {
+    const L = layers[name];
+    if (!L) return;
+    delete layers[name];
+    const t = now(), f = fade === undefined ? 1.4 : fade;
+    try {
+      L.gain.gain.cancelScheduledValues(t);
+      L.gain.gain.setValueAtTime(L.gain.gain.value, t);
+      L.gain.gain.linearRampToValueAtTime(0.0001, t + f);
+    } catch (e) {}
+    setTimeout(() => { try { L.node.stop(); } catch (e) {} }, f * 1000 + 120);
+  }
+  function stopAllLayers(fade) { Object.keys(layers).forEach(n => stopLayer(n, fade)); }
+
+  /* ---------- 环境层 ---------- */
+  function layWind(g, freq) {
+    const s = nsrc(), f = ctx.createBiquadFilter(), gn = ctx.createGain();
+    f.type = 'lowpass'; f.frequency.value = freq || 420; f.Q.value = 0.7;
+    gn.gain.value = 0.0001;
+    s.connect(f); f.connect(gn); gn.connect(ambBus);
+    const lfo = ctx.createOscillator(), lg = ctx.createGain();
+    lfo.frequency.value = 0.055; lg.gain.value = 240;
+    lfo.connect(lg); lg.connect(f.frequency); lfo.start();
+    gn.gain.linearRampToValueAtTime(g, now() + 3.5);
+    layers.wind = { node: s, gain: gn };
+  }
+  function layFire(g) {
+    const s = nsrc(), f = ctx.createBiquadFilter(), gn = ctx.createGain();
+    f.type = 'bandpass'; f.frequency.value = 1100; f.Q.value = 0.5;
+    gn.gain.value = 0.0001;
+    s.connect(f); f.connect(gn); gn.connect(ambBus);
+    /* 火苗的忽明忽暗 */
+    const lfo = ctx.createOscillator(), lg = ctx.createGain();
+    lfo.type = 'square'; lfo.frequency.value = 7.3; lg.gain.value = g * 0.5;
+    lfo.connect(lg); lg.connect(gn.gain); lfo.start();
+    gn.gain.linearRampToValueAtTime(g, now() + 2.5);
+    layers.fire = { node: s, gain: gn };
+  }
+  function layDrone(g, base) {
+    const o = ctx.createOscillator(), o2 = ctx.createOscillator(), gn = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = base || 43;
+    o2.type = 'sine'; o2.frequency.value = (base || 43) * 1.48; o2.detune.value = 7;
+    gn.gain.value = 0.0001;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 300;
+    o.connect(lp); o2.connect(lp); lp.connect(gn); gn.connect(ambBus);
+    o.start(); o2.start();
+    gn.gain.linearRampToValueAtTime(g, now() + 4);
+    layers.drone = { node: { stop() { try { o.stop(); o2.stop(); } catch (e) {} } }, gain: gn };
+  }
+  function layTinnitus(g) {
+    const o = ctx.createOscillator(), gn = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = 3120;
+    gn.gain.value = 0.0001;
+    o.connect(gn); gn.connect(ambBus); o.start();
+    gn.gain.linearRampToValueAtTime(g, now() + 6);
+    layers.tinnitus = { node: o, gain: gn };
+  }
+
+  /* ---------- 生成式配乐 ---------- */
+  const MOODS = {
+    calm: { root: 174.61, chords: [[0, 7, 12], [-3, 4, 9], [-5, 2, 7], [-1, 5, 10]], every: 9, wave: 'sine', gain: 0.05, bell: 0.05 },
+    cold: { root: 146.83, chords: [[0, 5, 12], [-2, 3, 10], [-4, 1, 8], [-5, 0, 7]], every: 12, wave: 'triangle', gain: 0.045, bell: 0.028 },
+    dread: { root: 130.81, chords: [[0, 1, 12], [0, 1, 13], [-1, 0, 11], [0, 2, 12]], every: 13, wave: 'sawtooth', gain: 0.028, bell: 0 },
+    end: { root: 110.00, chords: [[0, 7, 12], [0, 5, 12], [0, 3, 10], [0, 7, 14]], every: 15, wave: 'sine', gain: 0.055, bell: 0.04 }
+  };
+  const st = n => Math.pow(2, n / 12);
+
+  function playChord(freqs, dur, wave, gain) {
+    const t = now();
+    const g = ctx.createGain(), lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 1500;
+    g.gain.value = 0.0001;
+    lp.connect(g); g.connect(musicBus);
+    freqs.forEach((fr, i) => {
+      const o = ctx.createOscillator(), og = ctx.createGain();
+      o.type = wave; o.frequency.value = fr; o.detune.value = (i - 1) * 7;
+      og.gain.value = 1 / freqs.length;
+      o.connect(og); og.connect(lp); o.start(t);
+      try { o.stop(t + dur + 0.2); } catch (e) {}
+    });
+    g.gain.linearRampToValueAtTime(gain, t + dur * 0.35);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+  }
+  function playBell(f, gain) {
+    const t = now();
+    const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    o2.type = 'sine'; o2.frequency.value = f * 2.01;
+    g.gain.value = 0.0001;
+    o.connect(g); o2.connect(g); g.connect(musicBus);
+    o.start(t); o2.start(t);
+    g.gain.linearRampToValueAtTime(gain, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
+    try { o.stop(t + 2.6); o2.stop(t + 2.6); } catch (e) {}
+  }
+  function musicStep() {
+    if (!on || !mood) return;
+    const M = MOODS[mood];
+    const ch = M.chords[mIdx % M.chords.length];
+    const dur = M.every * 0.92;
+    playChord(ch.map(n => M.root * st(n)), dur, M.wave, M.gain);
+    if (M.bell && Math.random() < 0.5) {
+      const oct = [0, 12, 19, 24][Math.floor(Math.random() * 4)];
+      playBell(M.root * st(ch[Math.floor(Math.random() * ch.length)] + oct) * 2, M.bell * (0.6 + Math.random() * 0.5));
+    }
+    mIdx++;
+  }
+  function startMusic(m) {
+    if (!on || !ensure()) return;
+    if (mood === m && musicRunning) return;     // 同一个情绪不重开
+    mood = m; mIdx = 0;
+    if (musicTimer) clearInterval(musicTimer);
+    musicRunning = true;
+    musicStep();
+    musicTimer = setInterval(musicStep, MOODS[m].every * 1000);
+  }
+  function stopMusic() {
+    mood = null; musicRunning = false;
+    if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+  }
+
+  /* ---------- 音效 ---------- */
+  function blip(freq, dur, type, gain, sweepTo) {
+    if (!on || !ensure()) return;
+    const t = now(), o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+    if (sweepTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, sweepTo), t + dur);
+    g.gain.value = 0.0001;
+    o.connect(g); g.connect(sfxBus); o.start(t);
+    g.gain.linearRampToValueAtTime(gain, t + Math.min(0.02, dur * 0.2));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    try { o.stop(t + dur + 0.05); } catch (e) {}
+  }
+  function noiseHit(dur, freq, type, gain) {
+    if (!on || !ensure()) return;
+    const t = now(), s = nsrc(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    f.type = type || 'lowpass'; f.frequency.value = freq; f.Q.value = 1.1;
+    g.gain.value = 0.0001;
+    s.connect(f); f.connect(g); g.connect(sfxBus);
+    s.start(t);
+    g.gain.linearRampToValueAtTime(gain, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    try { s.stop(t + dur + 0.05); } catch (e) {}
+  }
+
+  /* 人声的替代品：噪声过两个共振峰 —— 像"呃""啊"这种闷住的声音，不像玩具 */
+  function formant(dur, f1, f2, gain) {
+    if (!on || !ensure()) return;
+    const t = now(), s = nsrc(), g = ctx.createGain();
+    const a = ctx.createBiquadFilter(), b = ctx.createBiquadFilter();
+    a.type = 'bandpass'; a.frequency.value = f1; a.Q.value = 6;
+    b.type = 'bandpass'; b.frequency.value = f2; b.Q.value = 9;
+    const ga = ctx.createGain(), gb = ctx.createGain();
+    ga.gain.value = 0.75; gb.gain.value = 0.4;
+    g.gain.value = 0.0001;
+    s.connect(a); a.connect(ga); ga.connect(g);
+    s.connect(b); b.connect(gb); gb.connect(g);
+    g.connect(sfxBus);
+    s.start(t);
+    g.gain.linearRampToValueAtTime(gain, t + 0.06);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    try { s.stop(t + dur + 0.05); } catch (e) {}
+  }
+
+  const SFX = {
+    step() { noiseHit(0.1, 620, 'lowpass', 0.16); },
+    door() { noiseHit(0.45, 300, 'lowpass', 0.2); blip(72, 0.4, 'sine', 0.12, 44); },
+    paper() { noiseHit(0.16, 3600, 'highpass', 0.1); },
+    chop() { noiseHit(0.14, 1700, 'bandpass', 0.24); blip(92, 0.22, 'sine', 0.2, 48); },
+    knock() { blip(108, 0.12, 'sine', 0.22, 68); setTimeout(() => blip(104, 0.13, 'sine', 0.18, 64), 195); },
+    match() { noiseHit(0.13, 2800, 'highpass', 0.13); },
+    bell() { blip(880, 1.5, 'sine', 0.08); blip(1320, 1.1, 'sine', 0.035); },
+    whisper() { noiseHit(1.5, 900, 'bandpass', 0.07); },
+    breath() { noiseHit(1.9, 560, 'bandpass', 0.055); },
+    heart() { blip(52, 0.17, 'sine', 0.3, 36); setTimeout(() => blip(45, 0.2, 'sine', 0.2, 32), 205); },
+    /* 恐怖一击：异常事件、被抓、结局转折 */
+    hit() {
+      blip(1180, 0.6, 'sawtooth', 0.055, 170);
+      blip(58, 1.6, 'sine', 0.3, 28);
+      noiseHit(0.8, 480, 'lowpass', 0.15);
+      setTimeout(() => noiseHit(1.6, 220, 'lowpass', 0.08), 120);
+    },
+    /* ---------- 受伤 ---------- */
+    /* 轻伤：一下吸气 + 布料摩擦 */
+    hurt() {
+      noiseHit(0.24, 950, 'bandpass', 0.12);
+      blip(170, 0.2, 'triangle', 0.09, 120);
+    },
+    /* 受伤：撞击 + 皮肉 + 一声闷住的气 */
+    injury() {
+      blip(86, 0.17, 'sine', 0.32, 38);          // 撞击
+      noiseHit(0.32, 720, 'bandpass', 0.2);      // 皮肉
+      formant(0.44, 640, 1150, 0.14);            // 闷哼
+      setTimeout(() => noiseHit(0.5, 380, 'lowpass', 0.09), 200);
+    },
+    /* 断裂：骨头、冰面、或者别的什么 */
+    crack() {
+      noiseHit(0.09, 2700, 'bandpass', 0.26);
+      noiseHit(0.32, 900, 'lowpass', 0.13);
+      blip(120, 0.14, 'square', 0.05, 60);
+    },
+    /* 喘不上气 */
+    gasp() {
+      noiseHit(0.5, 700, 'bandpass', 0.1);
+      setTimeout(() => noiseHit(0.42, 950, 'bandpass', 0.07), 270);
+      setTimeout(() => noiseHit(0.6, 620, 'bandpass', 0.05), 620);
+    },
+    /* 拖拽：匀速的摩擦，从近到远 */
+    drag() {
+      noiseHit(2.0, 250, 'lowpass', 0.16);
+      blip(42, 2.0, 'sine', 0.1, 26);
+    },
+    /* ---------- 死亡 ----------
+       顺序是：音乐先断 → 两下心跳 → 一口长气 → 低频沉下去 → 静默              */
+    death() {
+      duck(5.2);
+      blip(50, 0.22, 'sine', 0.34, 34);                          // 第一下
+      setTimeout(() => blip(44, 0.26, 'sine', 0.19, 30), 1150);  // 第二下，更弱
+      setTimeout(() => noiseHit(2.8, 430, 'lowpass', 0.13), 300); // 一口长气
+      blip(60, 3.2, 'sine', 0.16, 21);                            // 低频沉下去
+      setTimeout(() => breath(), 1500);
+    },
+    /* 死了以后剩下的那种安静：一点点空气声 */
+    aftermath() {
+      noiseHit(3.4, 300, 'lowpass', 0.05);
+      blip(38, 3.4, 'sine', 0.06, 24);
+    }
+  };
+
+  /* ---------- 场景切换 ---------- */
+  function scene(kind) {
+    if (!on || !ensure()) return;
+    const want = {
+      title: { wind: 0.05 }, field: { wind: 0.075 }, village: { wind: 0.05 },
+      room: { fire: 0.05, wind: 0.02 }, fog: { wind: 0.09, drone: 0.05, tinnitus: 0.006 },
+      night: { drone: 0.05, wind: 0.03 }, dread: { drone: 0.07, tinnitus: 0.01 }
+    }[kind] || {};
+    ['wind', 'fire', 'drone', 'tinnitus'].forEach(k => { if (!want[k]) stopLayer(k); });
+    if (want.wind && !layers.wind) layWind(want.wind);
+    if (want.fire && !layers.fire) layFire(want.fire);
+    if (want.drone && !layers.drone) layDrone(want.drone);
+    if (want.tinnitus && !layers.tinnitus) layTinnitus(want.tinnitus);
+    if (kind === 'dread') startMusic('dread');
+    else if (kind === 'night') startMusic('cold');
+    else if (kind === 'room' || kind === 'village' || kind === 'title') startMusic('calm');
+    else if (kind === 'fog') startMusic('cold');
+    else if (kind === 'field') startMusic('cold');
+    else if (kind === 'end') { stopAllLayers(2.5); startMusic('end'); }
+  }
+
+  /* 恐慌：越高，耳鸣越响，心跳越密 */
+  function setFear(f) {
+    fearLevel = f;
+    if (!on || !ensure()) return;
+    if (f >= 45 && !layers.tinnitus) layTinnitus(0.004 + Math.min(0.012, (f - 45) / 55 * 0.012));
+    if (f < 40 && layers.tinnitus) stopLayer('tinnitus');
+    if (f >= 60 && !heartTimer) {
+      heartTimer = setInterval(() => { if (on && fearLevel >= 60) SFX.heart(); }, 2600);
+    }
+    if (f < 60 && heartTimer) { clearInterval(heartTimer); heartTimer = null; }
+  }
+
+  return {
+    enable(v) {
+      on = v;
+      if (on) { if (!ensure()) { on = false; return false; } if (ctx.state === 'suspended') ctx.resume(); scene(curScene || 'title'); setFear(fearLevel); }
+      else { stopMusic(); stopAllLayers(0.35); if (heartTimer) { clearInterval(heartTimer); heartTimer = null; } }
+      return on;
+    },
+    isOn: () => on,
+    setVol(v) { vol = v; if (master) master.gain.value = v; },
+    scene(kind) { curScene = kind; if (on) scene(kind); },
+    sfx(n) { if (on && SFX[n]) SFX[n](); },
+    setFear
+  };
+})();
+
+/* ============================ 〇·五、见过的东西 ============================
+   你只在极少数时刻能看清它们。看清过，本子里就留下一页。            */
+
+const BESTIARY = {
+  pi: {
+    nm: '窃皮者', see: '皮底下是空的',
+    text: [
+      '它没有形状。它有皮。',
+      '<i>皮底下是空的。</i>',
+      '我第一次看见它的时候，它不是站着，也不是趴着。它是摊着的。',
+      '像一件脱下来放在地上的衣服。袖子里灌着风，鼓起来一点，又落下去。',
+      '——',
+      '它的头在那一边。脸朝着我。',
+      '脸是有的。眼睛、鼻子、嘴，一样一样都在，位置也都对。',
+      '可它不是长在那上面的。它是搭上去的。',
+      '像一块湿布搭在椅背上。',
+      '——',
+      '它动了。',
+      '它先把一只手从里面撑起来。撑起来的时候，皮跟着往上提，提起来一道褶，然后又落回去。',
+      '它是从里面往外顶的。',
+      '它没有骨头。所以它顶起来的地方，形状是不对的。',
+      '——',
+      '它朝我这边来的时候，我听见一个声音。',
+      '很轻，很连续。',
+      '是纸被撕开的声音。',
+      '<i>那是它的皮在动。</i>',
+      '——',
+      '它贴到我身上的时候，是热的。比人的手热。',
+      '它先找的是我的脸。它在我的脸上按了一下，像在试一件衣服的领口。',
+      '然后它从我的下巴那里开始，往上兜。',
+      '我听见我的皮在响。',
+      '不是痛。是响。',
+      '像有人把一张贴了很久的纸，从桌面上慢慢地揭起来。',
+      '——',
+      '我的眼睛还在。可是它兜过来的时候，我看不见它了。',
+      '<i>我看见的是它里面。</i>',
+      '里面是湿的。是温的。是贴着我的。',
+      '里面有很多褶。褶里有东西在动。',
+      '——',
+      '那些东西是名字。',
+      '我听见它们在念。念得很快，念得很平。',
+      '念到某一个的时候，它们停了一下。',
+      '然后接着念。',
+      '<i>念的是我的名字。</i>'
+    ]
+  },
+  ying: {
+    nm: '影', see: '你看不见它，你只看得见它挡住了什么',
+    text: [
+      '影没有样子。',
+      '它不是黑的。黑是有东西的。它是没有。',
+      '——',
+      '你看不见它。你能看见的是它挡住了的东西。',
+      '墙上的水渍，少了一块。炕沿的木纹，断了一截。',
+      '那一块和那一截之间，就是它。',
+      '它进屋的时候，屋里的影子会多一个。',
+      '不是多一个人的影子。是多一个影子的影子。',
+      '那个影子不跟着任何人动。',
+      '它自己在动。很慢。像在水里。',
+      '——',
+      '它靠近的时候，是先冷。',
+      '不是风吹的那种冷。是从骨头缝里往外渗的那种。',
+      '然后是压。',
+      '它在你的被子上坐下来了。被子往下陷了一块，形状是一个人坐下来的形状。',
+      '可被子上面什么都没有。',
+      '——',
+      '它不动手。它只是把光挡住。',
+      '你身边的人一个个睡着了，你叫不出声。',
+      '你看见自己的手在被子外面，慢慢地，变成一块平的。',
+      '没有纹路了。像一张纸。',
+      '<i>你低下头，发现自己也是平的。</i>'
+    ]
+  },
+  echo: {
+    nm: '回声', see: '只能从别人脸上看见它',
+    text: [
+      '回声没有形状。',
+      '你只能从别人的脸上看见它。',
+      '——',
+      '有一次我离它很近。',
+      '我说话的时候，屋子里的回声比平时长一点。',
+      '慢了半拍。',
+      '像有人在屋子另一头，跟着我念。',
+      '念得比我晚一点点。',
+      '晚到我快听不见。',
+      '——',
+      '它不是学我。',
+      '<i>它是在替我说话。</i>',
+      '它说的每一句，都是我说过的。',
+      '可它挑的那些句子，都是我最不该说的那几句。'
+    ]
+  },
+  audit: {
+    nm: '对账的', see: '它不出现，它只改数字',
+    text: [
+      '它不出现。',
+      '它只改数字。',
+      '——',
+      '它改的方式是在纸上。',
+      '表上的行数不会变。名字会变。',
+      '我数过很多遍。每一遍的结果都不一样。',
+      '只有一件事是一样的：永远是单数，永远是少一个。',
+      '——',
+      '它不杀你。',
+      '它把你从账上划掉。',
+      '你还在，你还在穿鞋，还在跟人说话。',
+      '可没有人叫得出你的名字。',
+      '<i>包括你自己。</i>'
+    ]
+  },
+  above: {
+    nm: '上面的', see: '雪线那边站着的那个人形',
+    text: [
+      '他站在雪线那边。',
+      '他穿着很多层。一层压一层，压了不知道多少年。',
+      '最外面是棉袄，蓝的，褪成灰的了。',
+      '往里是另一件棉袄。再往里还是。',
+      '——',
+      '领口那里，能看见里面的东西。',
+      '不是脖子。是一层一层的边。',
+      '像是有人把很多件衣服，一件一件地穿在一根架子上。',
+      '——',
+      '他的脸也是。',
+      '脸的部位裹着一层布。布下面还有一层。再下面还有。',
+      '布都被雪打湿过，又冻硬了，颜色发灰。',
+      '他没有眼睛。',
+      '可他知道我们在哪儿。',
+      '——',
+      '他不下来。',
+      '他只是在雪线那边站着，等你自己走上去。',
+      '<i>他从来不主动。</i>'
+    ]
+  },
+  duty: {
+    nm: '值日生', see: '他的手背',
+    text: [
+      '他把袖套递给我的时候，我看见他的手背。',
+      '手背上的皮，松了。',
+      '不是老人的那种松。是松得很整。',
+      '像一件买大了一号的衣服。',
+      '——',
+      '他说：你先拿着。',
+      '他说这句话的时候，他下巴那里动了一下。',
+      '不是嘴在动。是皮在动。',
+      '皮从下巴那里往下滑了一点点，然后又回去了。',
+      '像有人在里面把它提了一下。',
+      '——',
+      '我接袖套的时候，碰到他的手指。',
+      '他的手指是热的。',
+      '热得不对。像刚出锅的东西 —— 外面是一层壳，里面还在烫。',
+      '——',
+      '他不是它。',
+      '他是曾经的那个我。',
+      '他在这儿坐了很久，久到里面那个人已经走了。',
+      '<i>剩下的只有一件还在做事的衣服。</i>'
+    ]
+  }
+};
+
+const seenIt = k => { if (!S.seen[k]) S.seen[k] = 1; };
+
+/* ============================ 〇·六、撞见 ============================
+   档案是"看清过才留下一页"。这四个场面就是那"一次"。            */
+
+const ENCOUNTERS = {
+  /* 影：灭灯 + （雾 / 恐慌≥40 / 带伤）的夜里，它会进来一次 */
+  ying: [
+    '——',
+    '后半夜我醒了。',
+    '不是被声音吵醒的。是被冷醒的。',
+    '不是风吹的那种冷。是从骨头缝里往外渗的那种。',
+    '——',
+    '屋里的灯早就灭了。窗户那边有一点雪光。',
+    '我看见炕沿上多了一块。',
+    '那一块里，木头的纹路断了。',
+    '墙上的水渍，在那里少了一块。',
+    '——',
+    '它在动。',
+    '它动的时候，不是走过来。是那一块"没有"在慢慢地挪。',
+    '它挪到了我的被子上。',
+    '被子往下陷了一块。形状是一个人坐下来的形状。',
+    '可被子上面什么都没有。',
+    '——',
+    '我身边的人都在睡。',
+    '我听见他们的呼吸。三下，一下，五下。',
+    '我想叫他们。我张了嘴。',
+    '<i>我发不出声音。</i>',
+    '不是嗓子哑了。是那个声音到我嘴边就没了。',
+    '像有人在我嘴上盖了一块布。',
+    '——',
+    '它不动手。它只是把光挡住。',
+    '我看着我的手。它放在被子外面。',
+    '我看见它在变平。',
+    '纹路先没的。然后是关节。',
+    '<i>像一张纸被抚平。</i>',
+    '——',
+    '我一直看着，看到天快亮。',
+    '天一亮，它就散了。散得很快，像水渗进布里。',
+    '——',
+    '我坐起来，看我的手。',
+    '手是好的。',
+    '只是我摸了很久，都没有摸到掌纹。'
+  ],
+  /* 回声：回声响过的那一夜，你把它逮住了一次 */
+  echo: [
+    '——',
+    '那天夜里我一直没睡。',
+    '我想听清楚它是怎么说话的。',
+    '——',
+    '后半夜，我听见了。',
+    '是我自己的声音。就在我旁边，隔着一层被子。',
+    '它在说话。说的是一句我今天下午说过的话。',
+    '它说得比我慢半拍。',
+    '说到一半，它停了。',
+    '——',
+    '它停在那儿，等了一会儿。',
+    '像在等我把后半句说完。',
+    '我没有说。',
+    '——',
+    '它又说了一遍。',
+    '这次它把后半句补上了。',
+    '那半句，是我没说出口的那半句。',
+    '<i>是我在心里想的。</i>',
+    '——',
+    '我把被子掀开。',
+    '被子里什么都没有。',
+    '只有一层湿的。',
+    '像有人贴着我的脸，在这儿呼吸了一整夜。'
+  ],
+  /* 对账的：第二次数完之后，你把名字写在纸上 */
+  audit: [
+    '——',
+    '我想了一个办法。',
+    '我把我们五个人的名字写在一张纸上。',
+    '写完我数了一遍：五个。',
+    '我把纸折起来，压在枕头底下。',
+    '——',
+    '第二天早上我拿出来看。',
+    '纸上是四行。',
+    '第四行是空的。',
+    '空行上有一道压痕，像有人用指甲划过。',
+    '——',
+    '我又写了一遍。',
+    '这次我一边念一边写，念一个写一个。',
+    '写完了，是五个。',
+    '墨还没干。',
+    '——',
+    '然后第五行开始变淡。',
+    '不是褪色。是从纸的背面被吸走的。',
+    '我看着墨一点一点往纸里沉。',
+    '沉到最后，那一行只剩下一道浅浅的印子。',
+    '——',
+    '印子的形状，是一个名字。',
+    '我盯着它看了很久。',
+    '<i>我认不出来。</i>',
+    '——',
+    '我抬起头，屋里五个人都在。',
+    '我一个一个看过去。我看得出来他们是谁。',
+    '可我心里念他们名字的时候，',
+    '<i>有几个是空的。</i>'
+  ],
+  /* 上面的：你在山脊上喊了一声 */
+  above: [
+    '我朝着雪线那边喊了一声。',
+    '喊的是：有人吗。',
+    '——',
+    '风很大，我的声音出去就被吹散了。',
+    '我以为不会有回应。',
+    '——',
+    '雪线上面有一个东西动了一下。',
+    '不是雪。是个人形。',
+    '他站起来了。',
+    '——',
+    '他站在雪线那边，离我大概五十米。',
+    '他穿着很多层。一层压一层。最外面是棉袄，蓝的，褪成灰的了。',
+    '他不动。他也没有回答我。',
+    '——',
+    '我又喊了一声。',
+    '这次我看清了：他动了一下，但不是朝我。',
+    '他是往后退了半步。',
+    '<i>像是怕我上去。</i>',
+    '——',
+    '我站在那儿看了他很久。',
+    '他一直站着。他没有眼睛。',
+    '可他一直朝着我这边。',
+    '——',
+    '我下山的时候，回头看了一眼。',
+    '他还在那儿。',
+    '<i>他没有跟下来。</i>'
+  ]
+};
+
+/* ============================ 一、状态 ============================ */
+const CREW_INIT = ['我', '林晚', '陈夏', '李程', '赵辉'];
+
+const S = {
+  day: 1,
+  slot: 0,                 // 0 = 上午　1 = 下午　2 = 夜
+  fear: 8,
+  lamp: 3,                 // 灯油，三格
+  trust: 3,                // 队伍信任：回声每响一次掉一格
+  counts: 0,               // 你数过几次
+  echoes: 0,               // 回声响过几次
+  nights: 0,               // 在村里过了几夜（值日生的资历）
+  roster: {},              // 名字 -> { here: true/false }
+  erased: {},              // 被"对账的"划掉的人：还在，但谁也想不起来
+  visited: {},             // 地点 id -> 次数
+  withWho: {},             // 地点 id -> 去过的同伴（数组的数组）
+  intel: {},               // 规则编号 -> true（找到了原文）
+  clues: {},               // 撞见过的现象
+  talks: {},               // 说过的夜话
+  roads: {},               // 听过的"路上"
+  anomalies: {},           // 撞见过的"他不是他"
+  enc: {},                 // 撞见过的白天遭遇
+  imp: {},                 // 撞见过的"假同伴动手"
+  seen: {},                // 看清过的东西（本子里的"见过的东西"）
+  talkedTonight: false,    // 今晚说过话没有（说了，回声必响）
+  items: {},
+  actions: {},             // （保留位）
+  micro: {},               // 撞见过的微事件
+  marked: 0,               // 它注意到我的程度（每出门一次 +1，远地方 +2）
+  wounds: 0,               // 身上的伤
+  flags: {},
+  log: [],
+  over: false,
+  endId: null
+};
+
+function resetState() {
+  S.day = 1; S.slot = 0; S.fear = 8; S.lamp = 3;
+  S.trust = 3; S.counts = 0; S.echoes = 0; S.nights = 0;
+  S.roster = {}; CREW_INIT.forEach(n => S.roster[n] = { here: true });
+  S.erased = {};
+  S.visited = {}; S.withWho = {}; S.intel = {}; S.clues = {}; S.items = {}; S.acts = {}; S.wounds = 0; S.talks = {}; S.roads = {}; S.anomalies = {}; S.enc = {}; S.imp = {}; S.seen = {}; S.micro = {}; S.marked = 0; S.talkedTonight = false; S.flags = {};
+  S.log = []; S.over = false; S.endId = null;
+}
+resetState();
+
+const alive = () => CREW_INIT.filter(n => S.roster[n].here);
+const gone = () => CREW_INIT.filter(n => !S.roster[n].here);
+/* 能被带出门的人：活着，而且还没被从账上划掉 */
+const pickable = () => alive().filter(n => n !== '我' && !S.erased[n]);
+
+/* ============================ 二、规则（12 条 · 三类 · 双通道） ============================
+   每条规则有两条到手通道：
+     ① 找到原文          → 面板显示原文，标记「已证实」
+     ② 撞见现象（clues） → 面板显示一条粗糙的推测，标记「推断 · 还没有找到原文」
+   找不到原文的人，只要撞见过同类现象，也能推出一条能救命的版本。            */
+
+const RULES = {
+  1: { t: '夜里有人叫你，不要应。', kind: '真', src: '册子 · 第一页',
+       guess: '夜里外面有人叫你 —— 好像不能答应。',
+       clues: ['driverNight', 'watcherGone', 'ridgeDownFootprints'] },
+  2: { t: '出门必须两个人。', kind: '真', src: '册子 · 第一页',
+       guess: '一个人走的时候，身后好像总会多出一双脚步。',
+       clues: ['lakeFollowed', 'sleptAlone'] },
+  3: { t: '不要吃别人给你盛的饭。', kind: '半真', src: '灶房 · 灶台上',
+       guess: '他们给你盛的饭 —— 最好别吃。',
+       clues: ['threeBowls', 'offeredFood'] },
+  4: { t: '不要把话说完整。', kind: '半真', src: '册子 · 内页夹着的一小片纸',
+       guess: '夜里说过的话，第二天会被人当成你说的。也许话不该说完。',
+       clues: ['echoHeard'] },
+  5: { t: '不要数。', kind: '真', src: '册子 · 封底',
+       guess: '数出来的数，永远比真的少一个。',
+       clues: ['countWrong', 'ledger47', 'wallMarks', 'fourBowls', 'countingAbove'] },
+  6: { t: '不要相信写在墙上的东西。', kind: '真', src: '深林 · 残页',
+       guess: '墙上的规矩，不一定是我们的人写的。',
+       clues: ['forestTent', 'twoHands'] },
+  7: { t: '夜里不要关门。', kind: '陷阱', src: '灶房墙上（另一支笔）',
+       guess: '墙上写着夜里不要关门 —— 可灯灭的那晚，窗纸上多了一块湿印子。',
+       clues: ['nightWetPrint', 'twoHands'] },
+  8: { t: '雾里不要打灯。', kind: '陷阱', src: '村委会墙上（另一支笔）',
+       guess: '墙上写着雾里不要打灯 —— 可点了灯的那几晚，什么都没有来。',
+       clues: ['nightLampSafe', 'twoHands'] },
+  9: { t: '不要回头看。', kind: '真', src: '雪线的岩石上刻着',
+       guess: '回头的时候，跟着你的东西就到你前面去了。',
+       clues: ['ridgeRope', 'forestCloth7'] },
+  10: { t: '不要把上面的东西带下来。', kind: '真', src: '山脊 · 背包里的小本子',
+       guess: '雪线以上的东西，不该带下来。',
+       clues: ['ridgePack', 'ridgeRope', 'carriedDown'] },
+  11: { t: '不要把名字说出口。', kind: '半真', src: '护林站 · 签到本扉页',
+       guess: '它们记名字的方式跟人不一样。名字说出口，就不一样了。',
+       clues: ['driverName', 'stationSame', 'sameSound', 'sixSigns'] },
+  12: { t: '不要承认少了一个人。', kind: '真', src: '册子 · 最后一页',
+       guess: '碗比人多的时候，别问那一副是给谁的。',
+       clues: ['threeSets', 'preparedBeds', 'farm47', 'photo46'] },
+  13: { t: '不要擦窗户上的手印。', kind: '真', src: '册子 · 被撕掉的那一页（灶膛里）',
+       guess: '窗户上的手印，好像不能擦。',
+       clues: ['onePrint', 'twoPrints'] }
+};
+
+/* 现象：走到哪、撞见什么，就记一笔 */
+const CLUE_ON_VISIT = {
+  'village:1': ['offeredFood'],
+  'village:2': ['threeSets'],
+  'village:3': ['preparedBeds', 'bedForGuests'],
+  'committee:1': ['ledger47', 'noBlink'],
+  'committee:2': ['mapOneRoad', 'wallRule8'],
+  'committee:3': ['oldRegister', 'newWiring', 'theBook'],
+  'kitchen:1': ['threeBowls'],
+  'kitchen:2': ['oldShoes', 'wallRule7'],
+  'kitchen:3': ['wallMarks'],
+  'lake:1': ['noFootprints'],
+  'lake:3': ['lakeUnder'],
+  'forest:1': ['forestArrows'],
+  'forest:3': ['forestTent'],
+  'station:2': ['stationSame', 'stationLog'],
+  'station:3': ['stationNails'],
+  'road:2': ['driverName', 'supplies'],
+  'road:3': ['roadOldVan'],
+  'ridge:2': ['ridgeRope', 'ridgeDownFootprints'],
+  'ridge:3': ['ridgePack'],
+  'farm:2': ['farmSign'],
+  'farm:3': ['farm47', 'farmPhoto']
+};
+/* 带谁去才会看见的东西 */
+const CLUE_ON_WITH = {
+  'lake|林晚': ['lakeWord47'],
+  'lake|赵辉': ['lakeChisel'],
+  'forest|李程': ['forestArrowsFresh'],
+  'forest|陈夏': ['forestCloth7'],
+  /* 键里没有名字 = 一个人去 */
+  'lake|': ['lakeFollowed'],
+  'ridge|': ['ridgeDownFootprints']
+};
+
+const RULE_IDS = Object.keys(RULES).map(Number);
+
+/* 记一笔现象；顺手检查"两支笔"这种跨地点的线索 */
+function addClue(name) {
+  if (!name) return;
+  S.clues[name] = true;
+  if (S.clues.wallRule7 && S.clues.wallRule8) S.clues.twoHands = true;
+}
+
+/* 一条规则现在是什么状态：known（找到原文）/ guess（只有现象）/ none */
+function ruleState(n) {
+  if (S.intel[n]) return 'known';
+  const r = RULES[n];
+  const have = (r.clues || []).filter(c => S.clues[c]).length;
+  return have >= 1 ? 'guess' : 'none';
+}
+const ruleCount = () => RULE_IDS.filter(n => ruleState(n) === 'known').length;
+const guessCount = () => RULE_IDS.filter(n => ruleState(n) === 'guess').length;
+
+/* ============================ 二·五、两个不杀人的东西 ============================ */
+/* 回声：只会重复你上一句话。它用你的嗓子跟你的同伴说话。
+         它不杀你 —— 它让五个人互不相信。信任掉光，就没有人肯跟你一起出门。
+   对账的：它不出现，只改数字。你数出来永远少一个；数到第三次，就有一个活人
+           从账上被划掉 —— 身体还在，可谁也想不起他，也带不出门。            */
+
+let ECHO_LAST = '';
+
+function echoNightLines(speaker) {
+  const phrases = ['我们不该来。', '明天就走。', '我不信那本册子。', '别跟着我。'];
+  const p = phrases[(S.echoes + S.day) % phrases.length];
+  ECHO_LAST = p;
+  S.echoes++;
+  S.trust = Math.max(0, S.trust - 1);
+  addClue('echoHeard');
+  seenIt('echo');
+  SND.sfx('whisper');
+  return [
+    '——',
+    '夜里，' + speaker + '在被子里跟我说话。',
+    '她说：你今天下午跟我说了什么。',
+    '我说：我说什么了。',
+    '她说：你说「' + p + '」。',
+    '我说：我没说过。',
+    '她说：你说了。是你的声音。我听得出来。',
+    '——',
+    '<i>我没有再说话。</i>',
+    '<i>她也没有。</i>'
+  ];
+}
+/* 对账的：数一遍 */
+function countScene() {
+  S.counts++;
+  addClue('countWrong');                // 现象：数出来永远少一个
+  seenIt('audit');
+  const n = alive().length;
+  const shown = Math.max(1, n - 1);     // 永远少一个
+  const cn = ['一', '二', '三', '四', '五', '六', '七', '八'];
+  const lines = [
+    '我一个人站在院子里，数了一遍。',
+    '一，二，三，四。',
+    '<i>' + cn[shown - 1] + ' 个。</i>',
+    '——',
+    '我又数了一遍。',
+    '还是 ' + cn[shown - 1] + ' 个。',
+    '我数了第三遍。我数得很慢，一个人一个人地看过去。',
+    '还是 ' + cn[shown - 1] + ' 个。'
+  ];
+  if (S.counts >= 3) {
+    const victim = pickable()[0] || alive().filter(x => x !== '我')[0];
+    if (victim && !S.erased[victim]) {
+      S.erased[victim] = true;
+      lines.push(
+        '——',
+        '那天晚上我做了一个梦。梦里我在写一张表。',
+        '表上有很多行。我一行一行往下写。',
+        '写到一个人的时候，我停了一下。',
+        '<i>我想不起来他叫什么。</i>',
+        '——',
+        '第二天早上，' + victim + '还在。他坐在炕上穿鞋。',
+        '他跟我说话。我听得见。',
+        '<i>可我看着他，想不起来他为什么会在这儿。</i>',
+        '他说：今天去哪儿。',
+        '我说：我不知道。',
+        '<i>我没有办法带他出门。我张不开嘴叫他的名字。</i>'
+      );
+    }
+  } else {
+    lines.push(
+      '——',
+      '<i>我没有告诉任何人我数了几遍。</i>'
+    );
+  }
+  /* 对账的：第二次数完之后，你把名字写在纸上 */
+  if (S.counts === 2 && !S.flags.auditMet) {
+    S.flags.auditMet = 1;
+    S.fear = Math.min(99, S.fear + 20);
+    lines.push.apply(lines, ENCOUNTERS.audit);
+  }
+  return lines;
+}
+
+/* ============================ 三、地点 ============================ */
+/* layers：从上往下第一条 when() 为真的生效。
+   when(S, ctx) 里 ctx = { visit: 第几次来, with: [同伴], alone: 是否一个人 } */
+
+const PLACES = [
+  {
+    id: 'village', name: '村子 · 民居带', sub: '热炕、温水、白给的饭',
+    layers: [
+      {
+        when: (S, c) => c.visit === 1,
+        lines: [
+          '二顺家的火炕烧得很热。',
+          '二顺媳妇给我们倒水，水是温的。她拿出来的糖块，糖纸都粘在一起了。',
+          '墙上挂着一本挂历。2009 年的，翻到十二月。',
+          '一沓报纸压在炕桌腿下面。最上面那张也是 2009 年。',
+          '二顺说：路啊，三月才通。你们就多住几天。',
+          '他说：住到雪化了再走。住多久都行。',
+          '他说：这儿多少年没来过人了。',
+          '他说这些话的时候一直在笑。',
+          '二顺媳妇说：别急着走。多住几天，多住几天。',
+          '我说了谢谢。',
+          '<i>我说谢谢的时候，后背是凉的。</i>',
+          '——',
+          '我小时候有过一次这样的感觉。',
+          '那年我七岁。我妈带我去她一个同事家。',
+          '那家的沙发很好，饭也很好。我坐在那儿，一直想走。',
+          '我说不出来为什么。回家的路上我吐了。',
+          '后来那家出了事。',
+          '那之后我就信我自己的感觉。',
+          '<i>这一次，我一个字都没说。</i>',
+          '——',
+          '临走的时候，二顺媳妇塞给我们一个塑料桶。',
+          '她说：煤油。你们那边夜里黑。',
+          '我说不要，她硬塞。桶是满的，很沉。'
+        ],
+        intel: [], lamp: 1, fear: 4
+      },
+      {
+        when: (S, c) => c.visit >= 2 && c.with.includes('李程'),
+        lines: [
+          '李程一路上都在看别人的手。',
+          '二顺媳妇给我们倒水，他接杯子的时候，看了她一眼。',
+          '出了二顺家，他才跟我说话。',
+          '他说：这个村里的人，手上没有茧。',
+          '我说：也许他们不干重活。',
+          '他说：他们烧炕、劈柴、挑水。这些活我都干过。',
+          '他说：干这些活的人，掌心是硬的。',
+          '——',
+          '他说完就不说话了。',
+          '他一直在看自己的手。'
+        ],
+        intel: [], clues: ['noCallus'], fear: 10
+      },
+      {
+        when: (S, c) => c.visit >= 2 && c.with.includes('陈夏'),
+        lines: [
+          '陈夏问二顺媳妇能不能拍一张。',
+          '她说：拍吧拍吧。',
+          '她站在灶台边上，两只手在围裙上擦了擦。',
+          '陈夏拍了三张。',
+          '——',
+          '晚上她翻照片，翻到那三张的时候停住了。',
+          '她把手机转过来给我看。',
+          '三张里，她都在笑。',
+          '<i>三张里，她的眼睛都是闭着的。</i>'
+        ],
+        intel: [], clues: ['eyesClosed'], fear: 10
+      },
+      {
+        when: (S, c) => c.visit === 2,
+        lines: [
+          '今天我们往村子更里面走了一段。',
+          '有一户人家的门虚掩着。我推了一下。',
+          '屋里没有人。灶是凉的，摸上去一点温度都没有。',
+          '桌上摆着碗筷。三副。摆得很正。',
+          '碗是干净的。筷子是横着的。',
+          '我在门口站了一会儿，退出来，把门带上了。',
+          '——',
+          '巷子里有个小孩在玩。',
+          '他一个人在雪地上画格子，然后自己跳。跳过去，又跳回来。',
+          '他跳的时候，嘴里数着数：一，二，一，二。',
+          '我看了他很久。他一直没有抬头。',
+          '——',
+          '回屋以后我翻出那本册子，把第二条看了第三遍。'
+        ],
+        intel: [5], fear: 8
+      },
+      {
+        when: (S, c) => c.visit >= 3,
+        lines: [
+          '有一户人家开着门，正在收拾屋子。',
+          '被褥是新晒过的。炕上铺了两层。桌上摆着茶碗，六个。',
+          '我问：这是给谁收拾的。',
+          '那家的女人说：给你们啊。',
+          '她说：你们不是要住到三月吗。',
+          '我说：我们没说要住到三月。',
+          '她笑了一下。她说：那你们住到什么时候。',
+          '——',
+          '我答不上来。',
+          '她接着说：住多久都行。屋子多。',
+          '她说完就低头继续铺炕。',
+          '她铺得很仔细，边角都掖进去了。'
+        ],
+        intel: [], fear: 10
+      }
+    ],
+    acts: [
+      {
+        t: '要一张他们家的照片',
+        lines: [
+          '我说：能不能给我们一张你们家的照片。',
+          '她愣了一下。然后她笑了。',
+          '她说：有，有。',
+          '她进屋去了，翻了挺久。',
+          '她拿出来一张，彩色的，边角已经卷了。',
+          '照片上是五个人。在院子里，站成一排。',
+          '我说：这是……',
+          '她说：我们一家。',
+          '我说：这是五个人。',
+          '她说：是啊。',
+          '——',
+          '<i>我记得她说过，她家是三口人。</i>'
+        ],
+        items: ['二顺家的照片'], fear: 8
+      },
+      {
+        t: '在村里走一圈，数数有几户人家',
+        count: true,
+        lines: [
+          '我从东头走到西头。',
+          '有院墙、有烟囱、冒烟的，一共十九户。',
+          '我数了两遍。十九户。',
+          '——',
+          '回去的路上我又数了一遍。',
+          '十八户。',
+          '<i>我把刚才走过的那一段又走了一遍。</i>',
+          '有一家的院门，是锁着的。'
+        ],
+        clues: ['countWrong'], fear: 10
+      }
+    ]
+  },
+  {
+    id: 'committee', name: '村委会', sub: '一张表、一张地图、一间锁着的后屋',
+    layers: [
+      {
+        /* 旧版《名单第四十七行》—— 第十天以后、来过三次以上才会撞上 */
+        when: (S, c) => S.day >= 10 && c.visit >= 4,
+        lines: [
+          '我又翻开了那本旧登记本。',
+          '前三页还是那些年份：1998。2003。2011。',
+          '——',
+          '我往后翻了一页。',
+          '第四页上写着今年的日期：十二月十七号。',
+          '下面是一行一行的名字。字迹很新。',
+          '我一行一行往下数。',
+          '—— 一，二，三……四十六。',
+          '第四十七行上写着两个字。',
+          '<i>赵辉。</i>',
+          '——',
+          '墨还没有干透。'
+        ],
+        intel: [], clues: ['row47'], flags: { row47: 1 }, fear: 26
+      },
+      {
+        when: (S, c) => c.visit === 1,
+        lines: [
+          '村委会是三间房，中间那间最大，墙上贴着很多纸。',
+          '最上面是一张 2009 年的日历。下面是一张「计划生育人人有责」的宣传画，画上的小孩在笑，牙齿很白。',
+          '再下面，是最重要的东西：一张户籍公示表。A3 纸，打印的，纸边被图钉钉得起了褶。',
+          "<span class='rule-line'>XX村常住人口登记表</span>",
+          '四十七行。手写的，字迹统一，像同一个人填的。每个名字后面有出生年份、性别、一栏「备注」。',
+          '我一行一行看下去。全是陌生的姓。没有一个字是我认识的。',
+          '表上大部分人的出生年份在 1960 到 1985 之间。',
+          '没有 1940 年以前的。也没有 2000 年以后的。',
+          '<i>这个村子里，没有老人，也没有小孩。</i>',
+          '——',
+          '二顺进来拿东西。他站在我旁边，跟我说了三句话。',
+          '三句话里，他一次都没有眨眼。',
+          '——',
+          '陈夏拿出手机，拍了三张照片。第一张整表，第二张特写，第三张连着整面墙。',
+          '她拍的时候，我在旁边。我看着她把手机塞回羽绒服口袋，拉上拉链。',
+          '她后来一次都没有提起过那三张照片。'
+        ],
+        intel: [], fear: 6
+      },
+      {
+        when: (S, c) => c.visit >= 2 && c.with.includes('林晚'),
+        lines: [
+          '林晚把那张户籍表从头看到了尾。',
+          '她又看了一遍。（她看什么都看两遍。）',
+          '她说：这上面有两个名字，是同一个名字。',
+          '我凑过去看。第三十一行：刘霞。第四十四行：刘夏。',
+          '她说：一个是霞，一个是夏。',
+          '她说：可这两个名字，念出来一模一样。',
+          '——',
+          '她说：填表的人，是听来的这两个名字。',
+          '她说：他记的是音，不是字。'
+        ],
+        intel: [], clues: ['sameSound'], fear: 12
+      },
+      {
+        when: (S, c) => c.visit >= 2 && c.with.includes('赵辉'),
+        lines: [
+          '赵辉问二顺：这表上的人都住哪儿。',
+          '二顺说：都住村里。',
+          '赵辉说：那你给我指一个，我去串个门。',
+          '二顺低头看那张表。他看了挺久。',
+          '他说：名字我一个都没记。',
+          '他说：你叫什么，我也没记住。',
+          '——',
+          '赵辉笑了一声。他说：叔，你这记性。',
+          '二顺也笑。他说：是啊，记性差。',
+          '——',
+          '出来以后赵辉说：他刚才那句话，说得一点都不心虚。'
+        ],
+        intel: [], clues: ['noNames'], fear: 12
+      },
+      {
+        when: (S, c) => c.visit === 2,
+        lines: [
+          '墙角的玻璃框里挂着一张地图。',
+          '纸边发黄。右下角印着一个年份：1988。',
+          '上面标着深林、冻湖、林场，还有一条路。',
+          '一条。从县城进来，穿过我们昨天被埋掉的那一段，到村里为止。',
+          '冻湖那边没有路。深林那边也没有。',
+          '——',
+          '林晚看了一遍，又看了一遍。',
+          '她说：出了村，只有那一条。',
+          '我说：那条现在在雪底下。',
+          '<i>没有别的路了。</i>',
+          '——',
+          '地图上，我们这个位置标的名字不是村名。',
+          '它标的是：林场。',
+          '我问二顺，这儿不是叫 XX 村吗。',
+          '二顺说：那是后来的叫法。',
+          '我问他：那以前呢。',
+          '他说：以前也没人叫。',
+          '——',
+          '出门的时候，我在门框旁边看见一行字。',
+          '黑漆写的，写得很工整：',
+          "<span class='rule-line'>雾里不要打灯。</span>",
+          '也是另一支笔。',
+          '跟灶房墙上那行不像一个人写的 —— 倒像一个人抄的。'
+        ],
+        intel: [8], fear: 8
+      },
+      {
+        when: (S, c) => c.visit >= 3,
+        lines: [
+          '后屋锁着。锁是新的，铜的，亮。',
+          '我趴在门缝上看了一眼。里面堆着东西，用白布盖着。',
+          '布底下露出一个角。是木头的。像桌子，或者箱子。',
+          '——',
+          '广播机在墙角。外壳是绿的，上面有四个旋钮。',
+          '我摸了一下电源线。',
+          '<i>线是新的。接头上有铜丝，还没发黑。</i>',
+          '这机器有人用过。而且是不久以前。',
+          '——',
+          '我拉开中间的抽屉。里面是一本旧登记本。',
+          '第一页写着 1998。名字有八个。',
+          '翻过去，2003。九个。',
+          '再翻过去，2011。六个。',
+          '最后一个名字后面有一条横线，划掉了。',
+          '我把本子合上，放回原处。',
+          '——',
+          '后屋的门那天没有锁。我推开看了一眼。',
+          '里面白布底下盖着一张桌子。桌上放着一本册子。',
+          '牛皮纸封面，边角翻烂了，用棉线重新缝过。',
+          '跟马老六家抽屉里那本，是一样的封面。',
+          '<i>不是同一本。是同一本的另一半。</i>',
+          '第一页上写着：',
+          "<span class='rule-line hand'>1. 夜里有人叫你，不要应。</span>",
+          "<span class='rule-line hand'>2. 出门必须两个人。</span>",
+          '我翻到封底。封底原来有字，被人用指甲刮过，只剩压痕。',
+          '斜着看，能看出三个字：<i>不要数。</i>',
+          '最后一页只有一句话：',
+          "<span class='rule-line hand'>不要承认少了一个人。</span>",
+          '再往后，是撕掉的一叠纸留下的毛边。',
+          '我把册子塞进外套里。我跟谁都没说。'
+        ],
+        intel: [1, 2, 5, 12], fear: 16, items: ['旧登记本', '册子']
+      }
+    ],
+    acts: [
+      {
+        t: '把登记本上的名字抄下来',
+        lines: [
+          '我撕了一页纸，把那三个年份和人数抄了下来。',
+          '1998：八个。',
+          '2003：九个。',
+          '2011：六个。',
+          '——',
+          '抄到 2011 那一页的时候，我发现最后一个名字被划掉了。',
+          '那一道划得很重，纸都划破了。',
+          '我把那张纸折起来，塞进内兜。',
+          '<i>我不知道我抄它干什么。</i>',
+          '<i>我只是觉得，总得有人记着。</i>'
+        ],
+        items: ['名单'], fear: 10
+      },
+      {
+        t: '把后屋桌上那块白布掀开',
+        lines: [
+          '后屋那张桌子上盖着白布。',
+          '我把布掀开。',
+          '底下是一张空桌子。',
+          '—— 只有一层灰。',
+          '灰上有印子。是方的，四个角很齐。',
+          '印子的形状，比一本册子大一点。',
+          '<i>有人比我早一步，把它拿走了。</i>',
+          '——',
+          '我把布盖回去，盖得很平。'
+        ],
+        fear: 12
+      }
+    ]
+  },
+  {
+    id: 'kitchen', name: '灶房与马老六的院', sub: '三碗饭、一口大锅、一堆鞋',
+    layers: [
+      {
+        when: (S, c) => c.visit === 1,
+        lines: [
+          '第三天早上，我来灶房找水。',
+          '灶台上摆着三个碗。',
+          "<span class='rule-line'>第一个碗 —— 一碗饭，热的，冒气，刚盛好的。</span>",
+          "<span class='rule-line'>第二个碗 —— 一碗饭，凉的，结成块了。</span>",
+          "<span class='rule-line'>第三个碗 —— 碗是空的，但碗底有一层薄薄的米汤。</span>",
+          '三碗饭，摆成一条直线。',
+          '——',
+          '马老六进来了。他看见我在看。',
+          '他没有生气，也没有解释。他走到灶边，把手在围裙上擦了擦，说：',
+          '「陈屿。」他先叫了我一声，才说下去。',
+          '「那是规矩。」',
+          '「头一碗给客人，第二碗给自个儿，第三碗……」',
+          '他没说完。',
+          '他拿起灶上的抹布，去擦另一个灶台了。',
+          '——',
+          '我站在那儿，看着那三碗饭，看了很久。',
+          '<i>第三碗没说完。而没说完的那个，才是重点。</i>'
+        ],
+        intel: [3], fear: 8
+      },
+      {
+        when: (S, c) => c.visit >= 2 && c.with.includes('李程'),
+        lines: [
+          '马老六在灶前烧火。',
+          '李程坐在旁边的小板凳上，看着他添柴。',
+          '他一句话都没说，就一直看。',
+          '——',
+          '出来以后他说：他手上没有茧。',
+          '他说：我刚才特意看的。他握柴的那只手，掌心是软的。',
+          '他说：烧了一辈子火的人，掌心是硬的。',
+          '他说：抓柴火这件事，一天要抓几十回。',
+          '——',
+          '他看了我一眼。他说：你别问我这是什么意思。',
+          '他说：我也不知道。'
+        ],
+        intel: [], clues: ['noCallus'], fear: 10
+      },
+      {
+        when: (S, c) => c.visit >= 2 && c.with.includes('陈夏'),
+        lines: [
+          '陈夏把那三碗饭拍了下来。',
+          '她说：这个得拍。',
+          '她拍完还放大看了一遍。',
+          '——',
+          '那天晚上她翻照片，翻到那三张的时候，她把手机攥紧了。',
+          '她把手机转过来给我看。',
+          '照片上，灶台上摆着四个碗。',
+          '<i>我数了两遍。四 个。</i>',
+          '她说：我拍的时候是三个。',
+          '她说：我拍的时候特意数过。'
+        ],
+        intel: [], clues: ['fourBowls'], fear: 14
+      },
+      {
+        when: (S, c) => c.visit === 2,
+        lines: [
+          '院角堆着一堆东西，上面盖着一块旧塑料布。',
+          '我把塑料布掀开。',
+          '是鞋。',
+          '十几双，冻得硬邦邦的，摞在一起。',
+          '有胶鞋，有棉鞋，有一双是登山鞋，鞋底的牌子我认识。',
+          '它们全是湿的。冻硬之前是湿的。',
+          '——',
+          '我把塑料布放回去，压好。',
+          '我蹲在那儿，想起来一件事。',
+          '<i>我们来的那天晚上，手电照着我们五个人的脚。五双鞋，全是湿的。</i>',
+          '——',
+          '马老六从灶房里出来。他看了我一眼。',
+          '他说：那是以前的人留下的。',
+          '他说：他们没带走。',
+          '我没有问他，他们去哪儿了。',
+          '——',
+          '出来的时候，我看见灶房外墙上有一行字。',
+          '白灰墙上，用木炭写的，字很小：',
+          "<span class='rule-line'>夜里不要关门。</span>",
+          '那字迹跟册子上的不一样，跟灶台上那三碗饭也没关系。',
+          '<i>是另一支笔。</i>',
+          '——',
+          '灶房角落里堆着几个塑料桶。我拎了一下。',
+          '有一个是满的。'
+        ],
+        intel: [7], lamp: 1, fear: 12
+      },
+      {
+        when: (S, c) => c.visit >= 3,
+        lines: [
+          '马老六不在。灶房门开着。',
+          '我进了他自己住的那间屋。',
+          '屋里很干净。一铺炕，一张桌，一个搪瓷缸子。',
+          '炕对面的墙上，有一片划痕。',
+          '一道一道，很短，很密。从上往下排。',
+          '我数到三十就停了。',
+          '一直数下去，大概有一百多道。',
+          '——',
+          '<i>我伸手摸了一下。刻痕是往里斜的。</i>',
+          '<i>是坐在炕上的人刻的。他得坐在那儿，一天刻一道。</i>',
+          '——',
+          '我退出来的时候，撞在门框上。',
+          '我回头看了一眼那面墙。',
+          '我忽然想问一件事：这一百多道，是从哪一年开始刻的。',
+          '——',
+          '门后面挂着一个东西。红色的，一块布。',
+          '我拿下来看。是一个袖套。',
+          '上面印着两个字，洗得快看不见了：',
+          "<span class='rule-line'>值日</span>",
+          '袖套的松紧带还是好的。有人一直在用它。'
+        ],
+        intel: [], fear: 14, flags: { sawWall: 1, sawArmband: 1 }
+      }
+    ],
+    acts: [
+      {
+        t: '把那三碗饭端起来闻一下',
+        lines: [
+          '我把最上面那碗端起来，凑到鼻子跟前。',
+          '饭是热的。是新盛的。',
+          '——',
+          '我没有闻出别的味道。',
+          '就是饭的味道。',
+          '可我端着那碗饭，站了很久。',
+          '<i>因为我想起一件事：这碗饭，是给谁的。</i>',
+          '——',
+          '我把碗放回去，放回原来的位置。我摆得很正。'
+        ],
+        intel: [3], fear: 8
+      },
+      {
+        t: '把院里那堆鞋摆开数一数',
+        count: true,
+        lines: [
+          '我把塑料布掀开，把那些鞋一双一双摆开。',
+          '我数了。',
+          '——',
+          '十九双。',
+          '我数了两遍。十九双。',
+          '第三遍的时候，是十八双。',
+          '<i>我蹲在那儿，没有再数第四遍。</i>'
+        ],
+        clues: ['countWrong', 'oldShoes'], fear: 14
+      },
+      {
+        t: '从灶膛里掏出一片纸',
+        lines: [
+          '灶膛里烧过东西。灰里有一角没有烧透。',
+          '我用火钳把它夹出来。',
+          '是一张纸的角。边上焦了，中间还剩几个字。',
+          '钢笔字，写得很用力：',
+          '「……第 8 条我刮掉了。它不是我们写的……」',
+          '——',
+          '我把那个角包起来，塞进内兜。',
+          '我的手一直在抖。'
+        ],
+        items: ['残页 · 灶膛'], clues: ['rule8Gone', 'twoHands'], fear: 18
+      },
+      {
+        t: '把院角那堆鞋掀到最底下',
+        lines: [
+          '我把那堆鞋一双一双往外搬。',
+          '搬到最底下的时候，不是鞋。',
+          '——',
+          '是一层皮。',
+          '摊开的，头朝外。',
+          '眼睛还在。嘴还在。',
+          '它是从中间剖开的 —— 从下巴一直开到肚脐。',
+          '边上翻着，像一件脱下来的衣服。',
+          '里面是空的。',
+          '空得很干净。',
+          '——',
+          '我把它盖回去了。',
+          '我盖的时候，它动了一下。',
+          '<i>是风。是风。</i>'
+        ],
+        clues: ['oldShoes'], flags: { sawSkin: 1 }, seen: ['pi'], fear: 26
+      }
+    ]
+  },
+  {
+    id: 'lake', name: '冻湖', sub: '一片白，冰下有黑影',
+    layers: [
+      {
+        when: (S, c) => c.visit === 1,
+        lines: [
+          '冻湖在村子北边，走四十分钟。',
+          '湖面冻着一层白，雪在上面结了壳，踩上去会响。',
+          '没有脚印。一片都没有。',
+          '赵辉蹲下去，用脚在雪壳上跺了两下。',
+          '冰是黑的。黑得不像冰。',
+          '——',
+          '回村以后，二顺媳妇问我们去了哪儿。',
+          '我说冻湖。',
+          '她"哦"了一声。',
+          '她说：那地方别去了。',
+          '她没有说为什么。'
+        ],
+        intel: [], fear: 6
+      },
+      {
+        when: (S, c) => c.visit >= 2 && c.with.includes('林晚'),
+        lines: [
+          '林晚蹲在冰面上，看了很久。',
+          '她说：这儿有字。',
+          '冰面上有一层薄霜。她用袖子把霜擦掉。',
+          '霜底下是划痕。一个一个的，很浅。',
+          '她说：是字。是刻上去的。',
+          '她读了两遍。（她读什么都读两遍。）',
+          '第一遍她说：是「四十七」。',
+          '第二遍她说：不对。是反的。',
+          '<i>她说：这是从冰下面看的字。</i>',
+          '——',
+          '我们回去的路上，她一直没说话。',
+          '快到村口的时候她说：陈屿，人在冰底下，写字是写给谁看。'
+        ],
+        intel: [], fear: 12
+      },
+      {
+        when: (S, c) => c.visit >= 2 && c.with.includes('赵辉'),
+        lines: [
+          '赵辉带了块石头。他走到湖心，开始砸冰。',
+          '冰很硬。他砸了十几下，冰面上出现一个口子。',
+          '不是他砸出来的口子。是旧的。边上是白的，被凿开过，又冻上了。',
+          '他又砸了三个地方。三个地方都有旧凿口。',
+          '他说：这湖有人凿过。不止一次。',
+          '他把石头扔了。他说：走吧。',
+          '——',
+          '他走得比我快。走到岸上他才停下来等我。',
+          '他摸出烟，点了一根。风大，他用手拢着。',
+          '他说：这地方不对劲。',
+          '我说：你也不信那本册子。',
+          '他说：我不信册子。我信我眼睛。'
+        ],
+        intel: [], fear: 10
+      },
+      {
+        when: (S, c) => c.visit >= 2,
+        lines: [
+          '我一个人去的。我想看一眼白天没看清的那个地方。',
+          '我走到湖心，蹲下去。',
+          '冰底下那个黑的东西不在原来的位置。',
+          '<i>它在我的正下方。</i>',
+          '——',
+          '我站起来的时候，听见冰下面有东西跟着我走。',
+          '它跟着我走了一路。不快。踩着我的步子。',
+          '我走快，它也快。我停下来，它也停。',
+          '我一直走到村口，它才停。',
+          '——',
+          '我回头看了一次。',
+          '冰面上什么都没有。连我自己的脚印，都被风吹平了一半。'
+        ],
+        intel: [], fear: 18
+      }
+    ],
+    acts: [
+      {
+        t: '用斧头凿冰',
+        need: () => (S.items['斧头'] ? null : '斧头（在深林那顶塌帐篷里）'),
+        hurt: 1,
+        lines: [
+          '我把斧头举起来，砸下去。',
+          '冰很硬。第一下只崩出一个白点。',
+          '我砸了二十几下。',
+          '冰面上开了一个口子。水冒上来，是黑的。',
+          '我把手电照下去。',
+          '——',
+          '冰下面冻着一个人。脸朝下，手张着。',
+          '他穿一件旧羽绒服，领子是黄的。',
+          '口袋里有一样东西。我伸手进去掏。',
+          '我的手冻得没有知觉。',
+          '是一张卡片。塑料的，边上有毛刺。',
+          "上面印着：<span class='rule-line'>红旗林场　1988 年度先进个人</span>",
+          '——',
+          '我把卡片塞进兜里，往回走。',
+          '<i>我走的时候没有回头。</i>'
+        ],
+        items: ['冰下人的卡片'], clues: ['lakeUnder'], fear: 22
+      }
+    ]
+  },
+  {
+    id: 'forest', name: '深林', sub: '没有路标的林子，树干上有箭头',
+    layers: [
+      {
+        when: (S, c) => c.visit === 1,
+        lines: [
+          '进林子的路是一条踩出来的沟。',
+          '树很密。雪落在树杈上，一层一层地压着。',
+          '走了二十分钟，我回头看，看不见村子的烟了。',
+          '雪地上有脚印。兔子的。还有一串大的。',
+          '李程蹲下去看那串大的。他说：这个不是狐狸。',
+          '他没说是什么。',
+          '——',
+          '林子里很静。',
+          '不是没有声音。是你自己呼吸的声音都会吓到你的那种静。',
+          '赵辉说：走吧。',
+          '我们往回走。走到一半，我看见树干上有一个刻痕。',
+          '一个箭头。指着林子里面。'
+        ],
+        intel: [], fear: 6
+      },
+      {
+        when: (S, c) => c.visit >= 2 && c.with.includes('李程'),
+        lines: [
+          '李程一路上都在看树。',
+          '走了半个多小时，他停下来，指着旁边一棵树。',
+          '树干上有一个箭头。跟上次那个一样，刻得很深。',
+          '他说：不止一个。',
+          '我们又往前走。第二棵。第三棵。',
+          '每隔二三十步就有一个。全是往里的。',
+          '他说：有人做过路标。',
+          '他伸手摸了一下最新的那个。',
+          '<i>刻痕边上还有木屑。</i>',
+          '他说：这个是今年刻的。'
+        ],
+        intel: [], fear: 10
+      },
+      {
+        when: (S, c) => c.visit >= 2 && c.with.includes('陈夏'),
+        lines: [
+          '陈夏一路都在拍。',
+          '走到一半，她忽然停下来，把手机举高。',
+          '她说：你看那个。',
+          '一棵很高的树上，离地大概四米，绑着一条红布。',
+          '布已经褪成粉的了，边上磨破了。',
+          '她说：那边还有一条。',
+          '我顺着她指的方向看。第二条。第三条。',
+          '她说：我数一下。',
+          '她数了。七条。',
+          '她说：七条布，一条比一条远，全都往里。',
+          '——',
+          '她把手机放下来。',
+          '她说：我拍了很多照片，但这种我不拍。'
+        ],
+        intel: [], fear: 10
+      },
+      {
+        when: (S, c) => c.visit >= 2 && c.with.includes('赵辉'),
+        lines: [
+          '赵辉说：顺着走不就完了。',
+          '他走在最前面，走得很快，把雪踩得咯吱响。',
+          '走了半个小时，箭头没有了。',
+          '最后一棵树上的箭头，是朝下画的 —— 指着地面。',
+          '——',
+          '我们三个人站在那儿看了一会儿。',
+          '赵辉说：往回吧。',
+          '他说这两个字的时候，声音很轻。',
+          '我从来没听过他用这个声音说话。'
+        ],
+        intel: [], clues: ['arrowDown'], fear: 14
+      },
+      {
+        when: (S, c) => c.visit >= 3,
+        lines: [
+          '我们带了绳子和手电，往箭头指的深处走。',
+          '走了一个多小时，林子忽然空了一块。',
+          '空地上有一顶帐篷。',
+          '塌了。支架断了两根，帆布上积着雪。',
+          '我把帆布掀开。',
+          '里面有睡袋。两个。都烂了。',
+          '一个铁皮饭盒。一把斧头。',
+          '斧头的木柄已经朽了，铁的部分还是好的。',
+          '——',
+          '帐篷角落有个塑料袋，扎得很紧。',
+          '我把它解开。里面是纸。',
+          '三页。字很小，是手写的。',
+          '第一行写着：<i>不要相信写在墙上的东西。</i>'
+        ],
+        intel: [6], items: ['斧头'], fear: 14
+      }
+    ],
+    acts: [
+      {
+        t: '把那把斧头拿走',
+        lines: [
+          '那把斧头靠在帐篷杆上。',
+          '木柄朽了，一握就掉渣。',
+          '铁的部分还是好的。磨过。刃上有锈，锈是干的。',
+          '——',
+          '我把它拎起来，掂了掂。不重。',
+          '<i>我从来没有用过斧头。</i>',
+          '我还是把它带上了。'
+        ],
+        items: ['斧头'], fear: 6
+      },
+      {
+        t: '把那三页纸读完',
+        lines: [
+          '三页纸，字很小，写得很急。',
+          '第一行：不要相信写在墙上的东西。',
+          '第二行：写墙的人和我不是一批。',
+          '第三行：他们比我们先到。',
+          '——',
+          '后面是几行记数：一，二，三……写到七就断了。',
+          '纸的边上有一圈黄印子。',
+          '像有人拿着它，站了很久。'
+        ],
+        intel: [6], clues: ['forestTent'], fear: 12
+      }
+    ]
+  },
+  {
+    id: 'station', name: '护林站', sub: '司机说过的那个地方，它真的存在',
+    far: true,
+    layers: [
+      {
+        when: (S, c) => c.visit === 1,
+        lines: [
+          '我们沿着那条被埋的路往回走。',
+          '走到第二个小时，路边的树上出现了一块蓝漆。',
+          '再走十分钟，有一间砖房。',
+          '红砖，白墙，铁皮顶。烟囱是凉的。',
+          '门是从外面锁的。锁很大，是新的。',
+          '窗户上有玻璃。玻璃里面挂着一块布。',
+          '——',
+          '门旁边钉着一块木牌。',
+          '木牌上写着四个字：护林防火。',
+          '下面还有一行小字，用漆刷的：1988。'
+        ],
+        intel: [], fear: 6
+      },
+      {
+        when: (S, c) => c.visit >= 2 && c.with.includes('林晚'),
+        lines: [
+          '林晚把桌上那本签到本翻了一遍。',
+          '她翻得很慢。她看什么都看两遍。',
+          '她说：最后一页有六个名字，是两个人写的。',
+          '她说：一、三、五，是一个人写的。二、四、六，是另一个人。',
+          '她说：第二个人写得很像第一个。',
+          '她说：像在学。',
+          '——',
+          '她把本子合上，放回原处。',
+          '她说：陈屿，这不是六个人来签的。',
+          '她说：是两个人，各签了三遍。'
+        ],
+        intel: [], clues: ['sixSigns'], fear: 14
+      },
+      {
+        when: (S, c) => c.visit >= 2 && c.with.includes('李程'),
+        lines: [
+          '护林员给我们倒水。他把杯子一个一个递过来。',
+          '李程接杯子的时候，碰了一下他的手。',
+          '他把杯子端在手里，没有马上喝。',
+          '——',
+          '出来以后他说：他的手是热的。',
+          '他说：跟村口那个人一样热。',
+          '我说：屋里烧着炉子。',
+          '他说：这屋里的炉子是凉的。',
+          '他说：我刚才摸过。'
+        ],
+        intel: [], clues: ['hotHand'], fear: 14
+      },
+      {
+        when: (S, c) => c.visit === 2,
+        lines: [
+          '今天护林站的门开着。',
+          '里面有人。',
+          '他四十来岁，穿一件绿棉袄，正在烧水。',
+          '他说：进来坐。外面冷。',
+          '我们进去了。屋里很干净。炉子上坐着一壶水。',
+          '他给我们一人倒了一杯。',
+          '他说：你们是村里来的吧。',
+          '他说：路三月才通。你们就多住几天。',
+          '他说：这儿多少年没来过人了。',
+          '——',
+          '我端着杯子，看着他。',
+          '<i>他说的话，跟二顺说的一模一样。</i>',
+          '<i>不是意思一样。是那几句，一个字的顺序都没变。</i>',
+          '——',
+          '桌上有一本签到本。我翻了一下。',
+          '最后一页的日期是 2011 年 3 月。',
+          '签名有六个。'
+        ],
+        intel: [], fear: 12
+      },
+      {
+        when: (S, c) => c.visit >= 3,
+        lines: [
+          '我一个人来的。',
+          '门开着。里面没有人。',
+          '炉子是凉的。凉了很久了，壶底结着一层白。',
+          '我进了里屋。',
+          '后墙上钉着一排钉子。十几个。',
+          '钉子弯了。每个钉子弯的角度都一样。',
+          '墙上原先挂过东西。挂了很多件。',
+          '—— 挂衣服的钉子不会弯成这样。',
+          '——',
+          '我蹲下去看地面。',
+          '水泥地上有拖拽的痕迹。从里屋门口，一直拖到后墙。',
+          '痕是黑的。拖了很久，拖出了两道平行的槽。'
+        ],
+        intel: [], fear: 16
+      }
+    ],
+    acts: [
+      {
+        t: '把签到本最后一页撕下来',
+        lines: [
+          '我把最后一页撕了下来。',
+          '纸很脆，撕的声音在空屋子里很响。',
+          '——',
+          '那一页上有六个签名。',
+          '我对着窗外的光看了看。',
+          '一、三、五，是同一个人写的。二、四、六，是另一个人写的。',
+          '第二个人的字，比第一个人的更圆一点。',
+          '<i>像是照着描的。</i>'
+        ],
+        items: ['签到本残页'], clues: ['sixSigns'], fear: 14
+      },
+      {
+        t: '把后墙上那些钉子一根一根起下来',
+        count: true,
+        lines: [
+          '我找了块石头，把那些钉子一根一根起了下来。',
+          '一共十四根。',
+          '每一根都弯了，弯的方向都一样 —— 朝下。',
+          '——',
+          '钉过东西的墙，会留下小孔。',
+          '这面墙上有孔。孔是新的。',
+          '<i>钉子是旧的，孔是新的。</i>',
+          '<i>有人把这些钉子重新钉过一遍。</i>'
+        ],
+        fear: 16
+      }
+    ]
+  },
+  {
+    id: 'road', name: '被埋的那条路', sub: '他们来的地方，车还在雪底下',
+    far: true,
+    layers: [
+      {
+        when: (S, c) => c.visit === 1,
+        lines: [
+          '我们走了四个小时，回到雪崩那一段。',
+          '雪堆还是六七米高。树横在里面，折断的地方还是白的。',
+          '我们的车在雪底下。',
+          '我们挖了一个小时，挖到了车厢顶。',
+          '红色的车顶露出来一小块。',
+          '天快黑了，我们回来了。'
+        ],
+        intel: [], fear: 8
+      },
+      {
+        when: (S, c) => c.visit >= 2 && c.with.includes('林晚'),
+        lines: [
+          '林晚在驾驶座旁边的储物格里翻出一个本子。',
+          '塑料皮，很小，是记行车日志的那种。',
+          '她翻了两遍。',
+          '她说：这个人跑了十九年这条线。',
+          '她说：他记过几次进山。',
+          '——',
+          '本子上有三页，每一页都写着同样的两个字：满员。',
+          '1998 年 12 月 31 日。2003 年 1 月 4 日。2011 年 12 月 26 日。',
+          '<i>三次，都是满员。</i>'
+        ],
+        intel: [], clues: ['threeTrips'], fear: 14
+      },
+      {
+        when: (S, c) => c.visit >= 2 && c.with.includes('赵辉'),
+        lines: [
+          '这次我们带了铁锹。',
+          '挖了三个小时，挖开了侧面的车门。',
+          '车里的东西都还在。我们的行李箱。一箱矿泉水。两箱方便面。',
+          '还有十几斤米。一个煤气炉，四罐气。',
+          '我们把东西搬到路边，堆成一堆。',
+          '——',
+          '赵辉钻进驾驶室。',
+          '<i>驾驶座上没有人。</i>',
+          '座位上有司机的保温杯，还有一个塑料袋。',
+          '袋子里是他的驾驶证、行驶证、一张加油卡。',
+          '驾驶证上的名字是：周建国。',
+          '——',
+          '赵辉拿着那张证，愣了一会儿。',
+          '他说：他一直没回来。'
+        ],
+        intel: [], items: ['物资', '司机的证件'], flags: { knowsDriverName: 1 }, lamp: 2, fear: 12
+      },
+      {
+        when: (S, c) => c.visit >= 2,
+        lines: [
+          '我们往下挖。',
+          '车底下的雪压得很实，得用镐。',
+          '挖到一米多深的时候，镐头碰到东西。',
+          '不是车。',
+          '是另一辆车。更小，是一辆面包车。',
+          '车牌已经看不清了。车身上的漆是黄的。',
+          '车窗里全是雪。',
+          '我用手电往里照。',
+          '后排座上有一件衣服。颜色是深蓝的，还能看出来。',
+          '衣服领子上有一圈毛。',
+          '座位底下压着一张卡片。',
+          '卡片上印着：<span class="rule-line">红旗林场　1998 年度先进工作者</span>'
+        ],
+        intel: [], fear: 16
+      }
+    ],
+    acts: [
+      {
+        t: '把车里的米和炉子搬回去',
+        lines: [
+          '我们把东西搬到路边，分成两堆。',
+          '一堆是能吃的：米、方便面、矿泉水。',
+          '一堆是能烧的：煤气炉、四罐气，还有两桶煤油。',
+          '——',
+          '我们来回搬了三趟。',
+          '最后一趟的时候，天已经擦黑了。',
+          '我回头看了一眼那辆车。',
+          '红色的车顶露在雪外面，像一块疤。',
+          '<i>我们把它留在了那儿。</i>'
+        ],
+        lamp: 2, items: ['补给'], fear: 8
+      },
+      {
+        t: '翻一翻司机那个塑料袋',
+        lines: [
+          '袋子里除了驾驶证，还有别的东西。',
+          '一张加油卡。一张过路票。一张揉皱的纸条。',
+          '纸条是手写的，日期是十二月十七号。',
+          '上面写着：进山，5 人，宿 1 晚，返。',
+          '——',
+          '「返」这个字的墨色，跟前面不一样。',
+          '是后来补上去的。',
+          '<i>写这张纸条的人，以为我们会回来。</i>'
+        ],
+        items: ['司机的证件'], clues: ['driverName'], fear: 14
+      }
+    ]
+  },
+  {
+    id: 'ridge', name: '山脊 · 雪线', sub: '唯一的翻山出口',
+    far: true,
+    layers: [
+      {
+        when: (S, c) => c.visit === 1,
+        lines: [
+          '爬到半山腰用了四个小时。',
+          '风大。说话得凑到耳朵边上。',
+          '往下看，村子很小。烟囱的烟是一条细线。',
+          '雪线就在上面。',
+          '线上面的雪是硬的，白得发蓝。',
+          '赵辉第一个往上走。',
+          '他走了二十几步，回头喊了一句。',
+          '风把他的话吹散了。我只听见最后两个字：公路。'
+        ],
+        intel: [], fear: 10
+      },
+      {
+        when: (S, c) => c.visit >= 2 && c.with.includes('赵辉'),
+        lines: [
+          '赵辉说他要上去看一眼。',
+          '我说：册子第二条。',
+          '他说：我又不是一个人。',
+          '他往上走。走了大概一百米，他停下来。',
+          '他站在那儿，侧着头听。',
+          '——',
+          '他下来的时候脸是白的。',
+          '他说：上面有人说话。',
+          '我说：说什么。',
+          '<i>他说：在数数。</i>'
+        ],
+        intel: [], clues: ['countingAbove'], fear: 20
+      },
+      {
+        when: (S, c) => c.visit >= 2 && c.with.includes('李程'),
+        lines: [
+          '李程蹲在那双脚印旁边看了很久。',
+          '他用手比了比深度，又比了比自己的脚。',
+          '他说：这脚印比我们的深。',
+          '我说：雪硬。',
+          '他说：不是雪的事。他背着东西。',
+          '我说：从上面背下来的？',
+          '他说：是。',
+          '他说：而且他跑下来的。',
+          '他说：两个人一起走，脚印是一前一后、步幅一样的。这双脚印，只有一双。'
+        ],
+        intel: [], clues: ['carriedDown'], fear: 16
+      },
+      {
+        when: (S, c) => c.visit === 2,
+        lines: [
+          '我们带了绳子。',
+          '雪线以上的雪很硬，踩上去不陷。',
+          '走了半个小时，我看见脚印。',
+          '不是我们的。是往下走的。',
+          '一双。鞋底的花纹很清楚，没有风化。',
+          '—— 是往村里去的。',
+          '脚印之间有一道拖痕。',
+          '——',
+          '再往上五十米，有一截绳子挂在岩石上。',
+          '尼龙绳，很粗。断口是毛的，不是割的。',
+          '它挂在那儿的姿势，像是有人从上面掉下来的时候抓住过它。'
+        ],
+        intel: [], fear: 18
+      },
+      {
+        when: (S, c) => c.visit >= 3,
+        lines: [
+          '我们一直走到了垭口。',
+          '垭口那边是下坡。坡底下是一片林子。',
+          '再远是灰的。是公路，还是天，分不清。',
+          '——',
+          '岩石缝里卡着一个背包。',
+          '绿的，帆布的，样式很旧。',
+          '我把它拽出来。拉链坏了，里面的东西掉了一半。',
+          '一个铝饭盒。一双手套。一本塑料皮的小本子。',
+          '本子第一页写着：1998.12.31。',
+          '后面画着一张图。路线图。',
+          '从村子往北，绕过冻湖，进深林，翻垭口。',
+          '图上标了七天的路程。',
+          '最后一行写着：<i>我们没走成。</i>'
+        ],
+        intel: [], items: ['绳子', '1998 路线图'], fear: 20
+      }
+    ],
+    acts: [
+      {
+        t: '把岩石上那截断绳解下来',
+        lines: [
+          '那截绳子挂在岩石上，卡在一条缝里。',
+          '我踩着石头上去够它。',
+          '它断了。断口是毛的，不是割的。',
+          '我把它拽下来，缠在手上。',
+          '——',
+          '它比我想的短。',
+          '短得像是有人抓着它、往下坠的时候断的。'
+        ],
+        items: ['断绳'], clues: ['ridgeRope'], fear: 14
+      },
+      {
+        t: '朝雪线那边喊一声',
+        lines: ENCOUNTERS.above,
+        seen: ['above'], fear: 20
+      },
+      {
+        t: '把背包里的路线图撕下来带走',
+        lines: [
+          '背包里那本小本子，第一页写着 1998.12.31。',
+          '后面画着一张图：从村子往北，绕过冻湖，进深林，翻垭口。',
+          '图上标了七天的路程。',
+          '最后一行写着：我们没走成。',
+          '——',
+          '我把那一页撕下来，折好，塞进内兜。',
+          '我把本子放回背包，把背包塞回原来的石缝。',
+          '我塞得很紧。'
+        ],
+        items: ['1998 路线图'], fear: 12
+      }
+    ]
+  },
+  {
+    id: 'farm', name: '林场', sub: '地图上标在村子位置的那个名字',
+    layers: [
+      {
+        when: (S, c) => c.visit === 1,
+        lines: [
+          '村子北边有一片被砍过的林子。',
+          '树桩很齐，一排一排的。是机器砍的，不是人砍的。',
+          '树桩上长着苔，很高了。',
+          '再往里走，有一片房子的地基。',
+          '水泥的，一共六间。',
+          '没有墙，没有顶。只剩下地坪和几个排水口。',
+          '雪积在地坪上，厚厚一层。'
+        ],
+        intel: [], fear: 6
+      },
+      {
+        when: (S, c) => c.visit >= 2 && c.with.includes('陈夏'),
+        lines: [
+          '陈夏把那张合影翻拍了一遍。',
+          '她拍得很仔细：先拍整张，再拍左边，再拍右边。',
+          '然后她坐在那儿，对着手机屏幕数。',
+          '她数了两遍。',
+          '她说：照片上是四十六个人。',
+          '我说：背面写着四十七。',
+          '她说：我知道。我翻过来看了两遍。',
+          '——',
+          '她把手机放下。',
+          '她说：差的那一个，是谁站的位置。'
+        ],
+        intel: [], clues: ['photo46'], fear: 18
+      },
+      {
+        when: (S, c) => c.visit >= 2 && c.with.includes('赵辉'),
+        lines: [
+          '赵辉把那个铁皮箱翻过来，敲了敲底。',
+          '他说：底下是空的。',
+          '他用改锥把底板撬开。',
+          '——',
+          '里面是一沓布。红色的。',
+          '我拿出来抖开。是袖套。',
+          '十几个，一个一个叠着，叠得很整齐。',
+          '每一个上面都印着同样的两个字：',
+          "<span class='rule-line'>值日</span>",
+          '——',
+          '赵辉说：这什么玩意儿。',
+          '我说：我不知道。',
+          '我把它们放回去，把底板按上。我按了两次才按严。'
+        ],
+        intel: [], clues: ['manyArmbands'], flags: { sawArmbands: 1 }, fear: 18
+      },
+      {
+        when: (S, c) => c.visit === 2,
+        lines: [
+          '地基中间立着一块牌子。',
+          '铁皮的，锈了。上面的字还看得清：',
+          "<span class='rule-line'>红旗林场　1958—1998</span>",
+          '牌子后面有一间还算完整的工棚。',
+          '门没了。里面有一张桌子，一个铁皮箱。',
+          '箱子没锁。',
+          '里面有工作证，一沓。照片，一叠。',
+          '还有一枚章，木头的，字是反的。'
+        ],
+        intel: [], fear: 8
+      },
+      {
+        when: (S, c) => c.visit >= 3,
+        lines: [
+          '我把照片拿出来看。',
+          '黑白的。第一张是全体合影。',
+          '背景是我们住的那个村子。房子、院墙、烟囱都在。',
+          '人很多。站了三排。',
+          '我数了。',
+          '<i>四十七个。</i>',
+          '——',
+          '照片背面有一行钢笔字：',
+          "<span class='rule-line'>1968 年 12 月 31 日　全场 47 人</span>",
+          '——',
+          '最后一张照片是彩色的，颜色已经发黄。',
+          '上面只有两个人。站在村口。',
+          '其中一个，我见过。',
+          '他年轻，很瘦，站得很直。',
+          '<i>是他。</i>',
+          '他那时候就在这儿了。'
+        ],
+        intel: [], items: ['1968 合影'], flags: { sawPhoto: 1 }, fear: 18
+      }
+    ],
+    acts: [
+      {
+        t: '把铁皮箱的底板撬开',
+        need: () => (S.items['斧头'] ? null : '斧头（在深林那顶塌帐篷里）'),
+        hurt: 1,
+        lines: [
+          '我用斧头的背把底板撬开了。',
+          '里面是一沓红布。袖套，十几个。',
+          '每一个上面都印着同样的两个字：值日。',
+          '——',
+          '我把它们一个一个拿出来看。',
+          '最下面那个，布的颜色比别的深。',
+          '它上面有一处针脚 —— 有个字被缝上去过，又被拆掉了。',
+          '<i>针脚还在。</i>'
+        ],
+        clues: ['manyArmbands'], flags: { sawArmbands: 1 }, fear: 18
+      },
+      {
+        t: '把那枚木章蘸上泥，按在纸上',
+        lines: [
+          '木章是反的，刻着字。',
+          '我蘸了点泥，按在撕下来的那页纸上。',
+          '——',
+          '印出来是四个字：',
+          "<span class='rule-line'>红旗林场</span>",
+          '——',
+          '我把纸举起来对着光看。',
+          '印子很清楚。',
+          '清楚得像是刚刻的。'
+        ],
+        items: ['木章拓片'], fear: 10
+      },
+      {
+        t: '把墙上那张墙报揭下来',
+        lines: [
+          '墙上贴着一张墙报，边角已经翘了。',
+          '我把它揭下来。背面不是白的。',
+          '背面写满了字，铅笔，很淡。',
+          '「数到第四个的时候，你会觉得是自己记错了。不是。」',
+          '「那时候你要做的不是回头确认 —— 回头确认，就是承认。」',
+          '——',
+          '最后一行只有两个字：一直。',
+          '后面没有了。'
+        ],
+        items: ['残页 · 墙报'], flags: { wallPoster: 1 }, clues: ['wallPoster'], fear: 16
+      }
+    ]
+  }
+];
+
+/* ---------- 选层 ---------- */
+function pickLayer(place, opts) {
+  const st = opts || {};
+  const visit = st.visit || 1;
+  const withArr = st.with || [];
+  const ctx = { visit: visit, with: withArr, alone: withArr.length === 0, S: S };
+  for (const L of place.layers) {
+    try { if (L.when(S, ctx)) return L; } catch (e) { /* 条件写错就当不匹配 */ }
+  }
+  return place.layers[place.layers.length - 1];
+}
+
+/* ============================ 三·二、出门的体感 / 微事件 / 错觉 ============================
+   探索不该只是"读资料"。每一次出门都要有：
+     ① 身体（冷不冷、脚有没有知觉、饿不饿）
+     ② 一件刚刚发生的事（不可预测）
+     ③ 恐慌高的时候，你多看见的那一点东西
+     ④ 代价：你每出去一次，"它"就多知道一点                              */
+
+function BODY_LINES() {
+  const d = S.day, out = [];
+  if (d <= 3) out.push('雪踩下去到小腿，拔出来要用手扶一下膝盖。');
+  else if (d <= 7) out.push('脚趾早就没知觉了。我走一段就停下来跺两下，跺完还是没知觉。');
+  else out.push('我的手指弯不过来。握东西之前要先看一眼，确认握住了。');
+  if (WEATHER(d) === 'snow') out.push('雪打在脸上像小石子。');
+  if (WEATHER(d) === 'fog') out.push('雾里有水。走十分钟，领口就是湿的。');
+  if (S.wounds > 0) out.push('伤口被冷风一吹，是钝的疼，一走路就疼一下。');
+  if (S.lamp <= 1) out.push('手电的光比昨天暗。我把它关一会儿，再开，还是暗。');
+  return out.slice(0, 2);
+}
+
+/* 微事件：刚刚发生的一件事，一次性 */
+const MICRO = [
+  { id: 'mi_tracks', when: () => true, fear: 8, lines: [
+    '我回头看了一眼。',
+    '雪地上，我们的脚印后面，还有第三行。',
+    '带出来的是两个人。地上是三行。',
+    '<i>我又数了一遍。三行。</i>'
+  ] },
+  { id: 'mi_call', when: () => true, fear: 10, sfx: 'whisper', lines: [
+    '有人在叫我的名字。',
+    '声音是从村子那边来的。很远，很平。',
+    '我没有回头。',
+    '<i>我叫了林晚一声，让她别回头。</i>'
+  ] },
+  { id: 'mi_snowfall', when: () => WEATHER(S.day) !== 'clear', fear: 6, lines: [
+    '树上的一团雪掉下来了。',
+    '就砸在我旁边，离我半米。',
+    '我抬头看那棵树。',
+    '<i>树枝没有动。</i>'
+  ] },
+  { id: 'mi_pocket', when: () => S.items['册子'] || S.day >= 5, fear: 10, sfx: 'paper', lines: [
+    '我摸到兜里有东西。',
+    '是一张对折的纸。我打开。',
+    '上面写着一行字，是我的笔迹：',
+    '<i>「今天别去。」</i>',
+    '——',
+    '<i>我不记得我写过这张纸。</i>'
+  ] },
+  { id: 'mi_shadow', when: () => true, fear: 8, lines: [
+    '太阳出来了十分钟。',
+    '雪地上有两个影子。',
+    '我动了一下。',
+    '<i>有一个影子比我慢了半拍。</i>'
+  ] },
+  { id: 'mi_barefoot', when: () => S.day >= 4, fear: 12, lines: [
+    '前面有一行脚印。',
+    '是赤脚的。',
+    '没有纹路，边缘很齐，像用模子压出来的。',
+    '<i>一共二十七个。我数到二十七就停下了。</i>'
+  ] },
+  { id: 'mi_counting', when: () => true, fear: 10, sfx: 'whisper', lines: [
+    '远处有人在数数。',
+    '声音很平，很慢。',
+    '一。二。三。',
+    '数到三就停了。',
+    '<i>过了一会儿，从头开始。</i>'
+  ] },
+  { id: 'mi_torch', when: () => true, fear: 6, lines: [
+    '手电闪了一下。',
+    '就一下，像有人用手掌挡了一下灯头。',
+    '我把它往四下照了一圈。',
+    '<i>什么都没照到。</i>'
+  ] },
+  { id: 'mi_circle', when: () => true, fear: 10, lines: [
+    '雪地上有一块空地。',
+    '是圆的，直径大概两米。',
+    '圆里的雪是平的，一个脚印都没有。',
+    '<i>圆外面的雪地上，脚印很密，绕了一圈。</i>'
+  ] },
+  { id: 'mi_answer', when: () => true, fear: 12, sfx: 'breath', lines: [
+    '我叫了一声赵辉。',
+    '他应了。',
+    '—— 他就在我左边，离我一步。',
+    '<i>他刚才没有张嘴。</i>'
+  ] },
+  { id: 'mi_village_gone', when: () => WEATHER(S.day) === 'fog', fear: 12, lines: [
+    '我回头看村子。',
+    '雾里什么都没有。',
+    '没有烟囱，没有院墙，没有狗叫。',
+    '<i>我们来的时候，村子就在那儿。</i>'
+  ] },
+  { id: 'mi_cut', when: () => true, fear: 8, lines: [
+    '我的手指上有一道口子。',
+    '很细，很直。',
+    '血已经冻住了。',
+    '<i>我不知道什么时候划的。我手套上没有口子。</i>'
+  ] },
+  { id: 'mi_word', when: () => S.day >= 6, fear: 12, lines: [
+    '雪地上写着一个字。',
+    '很大，一笔一划，是用手指划的。',
+    '是一个「回」字。',
+    '<i>笔画是新的。雪还没有把边填上。</i>'
+  ] },
+  { id: 'mi_door', when: () => S.day >= 7, fear: 14, lines: [
+    '我踩到一个很硬的东西。',
+    '我扒开雪。',
+    '是木板。一块一块拼起来的，接缝很齐。',
+    '<i>是一扇门。平躺在地上。</i>',
+    '我没有把它拉开。'
+  ] },
+  { id: 'mi_follow', when: () => true, fear: 10, lines: [
+    '我停下来。',
+    '后面的脚步声也停了。',
+    '我走了三步。',
+    '<i>它走了三步。步幅跟我一样。</i>'
+  ] },
+  { id: 'mi_photo', when: () => S.roster['陈夏'].here, fear: 10, lines: [
+    '陈夏忽然停下来。',
+    '她说：我刚才拍了你一张。',
+    '她把手机递给我。',
+    '<i>照片上是我。我在回头看。</i>',
+    '<i>可我刚才没有回头。</i>'
+  ] }
+];
+
+function pickMicro() {
+  const pool = MICRO.filter(m => !S.micro[m.id] && m.when());
+  if (!pool.length) return null;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+/* 恐慌高的时候，你多看见的那一点 */
+const DREAD = [
+  ['我总觉得有人在数我们。', '不是村里的人数。是另外一个人在数。'],
+  ['我走着走着，忽然想不起来我们为什么来这儿。', '我想了一会儿，还是没有想起来。'],
+  ['我记得刚才走过这儿。', '可是这儿的雪是平的。'],
+  ['有人在我耳边说了一句话。', '<i>我没有听清。我只听出来，是个熟人。</i>']
+];
+const dreadLines = () => (S.fear >= 45 ? ['——'].concat(DREAD[Math.floor(S.day / 3) % DREAD.length]) : []);
+
+/* ============================ 三·二·五、白天遭遇（它们会主动找你） ============================
+   规矩是"夜里杀人"。可规矩有例外：
+     · 影怕光 —— 雾天把光挡住了，所以雾天的白天它能动
+     · 村子是它们的地盘，村里它们按规矩来 —— 出了村，白天也不保险
+     · 雪线以上没有规矩
+   撞上就撞上了：这一趟什么都看不到，你还得先活着回来。            */
+
+function pickDayEncounter(place) {
+  const pool = DAY_ENCOUNTERS.filter(e => !S.enc[e.id] && e.when(place));
+  if (!pool.length) return null;
+  /* 一个人出门，撞上的概率翻倍 */
+  const p = place.far ? 0.75 : 0.55;
+  const solo = (S.withWho[place.id] || []).slice(-1)[0];
+  const alone = !solo || !solo.length;
+  return Math.random() < (alone ? Math.min(0.92, p + 0.25) : p) ? pool[Math.floor(Math.random() * pool.length)] : null;
+}
+
+const DAY_ENCOUNTERS = [
+  {
+    id: 'de_ying', nm: '雾里的影',
+    when: place => WEATHER(S.day) === 'fog' && !place.far &&
+      ['village', 'lake', 'forest', '__room'].indexOf(place.id) < 0,
+    lines: [
+      '雾里有东西。',
+      '不是雾在动。是雾里有一块**没有雾**。',
+      '那一块在我左边，大概三步远。',
+      '它在往我这边挪。',
+      '——',
+      '它挪得不快。可它一直在挪。',
+      '我退了一步。它跟着进了一步。',
+      '<i>它不追。它只是不让我离开它。</i>'
+    ],
+    opts: [
+      { t: '点灯', sub: '把它照回去', need: () => (S.lamp > 0 ? null : '灯油'), lamp: -1, fear: 8, seen: ['ying'], lines: [
+        '我把手电打开，举到胸前，照着那一块。',
+        '——',
+        '那一块退了一步。',
+        '我又往前照了一下。它又退了一步。',
+        '它退得很慢，像不太情愿。',
+        '我一边照一边往回走。它跟了我二十米，然后散了。',
+        '<i>原来它怕这个。</i>'
+      ] },
+      { t: '往村子的方向跑', sub: '跑回有人的地方', fear: 18, hurt: 1, seen: ['ying'], lines: [
+        '我转身就跑。',
+        '雪很深，跑不起来，只能一脚一脚地拔。',
+        '我听见后面也有脚步声。',
+        '不快。踩着我的步子。',
+        '——',
+        '我一直跑到看得见村子的烟，声音才停。',
+        '我扶着膝盖喘。',
+        '<i>我的左手一直在抖，抖到晚上才好。</i>'
+      ] },
+      { t: '站着不动，看它要干什么', sub: '不动', fear: 28, hurt: 1, seen: ['ying'], flags: { yingTouched: 1 }, lines: [
+        '我站住了。',
+        '它挪到我面前，停了。',
+        '——',
+        '然后它贴了上来。',
+        '不是撞。是贴。像一块湿布贴在你脸上。',
+        '我什么都看不见了。',
+        '我听不见自己的呼吸。',
+        '——',
+        '大概过了十几秒，它挪开了。',
+        '我站在原地，脸上什么都没有。',
+        '<i>只是从那天起，我摸自己的脸，摸不出轮廓。</i>'
+      ] }
+    ]
+  },
+  {
+    id: 'de_above', nm: '路中间的那个人',
+    when: place => place.far && S.day >= 3,
+    lines: [
+      '回来的路上，有个人站在路中间。',
+      '他穿着很多层。一层压一层。最外面那件蓝棉袄，褪成灰的了。',
+      '他不是从雪线上下来的。他就在那儿。',
+      '他离我大概三十米。他没有动。',
+      '——',
+      '我往前走了一步。',
+      '<i>他也往前走了一步。</i>'
+    ],
+    opts: [
+      { t: '绕开他', sub: '多走一个钟头', fear: 10, seen: ['above'], lines: [
+        '我下了路，从旁边的林子里绕。',
+        '雪到腰。我走了很久。',
+        '——',
+        '走到一半，我回头看了一眼。',
+        '他还站在路中间。',
+        '他没有跟过来。',
+        '<i>他只是把那条路占着。</i>'
+      ] },
+      { t: '直着走过去', sub: '从他身边过', fear: 24, hurt: 1, seen: ['above'], flags: { touchedByAbove: 1 }, lines: [
+        '我直着往前走。',
+        '走到他旁边的时候，我侧过身。',
+        '——',
+        '他伸手，按了一下我的肩膀。',
+        '很轻。像长辈拍你一下。',
+        '他的手很凉，凉得很干。',
+        '——',
+        '我走出去了三十米才敢回头。',
+        '他已经不在了。',
+        '<i>我肩膀上留着五个指头的印子。是白的。</i>'
+      ] },
+      { t: '退回山里去', sub: '今天不回村了', fear: 30, seen: ['above'], flags: { stuckOut: 1 }, lines: [
+        '我转身往回走。',
+        '走到林子边上，我停下来，回头看。',
+        '——',
+        '他站在那儿，没有追。',
+        '可他也没有走。',
+        '——',
+        '我在林子里待了一夜。',
+        '没有火，没有灯，一个人。',
+        '<i>那一夜我听见了很多次脚步声。每一次都很近。</i>',
+        '<i>每一次我都没有回头。</i>'
+      ] }
+    ]
+  },
+  {
+    id: 'de_echo', nm: '他替你说了话',
+    when: place => S.echoes >= 1 && place.id !== '__room',
+    lines: [
+      '我回到屋里的时候，他们在吵架。',
+      '赵辉说：你刚才跟我说的，东西是你自己弄丢的。',
+      '我说：我没有说过。',
+      '他说：你说了。就在院子里，十分钟前。',
+      '——',
+      '十分钟前，我一个人在院子外面。',
+      '我没有说话。'
+    ],
+    opts: [
+      { t: '否认到底', sub: '我没说过', trust: -1, fear: 14, lines: [
+        '我说：我没说过。你听错了。',
+        '赵辉盯着我看了一会儿。',
+        '他说：行。你没说过。',
+        '——',
+        '那天晚上他没有跟我说话。',
+        '<i>我知道他不信我。</i>',
+        '<i>我也知道，他听见的确实是"我"的声音。</i>'
+      ] },
+      { t: '先认下来', sub: '可能是我说的', trust: 1, fear: 18, lines: [
+        '我说：可能是我说的。我最近记性不好。',
+        '赵辉的脸色缓了一点。',
+        '他说：你最近是不对劲。',
+        '——',
+        '他拍了拍我的肩膀。',
+        '<i>我认得他拍肩膀的力道。是熟的。</i>',
+        '<i>可我刚才明明不在院子里。</i>'
+      ] },
+      { t: '什么都不说', sub: '看着他', fear: 22, flags: { silentAboutEcho: 1 }, lines: [
+        '我没有说话。我就看着他。',
+        '他被我看得不自在了。',
+        '他说：你瞪我干什么。',
+        '——',
+        '林晚在旁边说：算了算了。',
+        '那天晚上谁都没有再提这件事。',
+        '<i>可我知道，从那天起，他们听我的每一句话都会慢半拍。</i>'
+      ] }
+    ]
+  }
+];
+
+function playEncounter(enc, place) {
+  S.enc[enc.id] = 1;
+  SND.sfx('hit');
+  SND.scene('dread');
+  scene('路 上 · ' + enc.nm, enc.lines, () => {
+    showOptions(enc.nm, enc.opts.map(o => {
+      const miss = o.need ? o.need() : null;
+      return {
+        t: o.t, sub: miss ? '还差：' + miss : o.sub, disabled: !!miss,
+        go: () => {
+          (o.seen || []).forEach(seenIt);
+          if (o.flags) Object.assign(S.flags, o.flags);
+          if (o.lamp) S.lamp = Math.max(0, S.lamp + o.lamp);
+          if (o.hurt) { S.wounds += o.hurt; SND.sfx('injury'); }
+          if (o.trust) S.trust = Math.max(0, Math.min(3, S.trust + o.trust));
+          S.fear = Math.min(99, S.fear + (o.fear || 0));
+          scene('路 上 · ' + enc.nm, o.lines, () => {
+            scene('这 一 趟', [
+              '我回到村里的时候，天已经擦黑了。',
+              '<i>这一趟我什么都没有看到。</i>'
+            ], afterPlace);
+          }, 0);
+        }
+      };
+    }));
+  }, 6);
+}
+
+/* ============================ 三·二·六、假同伴会动手 ============================
+   他不是他 —— 而且他会做一件对你不利的事。做完他不记得，或者他记得，
+   但他觉得那很正常。                                            */
+
+function suspect() {
+  const cand = alive().filter(n => n !== '我');
+  if (!cand.length) return null;
+  if (S.flags.zhaoSolo && cand.indexOf('赵辉') >= 0) return '赵辉';
+  const fromAnom = Object.keys(S.anomalies).map(k => S.anomalies[k].who).filter(w => cand.indexOf(w) >= 0);
+  if (fromAnom.length) return fromAnom[fromAnom.length - 1];
+  const far = Object.keys(S.withWho).filter(k => (S.withWho[k] || []).length);
+  for (const k of far) {
+    const w = S.withWho[k][S.withWho[k].length - 1];
+    if (w && w.length === 1 && cand.indexOf(w[0]) >= 0) return w[0];
+  }
+  return cand[S.day % cand.length];
+}
+
+const IMPOSTOR = [
+  {
+    id: 'im_glove', when: () => alive().length >= 3,
+    lines: who => [
+      '那天下午我回屋，看见一件事。',
+      who + '坐在炕上，手里拿着我的手套。',
+      '他把手套翻过来，正在看里面的那一面。',
+      '——',
+      '我说：你干什么。',
+      '他把手套放下。他说：没什么。',
+      '他说：我看看里面是什么。',
+      '——',
+      '手套是我的。',
+      '<i>他看的是里面。</i>'
+    ],
+    opts: [
+      { t: '追问他', sub: '你到底在找什么', trust: -1, fear: 14, lines: [
+        '我说：你看里面干什么。',
+        '他想了一会儿。',
+        '他说：我不知道。',
+        '他说这句话的时候，是笑着说的。',
+        '——',
+        '那天晚上他没有跟我一起吃饭。'
+      ] },
+      { t: '装作没看见', sub: '把这件事记下来', fear: 10, lines: [
+        '我说：哦。',
+        '我把手套拿回来，戴上。',
+        '里面是凉的。',
+        '<i>我戴了一下午，里面一直是凉的。</i>'
+      ] },
+      { t: '把自己所有的东西检查一遍', sub: '现在就去', count: true, fear: 18, lines: [
+        '我把我的东西全摊在炕上，一样一样点。',
+        '背包、手套、水杯、打火机、册子。',
+        '——',
+        '都在。',
+        '我又点了一遍。',
+        '还是都在。',
+        '<i>只是我不记得我有一支红色的铅笔。</i>'
+      ] }
+    ]
+  },
+  {
+    id: 'im_shoes', when: () => Object.keys(S.anomalies).length >= 1,
+    lines: who => [
+      '夜里我醒了一次。',
+      '有人坐在我的炕边。',
+      '背对着窗户，脸是黑的，看不清。',
+      '——',
+      '他手里拿着我的鞋。',
+      '他把鞋放在地上，摆得很正。',
+      '然后他站起来，走了。',
+      '——',
+      '第二天早上，我的鞋在门口。',
+      '<i>鞋是干的。</i>'
+    ],
+    opts: [
+      { t: '当面问他', sub: '昨天晚上是不是你', trust: -1, fear: 20, flags: { askedAboutShoes: 1 }, lines: [
+        '我说：昨天夜里你到我这儿来过？',
+        '他看着我。',
+        '他说：我睡得很沉。',
+        '——',
+        '我说：我的鞋在门口，还是干的。',
+        '他低头看了一眼我的鞋。',
+        '他说：那你昨天没出门。',
+        '<i>他说得很平静。平静得像这件事本来就该这样。</i>'
+      ] },
+      { t: '把鞋穿上，什么都不说', sub: '穿着走一天', fear: 16, flags: { woreDryShoes: 1 }, lines: [
+        '我把鞋穿上了。',
+        '里面是暖的。',
+        '——',
+        '走在雪地里，我的脚一直是暖的。',
+        '走了一整天，鞋面上一点雪水都没有。',
+        '<i>别人的鞋早就湿透了。</i>'
+      ] },
+      { t: '把鞋扔了', sub: '换一双', fear: 12, lines: [
+        '我把那双鞋拎出去，扔进了柴堆后面。',
+        '我换了一双。',
+        '——',
+        '第二天早上，那双鞋又回来了。',
+        '摆在门口，摆得很正。',
+        '我没有再扔。'
+      ] }
+    ]
+  },
+  {
+    id: 'im_door', when: () => S.trust <= 1 || S.echoes >= 2,
+    lines: who => [
+      '我从外面回来，门是从里面插上的。',
+      '我敲了三下。',
+      '里面没有声音。',
+      '我又敲了三下。',
+      '——',
+      '门开了。是' + who + '。',
+      '他说：你回来了。',
+      '他说：我以为你在屋里。'
+    ],
+    opts: [
+      { t: '进去，什么都不说', sub: '先活下来', fear: 18, lines: [
+        '我进去了。',
+        '屋里五个人都在。',
+        '每个人都在做自己的事。',
+        '<i>没有人看我一眼。</i>'
+      ] },
+      { t: '在门口站着，把事情说清楚', sub: '当面对质', trust: -1, fear: 14, lines: [
+        '我说：门是从里面插上的。我在外面。',
+        '屋里安静了一下。',
+        '陈夏说：那谁插的。',
+        '——',
+        '没有人回答。',
+        '林晚站起来，把门拉开又关上，试了两次。',
+        '她说：这个闩有点松，风一吹就自己掉下来。',
+        '<i>她说得很自然。</i>',
+        '<i>可这个闩是铁的。</i>'
+      ] },
+      { t: '不进这个屋，去灶房睡', sub: '一个人', fear: 24, hurt: 0, flags: { sleptElsewhere: 1 }, lines: [
+        '我说：我去灶房睡。',
+        '——',
+        '灶房比屋里冷得多。',
+        '我把两件棉袄都穿上，坐在灶前。',
+        '后半夜，院子里有人走过。',
+        '走得很慢，来来回回。',
+        '<i>他没有敲门。</i>'
+      ] }
+    ]
+  }
+];
+
+function nextImpostor() {
+  const s = suspect();
+  if (!s) return null;
+  const ev = IMPOSTOR.find(e => !S.imp[e.id] && e.when());
+  return ev ? { ev: ev, who: s } : null;
+}
+
+function playImpostor(ev, who) {
+  S.imp[ev.id] = 1;
+  SND.sfx('hit');
+  SND.scene('dread');
+  scene('有 件 事 不 对', ev.lines(who), () => {
+    showOptions('你怎么做？', ev.opts.map(o => ({
+      t: o.t, sub: o.sub,
+      go: () => {
+        if (o.flags) Object.assign(S.flags, o.flags);
+        if (o.count) S.counts++;
+        if (o.trust) S.trust = Math.max(0, Math.min(3, S.trust + o.trust));
+        S.fear = Math.min(99, S.fear + (o.fear || 0));
+        S.anomalies['imp_' + ev.id] = { status: 'seen', note: who + '：' + o.t, who: who };
+        scene('有 件 事 不 对', o.lines, () => { syncHud(); renderNight(); }, 0);
+      }
+    })));
+  }, 8);
+}
+
+/* ============================ 三·三、天气（从旧版搬来的雾与狗） ============================ */
+/* 天气：雾在第 4 / 7 / 10 / 13 天，大雪在第 5 / 8 / 12 天（大雪优先） */
+const WEATHER = day => {
+  if (day === 5 || day === 8 || day === 12) return 'snow';
+  if (day >= 4 && (day - 4) % 3 === 0) return 'fog';
+  return 'clear';
+};
+const WEATHER_NAME = { clear: '晴', fog: '雾', snow: '大雪' };
+const WEATHER_LINES = {
+  fog: [
+    '今天起了雾。',
+    '雾是固体的。站在院子里看不见院门，把手伸出去看不见自己的手指尖。',
+    '而且它是有声音的。一种很低的、持续的嗡嗡声，像很远的地方有一台机器在转。',
+    '村里的狗不叫了。',
+    '从我们来的第一天起，村里至少有四条狗。雾起来之后，它们一声都没有。'
+  ],
+  snow: [
+    '今天下大雪。',
+    '出门十分钟，脚印就被填掉了一半。'
+  ],
+  clear: []
+};
+
+/* ============================ 三·五、留在屋里（五个人一起的白天） ============================
+   这一块不探索、不拜访，只拍队伍本身：谁坐在哪儿、谁在数东西、
+   谁不肯睡、谁开始不想走。顺序 = 从最特殊的情况往下排。            */
+
+const ROOM_PLACE = {
+  id: '__room', name: '留在屋里', sub: '五个人都在，炉子烧着', solo: true,
+  layers: [
+    {
+      when: () => Object.keys(S.erased).length > 0,
+      lines: [
+        '今天谁都没有出门。',
+        '屋里有五个人。',
+        '炉子边上坐着四个。',
+        '——',
+        '角落里还坐着一个人。',
+        '他坐在那儿已经很久了。他不说话，也不动。',
+        '他的棉袄是灰的。他的鞋是湿的。',
+        '我想叫他一声。我张了张嘴。',
+        '<i>我不知道该叫谁。</i>',
+        '——',
+        '林晚顺着我的眼睛往那个角落看了一眼。',
+        '她说：怎么了。',
+        '我说：没什么。',
+        '她说：哦。',
+        '她低头继续补手套。'
+      ],
+      fear: 16
+    },
+    {
+      when: () => gone().length > 0 || S.flags.lostSomeone,
+      lines: [
+        '今天谁都没有出门。',
+        '炉子边上摆着碗。我们吃饭。',
+        '——',
+        '碗的数目是对的。我数过。',
+        '可我坐下的时候，还是往右边挪了一下。',
+        '挪完我才想起来：我为什么要挪。',
+        '——',
+        '那个位置空着。没有人坐。',
+        '也没有人问那个位置原来是谁的。',
+        '吃到一半，陈夏把那只碗收走了。',
+        '她收得很自然，像收自己的一样。'
+      ],
+      fear: 12
+    },
+    {
+      when: () => S.echoes > 0,
+      lines: [
+        '今天谁都没有出门。',
+        '赵辉忽然开口。',
+        '他说：陈屿，你昨天夜里说过一句话。',
+        '我说：什么话。',
+        '他说：你说「明天就走」。',
+        '我说：我没说。',
+        '他说：你说了。我听见了，就隔着一堵墙。',
+        '——',
+        '屋里安静下来。',
+        '陈夏说：我好像也听见了。',
+        '李程没说话。林晚看着自己的手。',
+        '——',
+        '我说：那可能是我做梦说的。',
+        '赵辉说：行吧。',
+        '他低头继续修他的手电。',
+        '<i>可我昨天晚上，一句话都没有说。</i>'
+      ],
+      fear: 12
+    },
+    {
+      when: () => S.day >= 10,
+      lines: [
+        '今天谁都没有出门。',
+        '赵辉说：我算了一下。',
+        '他说：路三月通，现在才十二月底。',
+        '他说：我们在外面等，跟在这儿等，是一样的。',
+        '——',
+        '陈夏说：这儿有火，有饭吃。',
+        '她说：外面零下二十几度。',
+        '——',
+        '没有人反对。',
+        '我也没有反对。',
+        '<i>我只是忽然想不起来，我们一开始是要去哪儿。</i>'
+      ],
+      fear: 10
+    },
+    {
+      when: () => S.fear >= 40,
+      lines: [
+        '今天谁都没有出门。',
+        '赵辉在打盹。他坐着就睡着了，头一点一点的。',
+        '陈夏也一样。她剪片子剪到一半，手机滑到腿上。',
+        '——',
+        '林晚说：他们昨天夜里都没睡。',
+        '我说：为什么。',
+        '她说：因为昨天夜里，外面一直有人在走。',
+        '我说：我怎么没听见。',
+        '她说：你睡着了。',
+        '——',
+        '她说这句话的时候，看了我一眼。'
+      ],
+      fear: 8
+    },
+    {
+      when: () => S.trust <= 1,
+      lines: [
+        '今天谁都没有出门。',
+        '屋里的位置分成了两堆。',
+        '赵辉和陈夏坐在炉子那头。我和林晚在这头。',
+        '李程坐在中间。他两边都不靠。',
+        '——',
+        '炉子上烧着水。谁都没有去倒。',
+        '水开了很久，壶盖一直在响。',
+        '后来林晚站起来，把壶端下来了。',
+        '她给每个人倒了一杯。倒到赵辉的时候，他说了声谢谢。',
+        '他说谢谢的时候，眼睛是看着炉子的。'
+      ],
+      fear: 6
+    },
+    {
+      when: () => S.clues.fourBowls || S.clues.countWrong || S.counts > 0,
+      lines: [
+        '今天谁都没有出门。',
+        '下午的时候，我看见林晚在数东西。',
+        '她在数针线盒里的针。',
+        '她数了一遍，又数了一遍。',
+        '——',
+        '她把针倒回盒子里。',
+        '我问她：几根。',
+        '她说：不告诉你。',
+        '——',
+        '过了一会儿，她说：陈屿，你以后别问我这种问题。',
+        '她说：因为我一说，就少一根。'
+      ],
+      fear: 8
+    },
+    {
+      when: () => true,
+      lines: [
+        '今天谁都没有出门。',
+        '炉子烧得很旺。屋里热得穿不住棉袄。',
+        '赵辉在修他的手电。他把电池拆出来，用袖子擦。',
+        '陈夏盘腿坐在炕上剪片子。耳机只戴一只。',
+        '李程在看自己的手。他把手指一根一根掰开，又合上。',
+        '林晚在补手套。针脚很密。',
+        '——',
+        '我在数我们的干粮。数了两遍。',
+        '我把数出来的数字写在一张纸上，折起来，塞进兜里。',
+        '——',
+        '那天下午没有人说话。',
+        '不是尴尬的那种不说话。',
+        '是大家都觉得，说话会招来什么的那种不说话。'
+      ],
+      fear: 4
+    }
+  ],
+  acts: [
+    {
+      t: '把炉子烧旺一点',
+      lines: [
+        '我把柴添进去，把炉门开大了一点。',
+        '火苗从缝里钻出来，屋里亮了一块。',
+        '赵辉抬起头看了一眼，说：哟。',
+        '——',
+        '那天下午，我们围着炉子坐得近了一点。',
+        '没有人商量，就是坐近了一点。'
+      ],
+      trust: 1, fear: -6
+    },
+    {
+      t: '把干粮和灯油清点一遍',
+      count: true,
+      lines: [
+        '我把干粮、灯油、火柴全摆在地上，一样一样点。',
+        '米：还剩小半袋。',
+        '方便面：十一包。',
+        '灯油：按每天一格算，够几夜。',
+        '——',
+        '我点完，又点了一遍。',
+        '第二遍比第一遍少了一样。',
+        '<i>我把那样东西找回来了。</i>',
+        '<i>它在我的兜里。</i>'
+      ],
+      clues: ['countWrong'], fear: 10
+    },
+    {
+      t: '把窗户上那个手印擦掉',
+      lines: [
+        '窗户上有一个手印。',
+        '在窗纸内侧，五个指头，按得很清楚。',
+        '—— 我想不起来是谁按的。',
+        '我用袖子把它擦了。擦得很干净。',
+        '——',
+        '第二天早上，窗户上有两个手印。',
+        '一个在我擦过的那个位置。',
+        '另一个在旁边，往左挪了半尺。',
+        '<i>两个手印，指头都是朝里的。</i>'
+      ],
+      clues: ['onePrint', 'twoPrints'], fear: 16
+    },
+    {
+      t: '把糊窗纸揭开一角',
+      lines: [
+        '窗纸上有个破洞，是去年的。我把洞的边上揭开了一点。',
+        '纸是一层一层糊上去的，糊了很多年。',
+        '——',
+        '两层纸之间夹着一张纸片。',
+        '很小，只有巴掌大。上面是印刷体。',
+        '「……夜里不要开门。不要往窗外看。不要……」',
+        '后面被撕掉了。',
+        '<i>这不是册子上的字。这是印出来的。</i>'
+      ],
+      items: ['残页 · 糊窗纸'], clues: ['printedPage'], fear: 12
+    }
+  ]
+};
+/* ============================ 四、夜结算 ============================ */
+/* 过夜方案：
+   A 挤一屋 + 点灯   —— 安全，费一格灯油
+   B 挤一屋 + 灭灯   —— 省油，但夜里有人来；恐慌大涨
+   C 分屋睡 + 有人守夜 —— 守夜的人独自在外面                        */
+
+const NIGHT_OPTS = [
+  {
+    id: 'A', t: '五个人挤一屋，灯点着',
+    cost: '灯油 −1　恐慌 −4　（安全）',
+    need: () => S.lamp > 0,
+    clues: ['nightLampSafe'],
+    run: () => ({
+      fear: -4, lamp: -1, log: '五个人挤在一铺炕上。灯点了一夜。',
+      lines: [
+        '我们把两铺炕上的被子全搬到了一间屋。',
+        '五个人挤在一起，谁都翻不了身。',
+        '灯点着。灯芯挑得很高，屋里是黄的。',
+        '半夜我醒过一次。我看见墙上我们五个人的影子，挤成一团。',
+        '我又睡过去了。',
+        '——',
+        '天亮的时候，五个人都在。'
+      ]
+    })
+  },
+  {
+    id: 'B', t: '五个人挤一屋，灯灭了',
+    cost: '灯油 省一格　恐慌 +7',
+    need: () => true,
+    clues: ['nightWetPrint'],
+    run: () => ({
+      fear: 7, lamp: 0, log: '灯灭了。夜里有东西在屋外站了很久。',
+      lines: [
+        '我们把被子搬到一间屋，灯吹了。',
+        '黑得很实在。我睁着眼，什么都看不见。',
+        '——',
+        '后半夜，外面有声音。',
+        '不是脚步。是呼吸。很慢，很长，就在窗纸外面。',
+        '它没有动。它在那儿站了很久。',
+        '林晚的手在被子里找到了我的手。她攥得很紧。',
+        '我一直没有出声。',
+        '——',
+        '天亮的时候，五个人都在。',
+        '<i>只是窗纸上多了一块湿的印子。形状像一个额头。</i>'
+      ]
+    })
+  },
+  {
+    id: 'C', t: '照旧分屋睡，守夜的人在堂屋坐着',
+    cost: '灯油 省一格　恐慌 +5　守夜的人会出事',
+    need: () => !!S.flags.watcher,
+    clues: ['watcherGone', 'sleptAlone'],
+    run: () => ({
+      fear: 5, lamp: 0, log: '守夜的人一个人在外面待了一夜。',
+      lines: [
+        '我们还是照旧分屋睡。',
+        '守夜的人坐在堂屋里，门开着，说是有动静能听见。',
+        '——',
+        '后半夜，有人在院子里叫他。',
+        '叫的是他的名字。用的是他认识的人的嗓子。',
+        '他应了一声。',
+        '——',
+        '天亮的时候，堂屋里没有人。',
+        '门开着。雪地上有一行脚印，从堂屋出去，一直走到院门口。',
+        '<i>只有出去的那一行。</i>'
+      ],
+      loseWatcher: true
+    })
+  }
+];
+
+/* 纯逻辑：结算一夜。返回 { fear, lamp, lost:[], lines, log } */
+function resolveNight(optIdx) {
+  const o = NIGHT_OPTS[optIdx];
+  const r = o.run();
+  (o.clues || []).forEach(addClue);
+  const out = { fear: r.fear || 0, lamp: r.lamp || 0, lost: [], lines: r.lines.slice(), log: r.log };
+  /* 雾天的夜里，陷阱规则会咬人：不打灯，它就能进来 */
+  if (WEATHER(S.day) === 'fog' && o.id === 'B') {
+    out.fear += 8;
+    out.lines = out.lines.concat([
+      '——',
+      '雾一整天没有散。',
+      '屋里黑得比平时更早。',
+      '<i>后半夜，我听见有人在屋里走动。</i>',
+      '<i>不是我们五个人的脚步。</i>'
+    ]);
+  }
+  /* 你出去得越多，它越知道你在哪儿 */
+  if (S.marked >= 3) out.fear += Math.min(8, Math.floor(S.marked / 3));
+  /* 伤口：身上带着伤过夜，更难熬 */
+  if (S.wounds > 0 && o.id === 'B') out.fear += 4 * S.wounds;
+  if (S.wounds > 0) out.woundPain = true;
+  if (r.loseWatcher) {
+    const watcher = S.flags.watcher;
+    if (watcher && S.roster[watcher] && S.roster[watcher].here) out.lost.push(watcher);
+  }
+  return out;
+}
+
+function applyNight(res) {
+  S.fear = Math.max(0, Math.min(99, S.fear + res.fear));
+  if (res.woundPain) S.fear = Math.min(99, S.fear + 2 * S.wounds);
+  if (res.lamp) S.lamp = Math.max(0, S.lamp + res.lamp);
+  res.lost.forEach(n => { S.roster[n].here = false; if (n) S.flags.lostSomeone = 1; });
+  S.nights++;
+  S.talkedTonight = false;
+  S.log.push(res.log);
+}
+
+/* 值日生：在村里待够十夜，这个位置就会自己找上门 */
+const DUTY_SCENE = [
+  '——',
+  '那天夜里，马老六在灶房等我。',
+  '他坐在灶前，手里拿着一个东西。',
+  '他说：你数过没有。',
+  '我说：数过。',
+  '他说：数出来几个。',
+  '我说：每次都少一个。',
+  '他点了点头。他说：那就对了。',
+  '——',
+  '他把手里那个东西递过来。',
+  '是那个袖套。红色的，上面印着「值日」两个字，洗得快看不见了。',
+  '他说：你先拿着。不着急。',
+  '他说：等你想明白了，再戴上。'
+];
+
+/* ============================ 四·五、夜话 ============================
+   夜里可以跟一个人单独说一次话。
+   好处：信任 +1、拿到只有他/她看见过的东西、知道别人在想什么。
+   代价：**夜里说过的话，回声第二天会拿去用。**（说了话，回声当晚必响）      */
+
+const TALKS = {
+  林晚: [
+    {
+      id: 'linwan_1', when: () => true, trust: 1,
+      lines: [
+        '林晚在被子里转过身来。',
+        '她说：陈屿，我跟你说件事。',
+        '她说：我从窗户看出去过。我看了三次。',
+        '我说：看什么。',
+        '她说：看院子。我想看看白天那些脚印是从哪儿来的。',
+        '——',
+        '她说：昨天晚上我又数了一遍人。',
+        '她说：五个。',
+        '她说：可我数的时候，是先数到你，才去数别人的。'
+      ]
+    },
+    {
+      id: 'linwan_2', when: () => S.clues.countWrong, trust: 1, clues: ['sheCounts'], fear: 8,
+      lines: [
+        '她说：你最近老在数东西。',
+        '我说：我没有。',
+        '她说：你在数碗。你在数鞋。你以为我没看见。',
+        '——',
+        '她说：你别数了。',
+        '我说：为什么。',
+        '她说：因为我一数，就少一个。',
+        '她说：我不敢告诉你我数出来是几个。'
+      ]
+    },
+    {
+      id: 'linwan_3', when: () => Object.keys(S.erased).length > 0, trust: 1, fear: 12,
+      lines: [
+        '她说：陈屿。',
+        '她说：我们是不是少了一个人。',
+        '——',
+        '我捂住了她的嘴。',
+        '她没有挣。她睁着眼睛看我。',
+        '过了一会儿，她自己把我的手拿开了。',
+        '她说：你也不确定了，是不是。'
+      ]
+    },
+    {
+      id: 'linwan_4', when: () => S.day >= 12, trust: 1, fear: 20, flags: { sleeve: 1 },
+      lines: [
+        '她说：你袖口开了。',
+        '她把针线盒拿过来，就着灯给我缝。',
+        '她缝得很慢。她做什么都慢。',
+        '——',
+        '缝完她把线咬断，说：好了。',
+        '——',
+        '那天夜里我睡不着。',
+        '我把手伸进了那只袖口里。',
+        '<i>袖口里面缝着一个东西。硬硬的，鼓起来的。</i>',
+        '<i>形状像一只手。</i>',
+        '——',
+        '我把手抽出来了。我没有再看。'
+      ]
+    }
+  ],
+  陈夏: [
+    {
+      id: 'chenxia_1', when: () => true, trust: 1,
+      lines: [
+        '陈夏把手机递给我。',
+        '她说：你翻。',
+        '我翻了一遍。菜单，路牌，村委会的墙，二顺家的院子，灶台上那三碗饭。',
+        '——',
+        '她说：有几张我删了。',
+        '我说：为什么删。',
+        '她说：因为我想留着它们的时候，手是抖的。',
+        '她说：拍不下来的东西，才是我该记住的。'
+      ]
+    },
+    {
+      id: 'chenxia_2', when: () => S.clues.fourBowls || S.clues.eyesClosed, trust: 1, fear: 10,
+      lines: [
+        '她说：我今天没拍。',
+        '我说：为什么。',
+        '她说：我昨天翻照片，翻到我自己。',
+        '她说：我站在二顺家灶台边上那一张。',
+        '——',
+        '她说：照片上那个人是我。衣服是我的，头发是我的。',
+        '她说：可我不记得我站过那个位置。'
+      ]
+    }
+  ],
+  李程: [
+    {
+      id: 'licheng_1', when: () => true, trust: 1,
+      lines: [
+        '李程坐在炕沿上，一直在看自己的手。',
+        '我说：你在看什么。',
+        '他说：我在记。',
+        '他说：我记你们四个人的手。',
+        '我说：记这个干什么。',
+        '他说：手不会撒谎。',
+        '——',
+        '他抬起头看了我一眼。',
+        '他说：你的手，我今天看了三次。三次都在抖。'
+      ]
+    },
+    {
+      id: 'licheng_2', when: () => S.clues.noCallus, trust: 1, clues: ['twoKinds'], fear: 10,
+      lines: [
+        '他说：这个村里有两种人。',
+        '我说：哪两种。',
+        '他说：一种手上有茧，一种没有。',
+        '我说：谁手上有茧。',
+        '他说：二顺。二顺媳妇。还有灶房那个烧火的老太太。',
+        '我说：那没茧的呢。',
+        '——',
+        '他看着我，看了很久。',
+        '他说：你先说，你手上有茧吗。'
+      ]
+    }
+  ],
+  赵辉: [
+    {
+      id: 'zhaohui_1', when: () => true, trust: 1,
+      lines: [
+        '赵辉在数他的烟。',
+        '他说：还剩七根。',
+        '我说：你也不信那本册子。',
+        '他说：我不信册子，我信我的眼睛。',
+        '他说：可我这两天看见的东西，我眼睛也不认。',
+        '——',
+        '他说：陈屿，我们是不是走错路了。',
+        '我说：路只有一条。',
+        '他说：我说的不是那条路。'
+      ]
+    },
+    {
+      id: 'zhaohui_2', when: () => S.clues.lakeChisel || S.flags.zhaoSolo, trust: 1, fear: 10,
+      lines: [
+        '他说：冻湖那天，我看见冰底下有东西。',
+        '我说：你没说。',
+        '他说：我说了，你没听。',
+        '——',
+        '他把烟掐了。',
+        '他说：我怕的不是冰底下那个。',
+        '他说：我怕的是我当时想走近一点。'
+      ]
+    }
+  ]
+};
+
+const talkDone = id => !!S.talks[id];
+function availableTalks(who) {
+  return (TALKS[who] || []).filter(t => !talkDone(t.id) && t.when());
+}
+function advanceTime() {
+  if (S.slot < 2) { S.slot++; return { kind: 'slot' }; }
+  S.slot = 0; S.day++;
+  /* 白天是安全的 —— 恐慌每天自然回落一点 */
+  S.fear = Math.max(0, S.fear - 2);
+  if (S.day > 14) return { kind: 'over', endId: endingFor() };
+  return { kind: 'newday' };
+}
+
+function endingFor() {
+  if (S.fear >= 80) return 'fear_end';
+  if (alive().length <= 1) return 'alone_end';
+  return resolveEndingV2('wait');
+}
+
+const SLOT_NAME = ['上午', '下午', '夜'];
+
+/* ============================ 四·七、路上 ============================
+   带谁出门，路上就会有一段。每个人走路的样子不一样，
+   而且会随着你查到的东西、丢过的人、信任的高低换内容。        */
+
+const ROAD = {
+  林晚: [
+    {
+      id: 'lw_r1', when: () => true,
+      lines: [
+        '路不远。我们走得很慢。',
+        '林晚挽着我的胳膊。她的手隔着两层手套，还是凉的。',
+        '她说：你别怕。',
+        '我说：我没怕。',
+        '她说：你刚才在门口站了半分钟才开门。'
+      ]
+    },
+    {
+      id: 'lw_r2', when: () => S.trust <= 1 || S.echoes > 0,
+      lines: [
+        '她走在离我半步远的地方，一直没说话。',
+        '我说：你生我气了？',
+        '她说：没有。',
+        '她说：我昨天晚上听见你说话了。',
+        '她说：可我明明记得，你晚饭以后就躺下了。'
+      ]
+    },
+    {
+      id: 'lw_r3', when: () => S.clues.lakeWord47,
+      lines: [
+        '她说：那句「从冰下面看的字」，我这几天一直在想。',
+        '她说：人站在冰上面刻，冰下面看就是反的。',
+        '她说：那如果字本来就是正的呢。',
+        '她说：那就是有人在冰下面刻的。'
+      ]
+    },
+    {
+      id: 'lw_r4', when: () => gone().length > 0,
+      lines: [
+        '她忽然停下来。',
+        '她说：我们是不是应该给他留个位置。',
+        '我说：留给谁。',
+        '她说：就是……',
+        '她想了一会儿。',
+        '她说：我忘了。'
+      ],
+      fear: 8
+    }
+  ],
+  陈夏: [
+    {
+      id: 'cx_r1', when: () => true,
+      lines: [
+        '陈夏一边走一边拍。',
+        '她拍雪，拍树，拍我踩出来的脚印。',
+        '我说：你拍脚印干什么。',
+        '她说：等我们回去，我要证明我们来过。'
+      ]
+    },
+    {
+      id: 'cx_r2', when: () => S.clues.eyesClosed || S.clues.fourBowls,
+      lines: [
+        '她今天没带手机。',
+        '我说：你不拍了？',
+        '她说：不拍了。',
+        '她说：我怕我再拍下去，拍出来的人会越来越少。'
+      ]
+    },
+    {
+      id: 'cx_r3', when: () => gone().length > 0,
+      lines: [
+        '她举起手机，对着我们拍了一张，又放下了。',
+        '她看了很久。',
+        '她说：我数了一下。',
+        '她说：照片上是五个。',
+        '—— 我没有接话。'
+      ],
+      fear: 10
+    }
+  ],
+  李程: [
+    {
+      id: 'lc_r1', when: () => true,
+      lines: [
+        '李程走在最后面。',
+        '他走路很轻。雪地上他的脚印比我们的浅。',
+        '我说：你走快点。',
+        '他说：你们走。我跟着。'
+      ]
+    },
+    {
+      id: 'lc_r2', when: () => S.clues.noCallus,
+      lines: [
+        '他一边走一边看自己的手。',
+        '他把手套摘了，摊开手掌看了一会儿，又戴上。',
+        '他说：陈屿。',
+        '他说：我手上是有茧的。'
+      ]
+    },
+    {
+      id: 'lc_r3', when: () => S.trust <= 1,
+      lines: [
+        '他走在我旁边，忽然说了一句。',
+        '他说：他们不信你，我信。',
+        '我说：你昨天还说我手抖。',
+        '他说：手抖跟说谎不一样。'
+      ],
+      trust: 1
+    }
+  ],
+  赵辉: [
+    {
+      id: 'zh_r1', when: () => true,
+      lines: [
+        '赵辉走在最前面。',
+        '他走路的样子不像在雪地里走，像在逛市场。',
+        '他回头喊：你俩跟上。',
+        '他喊的时候，我们离他只有十米。'
+      ]
+    },
+    {
+      id: 'zh_r2', when: () => S.flags.zhaoSolo || S.clues.lakeChisel,
+      lines: [
+        '他走在前面，不回头。',
+        '走了很久，他忽然说：那天我一个人去冻湖。',
+        '他说：我在冰上站了一会儿。',
+        '他说：我听见冰底下有人在敲。',
+        '他说：我敲回去了一下。',
+        '—— 他说完就不说了。'
+      ],
+      fear: 10
+    },
+    {
+      id: 'zh_r3', when: () => gone().length > 0,
+      lines: [
+        '他摸出烟，递给我一根。',
+        '我说：我不抽。',
+        '他说：拿着。',
+        '他说：以后要是少一个人，就少一根。'
+      ]
+    }
+  ]
+};
+
+function pickRoad(who, place) {
+  const list = ROAD[who] || [];
+  for (const r of list) {
+    if (S.roads[r.id]) continue;
+    try { if (r.when(place)) return r; } catch (e) { /* 条件写错就当不匹配 */ }
+  }
+  return null;
+}
+
+/* ============================ 四·八、"他不是他" ============================
+   某一天，某个人做了一件绝对不是他会做的事。
+   你可以记住、试探、或者装作没看见。
+   —— 但试探永远给不出干净答案。这里面大多数其实没问题。        */
+
+const ANOMALIES = [
+  {
+    id: 'an_zhaohui', who: '赵辉', day: 3,
+    when: () => S.roster['赵辉'].here,
+    note: '他一次都没有叫错我的名字。像在念。',
+    lines: [
+      '那天晚上，赵辉跟我说话。',
+      '他说：陈屿，把手电给我。',
+      '——',
+      '我愣了一下，把手电递过去。',
+      '他接过去，一边走一边说：这电池不行了。',
+      '——',
+      '认识四年，他叫错过我三次。',
+      '他叫我陈宇，叫我陈雨，叫我小陈。',
+      '他从来没有叫对过。',
+      '<i>今天他叫对了。</i>'
+    ],
+    test: [
+      '我说：你刚才叫我什么。',
+      '他说：陈屿啊。',
+      '我说：你以前老叫错。',
+      '他说：人总得长进。',
+      '——',
+      '我说：那李程呢。',
+      '他说：李程。',
+      '我说：林晚呢。',
+      '他说：林晚。',
+      '我说：陈夏。',
+      '他说：陈夏。',
+      '——',
+      '他一路报下来，一个都没有错。',
+      '他报得很顺。',
+      '<i>顺得像在念。</i>'
+    ]
+  },
+  {
+    id: 'an_linwan', who: '林晚', day: 5,
+    when: () => S.roster['林晚'].here,
+    note: '她剩了半碗饭。四年了，我第一次见。',
+    lines: [
+      '吃饭的时候，我看了一眼林晚的碗。',
+      '——',
+      '碗里剩了半碗。',
+      '她把筷子横在碗上，站起来去倒水了。',
+      '——',
+      '她吃饭一粒不剩。',
+      '她妈说她小时候挨过饿，她为这个毛病骄傲，说这叫惜福。',
+      '四年了，我从来没有见过她剩饭。',
+      '<i>半碗。</i>'
+    ],
+    test: [
+      '我说：你今天不饿？',
+      '她说：有点。',
+      '我说：你以前从不剩饭。',
+      '她看着我。她说：人总有不舒服的时候。',
+      '——',
+      '她把那半碗饭端起来，吃完了。',
+      '吃得很干净，一粒不剩。',
+      '她把碗举给我看。',
+      '她说：你看，干净的。',
+      '——',
+      '她笑了一下。',
+      '<i>她的笑，跟平时一模一样。</i>'
+    ]
+  },
+  {
+    id: 'an_chenxia', who: '陈夏', day: 8,
+    when: () => S.roster['陈夏'].here,
+    note: '她一次都没有掏手机。',
+    lines: [
+      '我们在村里走了一圈。',
+      '陈夏没有拿手机。',
+      '——',
+      '二顺家的狗在雪地里打滚。李程指给她看。',
+      '她看了，说：嗯。',
+      '她没有拍。',
+      '——',
+      '她什么都拍。菜单、路牌、票据、墙上贴的纸。',
+      '她说素材是攒出来的。',
+      '<i>今天她一次都没有掏手机。</i>'
+    ],
+    test: [
+      '我说：你今天怎么不拍。',
+      '她说：没什么好拍的。',
+      '我说：狗那个不好拍吗。',
+      '她说：拍了有什么用。',
+      '——',
+      '我说：你以前说，素材是攒出来的。',
+      '她看了我一会儿。',
+      '她说：那句话是谁说的。'
+    ]
+  },
+  {
+    id: 'an_licheng', who: '李程', day: 11,
+    when: () => S.roster['李程'].here,
+    note: '他一口气说了五分钟。他说完自己愣了一下。',
+    lines: [
+      '那天晚上，李程忽然说了很多话。',
+      '他说他小时候在乡下待过，说他奶奶家也有一铺这样的炕。',
+      '他说他奶奶走的那天下雨，他在院子里站了一下午。',
+      '他说了很多。他大概说了五分钟。',
+      '——',
+      '我们都在听。',
+      '他从来没有一口气说过这么多话。',
+      '他说完，自己愣了一下。',
+      '他说：我怎么说了这么多。',
+      '<i>他说这句话的时候，声音有点抖。</i>'
+    ],
+    test: [
+      '我说：你今天话挺多。',
+      '他说：是吗。',
+      '我说：你平时一天说不了十句。',
+      '他说：今天想说了。',
+      '——',
+      '他停了一会儿。',
+      '他说：陈屿，你说一个人要是想说话，那说明什么。',
+      '我说：说明他想说。',
+      '他说：不是。',
+      '他说：说明他终于敢说了。'
+    ]
+  },
+  {
+    id: 'an_standing', who: '陈夏', day: 6,
+    when: () => S.roster['陈夏'].here,
+    note: '半夜有人站在我炕边，说是看看我睡了没有。',
+    lines: [
+      '我半夜醒了一次。',
+      '炕边站着一个人。',
+      '黑，看不清脸。他站得很近，一动不动。',
+      '我说：谁。',
+      '他说：我看看你睡了没有。',
+      '——',
+      '是陈夏的声音。',
+      '她说完就走了。我听见她的脚步走过堂屋，进了她那间。',
+      '<i>她没有理由来看我睡了没有。</i>'
+    ],
+    test: [
+      '第二天早上我说：你昨天夜里来过我这儿？',
+      '她说：来过。',
+      '我说：干什么。',
+      '她说：看看你睡了没有。',
+      '——',
+      '我说：为什么要看这个。',
+      '她想了一会儿。',
+      '她说：因为昨天夜里，我听见你那边有人在说话。',
+      '我说：说什么。',
+      '她说：我没听清。',
+      '她说：我只听出来，不是你的声音。'
+    ]
+  }
+];
+
+function nextAnomaly() {
+  return ANOMALIES.find(a => !S.anomalies[a.id] && S.day >= a.day && a.when()) || null;
+}
+
+/* 进入夜里之前先过一遍：今天有没有人做了不该做的事 */
+function enterNight() {
+  const a = nextAnomaly();
+  if (a) return playAnomaly(a);
+  const im = nextImpostor();
+  if (im) return playImpostor(im.ev, im.who);
+  return renderNight();
+}
+
+function playAnomaly(a) {
+  S.anomalies[a.id] = { status: 'seen', note: a.note, who: a.who };
+  SND.sfx('hit');
+  SND.scene('dread');
+  show($('scStory'));
+  const story = $('story');
+  story.innerHTML = '';
+  const head = document.createElement('div');
+  head.className = 'sceneh';
+  head.textContent = '第 ' + S.day + ' 天 · 有件事不对';
+  story.appendChild(head);
+  S.fear = Math.min(99, S.fear + 8);
+  syncHud();
+  window.scrollTo({ top: 0 });
+  typeLines(story, a.lines, () => {
+    nextButton(story, '然 后 呢', () => {
+      showOptions('你怎么做？', [
+        { t: '记住这件事', sub: '先记着，什么都不说', go: () => anomalyAct(a, 'noted') },
+        { t: '试探他一下', sub: '问一句话试试（他看得出来）', go: () => anomalyAct(a, 'test') },
+        { t: '装作没看见', sub: '不想让队伍散掉', go: () => anomalyAct(a, 'ignored') }
+      ]);
+    });
+  });
+}
+
+function anomalyAct(a, kind) {
+  if (kind === 'test') {
+    S.anomalies[a.id] = { status: 'tested', note: a.note, who: a.who };
+    S.trust = Math.max(0, S.trust - 1);
+    show($('scStory'));
+    const story = $('story');
+    story.innerHTML = '';
+    const head = document.createElement('div');
+    head.className = 'sceneh';
+    head.textContent = '试 探 · ' + a.who;
+    story.appendChild(head);
+    window.scrollTo({ top: 0 });
+    typeLines(story, a.test, () => {
+      nextButton(story, '算 了', () => { syncHud(); renderNight(); });
+    });
+    return;
+  }
+  S.anomalies[a.id] = { status: kind, note: a.note, who: a.who };
+  if (kind === 'ignored') S.fear = Math.min(99, S.fear + 6);
+  syncHud();
+  renderNight();
+}
+
+/* ============================ 五·五、每条路的最后一关 ============================
+   翻雪线的关卡在 ridgeToll（垭口上收一个人）。另外三条各有各的关卡。            */
+
+function scene(title, lines, after, fear) {
+  show($('scStory'));
+  const story = $('story');
+  story.innerHTML = '';
+  const head = document.createElement('div');
+  head.className = 'sceneh';
+  head.textContent = title;
+  story.appendChild(head);
+  if (fear) S.fear = Math.min(99, S.fear + fear);
+  syncHud();
+  window.scrollTo({ top: 0 });
+  typeLines(story, lines, () => { nextButton(story, '继 续', after); });
+}
+
+function finalTest(id) {
+  if (id === 'oldroad') return testOldRoad();
+  if (id === 'wait') return testWait();
+  if (id === 'duty') return testDuty();
+  return null;
+}
+
+/* ---------- 丙 · 旧路：垭口下面清东西 ---------- */
+function testOldRoad() {
+  scene('旧 路 · 第 九 天', [
+    '我们从深林里出来了。前面就是垭口。',
+    '过了垭口，是林区公路。',
+    '——',
+    '我在垭口下面清了一次东西。',
+    '不是清物资。是清身上的东西。',
+    '——',
+    '赵辉的兜里有一块冰。他不记得什么时候放进去的。冰没有化。',
+    '陈夏的手机壳里夹着一张照片。照片上是我们五个人。',
+    '可我们从来没有拍过这张。',
+    '李程的袖子里有一根钉子。钉子是弯的，朝下的那一种。',
+    '——',
+    '这些东西，都是在雪线以上捡的。'
+  ], () => {
+    showOptions('垭口下面', [
+      { t: '让他们全扔掉', sub: '一件都不带走（规则 10）', go: () => roadClean(true) },
+      { t: '算了，留着吧', sub: '都是小东西', go: () => roadClean(false) },
+      { t: '只把自己的扔掉', sub: '不管别人的', go: () => roadClean(false, true) }
+    ]);
+  }, 12);
+}
+
+function roadClean(clean, selfOnly) {
+  if (clean) {
+    S.flags.droppedThings = 1;
+    scene('垭 口', [
+      '我说：都扔了。',
+      '赵辉说：一块冰。',
+      '我说：扔了。',
+      '——',
+      '我们把东西摆在雪地上。一块冰，一张照片，一根钉子。',
+      '冰放在雪上，没有化。',
+      '照片上我们五个人站在那儿，站得很齐。',
+      '——',
+      '我们往上走。走到垭口的时候，我回头看了一眼。',
+      '雪地上什么都没有了。',
+      '<i>连我们摆东西的那一块印子都没有。</i>'
+    ], () => showEnding(resolveEndingV2('oldroad')));
+    return;
+  }
+  scene('垭 口', [
+    selfOnly ? '我把自己的那块石头扔了。' : '我说：算了，都是小东西。',
+    selfOnly ? '他们两个人的，我没有提。' : '没有人反对。',
+    '——',
+    '我们翻过了垭口。',
+    '下坡的时候，陈夏一直在摸她的手机壳。',
+    '她摸了很多次。'
+  ], () => showEnding(resolveEndingV2('oldroad')));
+}
+
+/* ---------- 乙 · 等路通：报数 ---------- */
+function testWait() {
+  scene('路 通 的 那 天 早 上', [
+    '拖拉机停在村口。',
+    '司机是个生脸。他跳下来，从怀里掏出一个本子。',
+    '他说：登记一下。几个人。',
+    '——',
+    '马老六站在旁边。他没有说话。',
+    '二顺站在另一边。他也没有说话。',
+    '我们站在拖拉机边上。',
+    '——',
+    '我张了张嘴。'
+  ], () => {
+    showOptions('报 数', [
+      { t: '五个', sub: '我们出发的时候是五个', go: () => { S.flags.reported = 5; S.flags.reportedFive = 1; showEnding(resolveEndingV2('wait')); } },
+      { t: '四个', sub: '承认少了一个（规则 12）', go: () => { S.flags.reported = 4; showEnding('wait_admitted'); } },
+      { t: '让他自己数', sub: '我退到一边', go: () => { S.flags.reported = 0; showEnding('wait_sixth'); } }
+    ]);
+  }, 10);
+}
+
+/* ---------- 丁 · 值日生：袖套 ---------- */
+function testDuty() {
+  scene('袖 套', [
+    '他把袖套放在桌上，推到我面前。',
+    '他说：你不戴也行。',
+    '他说：不戴的话，你就跟他们一起走。',
+    '——',
+    '他把手在围裙上擦了擦。',
+    '他说：不过我得先告诉你一件事。',
+    '他说：戴上了，你就得问我一句话。',
+    '我说：哪句话。',
+    '他说：你会知道的。',
+    '——',
+    '袖套在桌上。红色的，「值日」两个字洗得快看不见了。'
+  ], () => {
+    showOptions('袖 套', [
+      { t: '戴上', sub: '替他一段时间', go: () => showEnding('duty') },
+      { t: '不戴，走', sub: '连夜上路', go: () => showEnding('duty_refused') },
+      { t: '先问他：你是谁', sub: '就这一句', go: () => showEnding('duty_asked') }
+    ]);
+  }, 14);
+}
+
+/* ============================ 五、时间推进 ============================ */
+
+/* ============================ 五·五、出口 ============================ */
+const EXITS = [
+  {
+    id: 'ridge', name: '翻雪线', sub: '唯一一条靠自己走出去的路',
+    need: () => {
+      const m = [];
+      if (!S.visited.ridge) m.push('没去过雪线，不知道垭口在哪');
+      if (!S.items['绳子']) m.push('没有绳子');
+      if (S.trust <= 0 || pickable().length === 0) m.push('没有人肯跟你一起走');
+      return m;
+    }
+  },
+  {
+    id: 'oldroad', name: '走 1998 年那条旧路', sub: '绕过冻湖，进深林，翻垭口',
+    need: () => {
+      const m = [];
+      if (!S.items['1998 路线图']) m.push('没有路线图');
+      if (!S.items['斧头']) m.push('没有斧头');
+      if (S.lamp < 2) m.push('灯油不够（要 2 格）');
+      return m;
+    }
+  },
+  {
+    id: 'duty', name: '跟马老六走', sub: '他说过：你替我一段时间',
+    need: () => {
+      const m = [];
+      if (S.nights >= 10) return m;     // 住够十夜，这个位置自己会来
+      if (!Object.keys(S.erased).length && S.trust > 0 && S.fear < 50) {
+        m.push('账上还没有人被划掉，队伍还信你，你还不够怕');
+      }
+      return m;
+    }
+  },
+  {
+    id: 'wait', name: '等路通（等到三月）', sub: '留下来，等到路开',
+    need: () => {
+      const m = [];
+      if (S.lamp < 1) m.push('灯油见底了，撑不到三月');
+      return m;
+    }
+  }
+];
+
+/* 结局 = 出口 × 剩下的有谁 × flag */
+function resolveEndingV2(exitId) {
+  const left = alive().length;
+  const er = Object.keys(S.erased).length;
+  if (exitId === 'ridge') {
+    if (left <= 1) return 'alone_end';          // 只剩我一个
+    if (S.trust <= 0) return 'ridge_alone';     // 人还在，但没人肯跟我走 → 我一个人翻的
+    if (left === 2) return 'ridge_two';         // 我和另一个人
+    if (left >= 5 && !er) return 'ridge_all';   // 五个都过去了
+    return 'ridge_two';
+  }
+  if (exitId === 'oldroad') {
+    if (S.flags.droppedThings) return 'oldroad';
+    return Object.keys(S.erased).length ? 'oldroad_erased' : 'oldroad_brought_back';
+  }
+  if (exitId === 'duty') return 'duty';
+  if (exitId === 'wait') {
+    if (left <= 1) return 'alone_end';
+    if (er) return 'wait_number';
+    return left >= 5 ? 'wait_all' : 'wait_two';
+  }
+  return 'wait_all';
+}
+
+/* 被划掉过的人，会跟到每一个结局里去 */
+const CODA_ERASED = [
+  '——',
+  '还有一件事。',
+  '我回来以后，一直想不起来我们一共是几个人。',
+  '我记得出发的时候是五个。',
+  '可是每次我数，都少一个。',
+  '<i>我数了很多年。</i>',
+  '<i>我从来没有数出来过五个。</i>'
+];
+
+/* 伤口会跟你回家 */
+const WOUND_CODA = [
+  '——',
+  '我手上留了一道疤。',
+  '在村口的时候，我在冰上砸了二十几下，虎口震裂了。',
+  '回到城里以后，它一直没好。',
+  '它不疼，也不结痂。',
+  '<i>它就那样开着，像是还在等什么。</i>'
+];
+
+/* ============================ 带回来的东西 ============================
+   你从那个地方带走了什么，回家以后就会跟着你什么。
+   结局正文之后，按这个顺序接上来（最多三样，多的不再提）。            */
+
+const ITEM_CODA = {
+  '冰下人的卡片': [
+    '——',
+    '那张从冰底下掏出来的卡片，我一直放在桌上。',
+    '回家的第三天早上，我拿起来看。',
+    '上面原来印着「红旗林场　1988 年度先进个人」。',
+    '<i>现在那一行字没有了。</i>',
+    '卡片还在，塑料的边，毛毛的刺。',
+    '<i>只是上面什么都没有印。</i>'
+  ],
+  '1968 合影': [
+    '——',
+    '那张合影我带回来了。',
+    '第一张是全体，三排人，我数过很多次，四十六个。',
+    '最后一张是彩色的，只有两个人，站在村口。',
+    '——',
+    '有一天我又拿出来看。',
+    '<i>彩色那张上只有一个人了。</i>',
+    '剩下那个很年轻，很瘦，站得很直。',
+    '<i>他还在那儿。</i>'
+  ],
+  '司机的证件': [
+    '——',
+    '周建国的驾驶证在我这儿。',
+    '我按上面的地址找过去。是县城老城区的一栋楼。',
+    '三楼，左手边。我敲了门。',
+    '开门的是个老太太。我说：我找周建国。',
+    '她说：这栋楼里没有姓周的。',
+    '我说：他是开车的，跑林区那条线。',
+    '她想了一会儿。她说：那条线早就不跑了。',
+    '她说：跑那条线的，一个都没剩下。',
+    '——',
+    '我问她：一个都没剩下，是什么意思。',
+    '<i>她把门关上了。</i>'
+  ],
+  名单: [
+    '——',
+    '我在村委会抄的那张名单还在。',
+    '三个年份，三批人。1998 八个，2003 九个，2011 六个。',
+    '我去了市图书馆，把这三年的报纸翻了一遍。',
+    '没有。一条都没有。',
+    '——',
+    '回家以后我把那张纸压在玻璃板底下。',
+    '过了一个月，我发现纸上的字淡了。',
+    '不是褪色。是那些名字，一个一个地变浅。',
+    '<i>最后只剩下三个年份。</i>'
+  ],
+  签到本残页: [
+    '——',
+    '护林站那一页我撕下来了，一直夹在书里。',
+    '上面是六个签名。',
+    '有一天我拿出来数。',
+    '<i>五个。</i>',
+    '我又数了一遍。',
+    '<i>四个。</i>',
+    '我没有再数第三遍。'
+  ],
+  二顺家的照片: [
+    '——',
+    '二顺媳妇给我的那张照片，我带回来了。',
+    '院子里，五个人，站成一排。',
+    '她说那是他们一家。',
+    '——',
+    '我把它放在书架上。有一天我路过，看了一眼。',
+    '<i>照片上是四个人。</i>',
+    '我找了很久，找不到少的是哪一个。',
+    '<i>因为照片上没有任何一个位置是空的。</i>'
+  ],
+  册子: [
+    '——',
+    '那本册子在我这儿。我把它放在书架最上面一层。',
+    '我从来没有再打开过。',
+    '——',
+    '有一天我打扫，把它拿下来。',
+    '它自己翻到了最后一页。',
+    "<span class='rule-line'>不要承认少了一个人。</span>",
+    '我把它合上，放回去了。',
+    '<i>我没有数过我们几个人。一次都没有。</i>'
+  ],
+  '残页 · 灶膛': [
+    '——',
+    '灶膛里掏出来的那一角纸，我留着。',
+    '「第 8 条我刮掉了。它不是我们写的」',
+    '我拿去问过一个做笔迹鉴定的朋友。',
+    '他看了很久，说：这不是钢笔字。',
+    '我说：那是毛笔？',
+    '他说：不是。',
+    '<i>他说：这是印上去的。印在纸里的。</i>'
+  ],
+  '残页 · 糊窗纸': [
+    '——',
+    '糊窗纸夹层里那张印刷体的纸片，我留着。',
+    '正面是那几行字：夜里不要开门。不要往窗外看。不要……',
+    '——',
+    '我把纸片翻过来，对着灯看。',
+    '背面还有字，是另一行，印得更小。',
+    '我看了很久才认出来：',
+    '<i>「以上十二条，均有人试过。」</i>'
+  ],
+  '残页 · 墙报': [
+    '——',
+    '墙报背面那张纸，我留着。',
+    '「回头确认，就是承认。」',
+    '——',
+    '从那以后，我在城里走路从来不回头。',
+    '有人在背后叫我，我也不回头。',
+    '有一次我妈在楼下喊我吃饭。',
+    '我站在原地，等了三秒，才转身。',
+    '<i>我转身之前先想了一遍：这是不是承认。</i>'
+  ],
+  木章拓片: [
+    '——',
+    '那张拓片我夹在书里。',
+    '「红旗林场」四个字，红泥印的，很清楚。',
+    '——',
+    '过了半年，我翻出来看。',
+    '印子还在。',
+    '<i>只是那四个字是反的。</i>'
+  ],
+  断绳: [
+    '——',
+    '那截断绳我带回来了。断口是毛的。',
+    '我把它扔在阳台的角落里，没再管过。',
+    '——',
+    '有一天我找东西，翻到了它。',
+    '<i>它比原来长了。</i>',
+    '<i>长了大概一尺。</i>'
+  ]
+};
+
+const ITEM_CODA_ORDER = ['冰下人的卡片', '1968 合影', '司机的证件', '名单', '签到本残页',
+  '二顺家的照片', '册子', '残页 · 灶膛', '残页 · 糊窗纸', '残页 · 墙报', '木章拓片', '断绳'];
+
+function itemCodas() {
+  const have = ITEM_CODA_ORDER.filter(k => S.items[k] && ITEM_CODA[k]);
+  let out = [];
+  have.slice(0, 3).forEach(k => { out = out.concat(ITEM_CODA[k]); });
+  if (have.length > 3) out = out.concat(['——', '<i>还有几样东西，我没有再拿出来过。</i>']);
+  return out;
+}
+
+/* ============================ 六、结局 ============================ */
+const ENDINGS = {
+  ridge_alone: {
+    nm: '一个人翻过去',
+    b: [
+      '我一个人上的雪线。',
+      '绳子是我自己背的。风把绳子吹得贴在石头上，一下一下地响。',
+      '翻过垭口，下坡走了六个小时。',
+      '天黑之前，我看见公路。公路上有车灯。',
+      '我在路边坐了很久，才敢站起来。',
+      '——',
+      '我到了县城，在招待所睡了十四个小时。',
+      '第二天我去派出所，想把这件事说清楚。',
+      '我说：马家坳那边有个村子，雪崩把我们困住了，我们一共五个人。',
+      '民警在电脑上查了很久。',
+      '他说：这一片没有自然村。',
+      '他说：你说的那个位置，地质图上是空白。',
+      '我说：我们住了十四天。我们在那儿吃了饭，睡了觉。',
+      '他说：那你告诉我，你们在谁家吃的饭。',
+      '我张了张嘴。',
+      '<i>我发现我说不出马老六的名字。</i>',
+      '<i>不是忘了。是那个名字从我嘴里出去的时候，什么都没有了。</i>',
+      '——',
+      '我去林业局查红旗林场。',
+      '档案上写着：红旗林场，1958 年建，1998 年撤销。',
+      '全场职工四十七人，1988 年全部迁出，迁往县城。',
+      '1998 年之后，那个地方没有常住人口。',
+      '——',
+      '我查了周建国。就是那个司机。',
+      '驾驶证号我抄了三遍。系统里没有这个人。',
+      '我又查我自己。',
+      '我 12 月 17 号之后的行踪，也是一片空白。',
+      '没有购票记录，没有住宿记录，没有加油记录。',
+      '<i>那十四天，我在这个世界上没有留下任何一笔。</i>',
+      '——',
+      '后来我又回去过一次。',
+      '走了四个小时。雪崩的地方还在，树横在里面，折断的地方还是白的。',
+      '再往前走，应该是村口。',
+      '没有村口。',
+      '雪是平的。一片都是平的。',
+      '连我们五个人走过的那条路，都没有了。'
+    ]
+  },
+  ridge_two: {
+    nm: '两个人',
+    b: [
+      '我们两个人翻过去的。',
+      '另一条绳子是他背的。他在垭口上等了我四十分钟。',
+      '我们到了县城，吃了第一顿热饭。他吃了三碗。',
+      '——',
+      '半年以后，他家里人找到了我。',
+      '他们问我：他今年回不回来过年。',
+      '我说：他回来了啊。我们一起回来的。上个月我们还一起吃过饭。',
+      '他妈妈看着我，看了很久。',
+      '她说：你说的是谁。',
+      '——',
+      '我拿出手机，翻我们的合影。',
+      '那张合影里只有四个人。',
+      '我数了三遍。',
+      '<i>四 个。</i>',
+      '——',
+      '后来我一个人去了他家。',
+      '他家墙上挂着一张全家福。',
+      '全家福上，他站的位置是空的。',
+      '不是没拍上。是那张照片本来就没给他留位置 ——',
+      '他爸站左边，他妈站右边，中间空着一块。'
+    ]
+  },
+  ridge_all: {
+    nm: '都过去了',
+    b: [
+      '五个人一起翻过去的。',
+      '垭口上风很大，我们手拉着手过的雪线。',
+      '到了县城，我们找了家饭馆。有人提议拍张照。',
+      '老板娘举起手机。',
+      '<i>我记得很清楚：那个时候，没有人在笑。</i>',
+      '——',
+      '照片洗出来了。',
+      '五个人都在笑。笑得很齐。',
+      '我们传着看，谁都没有说话。',
+      '——',
+      '那天晚上，林晚把照片翻过来，用铅笔在背面写我们五个人的名字。',
+      '写到第四个，她停了。',
+      '她说：陈屿，第五个是谁。'
+    ]
+  },
+  wait_all: {
+    nm: '等到三月',
+    b: [
+      '我们等到了三月。',
+      '路通的那天早上，村里人都出来送。二顺媳妇给我们装了馒头，热的。',
+      '马老六站在村口，把手在围裙上擦了擦。',
+      '他说：路上慢点。',
+      '——',
+      '拖拉机颠了六个小时到县城。',
+      '在车上我一直往回看。',
+      '后来我想，我应该回去一趟，把饭钱和米钱给二顺。',
+      '——',
+      '那年秋天我回去过一次。',
+      '那条路还在。雪崩的地方已经清了。',
+      '我数着里程找那个村口。',
+      '没有村口。',
+      '路边是林子。林子里什么也没有。',
+      '没有房子，没有烟囱，没有院墙，没有狗。',
+      '——',
+      '我去找护林站。护林站也没有了。',
+      '那个位置立着一块牌子：',
+      "<span class='rule-line'>封山育林区　禁止入内</span>",
+      '牌子上没有年份。',
+      '——',
+      '我在那儿站了一个下午。',
+      '天快黑的时候我想起来一件事：',
+      '我们五个人在那儿住了十四天。',
+      '<i>没有一顿饭，是我自己盛的。</i>'
+    ]
+  },
+  wait_two: {
+    nm: '少了两个',
+    b: [
+      '路通的那天，我们上了拖拉机。',
+      '走的时候，管登记的人要写人数。',
+      '我说：五个。',
+      '他低头写。写完抬起头，说：三个。',
+      '我说：五个。',
+      '他把本子推过来。',
+      '本子上写着三行名字。',
+      '——',
+      '我看了很久。',
+      '少的两个人，我认识。我跟他们一起吃过十四天的饭。',
+      '其中一个，昨天还坐在我旁边。',
+      '——',
+      '我说：这两个人呢。',
+      '他看了我一眼，说：哪两个。'
+    ]
+  },
+  wait_number: {
+    nm: '报错了数',
+    b: [
+      '路通了。走的时候，村委会要登记。',
+      '管登记的人问：几个人。',
+      '我说：五个。',
+      '他低头写。写完他抬起头，说：四个。',
+      '我说：五个。',
+      '他把本子推过来。',
+      '本子上写着四行名字。第四行后面是空的。',
+      '——',
+      '<i>我的名字不在上面。</i>',
+      '——',
+      '我说：我呢。',
+      '他看着我，笑了一下。',
+      '他说：你不是刚来吗。'
+    ]
+  },
+  oldroad: {
+    nm: '1998 年的路',
+    b: [
+      '我们按那张图走的。',
+      '从村子往北，绕过冻湖，进深林，翻垭口。',
+      '图上标的七天。我们走了九天。',
+      '第九天下午，我们走上了一条林区公路。',
+      '——',
+      '到了县城，我去了趟图书馆。',
+      '我查 1998 年的报纸。',
+      '我想找到那批人：王守义。李慧。陈默。',
+      '一个字都没有。',
+      '没有失踪人口，没有山难，没有任何一条新闻。',
+      '——',
+      '我又去民政局查档案。',
+      '1998 年 12 月，这个县没有任何一起失踪登记。',
+      '1998 年 12 月 31 日，红旗林场全场 47 人。',
+      '那一年的年报上写着：全年无事故。',
+      '——',
+      '那本册子还在我包里。',
+      '我把它拿出来，翻到第一页。',
+      '钢笔字，墨迹发褐，力透纸背。',
+      "<span class='rule-line'>《住村须知》　—— 给后来的人</span>",
+      '——',
+      '<i>写这个的人，不一定还活着。</i>',
+      '<i>我现在知道那句话是什么意思了。</i>',
+      '<i>他不是说他会死。</i>',
+      '<i>他是说，他从来没有来过。</i>'
+    ]
+  },
+  oldroad_erased: {
+    nm: '图上少了一条线',
+    b: [
+      '我们按那张图走的。',
+      '走到第五天，我发现图上少了一条线。',
+      '那张图是我在垭口的岩缝里捡的，1998 年的，画得很仔细。',
+      '每条路，每个坡，每一处水，都画了。',
+      '——',
+      '可是我们走过的那条路上，有一条岔道。',
+      '岔道口有路标，是我们自己插的。',
+      '图上没有那条岔道。',
+      '——',
+      '我在岔道口站了很久。',
+      '我明明记得，我们是六个人一起插的那个路标。',
+      '我把纸摊开，用手指在那一片来回划。',
+      '<i>纸是完整的。没有破，没有补，没有折过。</i>',
+      '<i>那条线从来没有画在上面。</i>',
+      '——',
+      '后来我想明白了一件事。',
+      '不是图少画了一条线。',
+      '是走那条线的人，被从图上擦掉了。'
+    ]
+  },
+  duty: {
+    nm: '值日',
+    b: [
+      '马老六把袖套给我的时候，我接得很快。',
+      '红色的，上面印着「值日」两个字。字已经洗得快看不见了。',
+      '他说：你替我一段时间。我要出趟门。',
+      '——',
+      '我把袖套戴上了。',
+      '松紧带勒在胳膊上，有点紧。',
+      '——',
+      '那天晚上我睡得很沉。',
+      '我梦见有人在给我穿衣服。',
+      '一件，又一件。',
+      '他穿得很仔细。领口那里还抻了抻。',
+      '穿到最后一件的时候，他停下来，退后两步看了看。',
+      '他好像不太满意。',
+      '他伸手，把我下巴那里往上提了一下。',
+      '——',
+      '我醒过来的时候，天亮了。',
+      '我坐在灶前。我的手放在膝盖上。',
+      '我的手背上的皮，松了。',
+      '不是老人的那种松。是松得很整。',
+      '像一件买大了一号的衣服。',
+      '——',
+      '我每天做的事很简单。',
+      '早上起来，看表上的人。四十七行，一行一行看下去。',
+      '看有没有哪一行空了。',
+      '——',
+      '第一年冬天来了一队人。五个。',
+      '我站在村口迎上去，跟他们每个人都握了手。',
+      '我的手很热。',
+      '他们报名字的时候，我听见一个：陈屿。',
+      '<i>我没有抬头。</i>',
+      '——',
+      '我问的第一句话是：你们几个人。'
+    ]
+  },
+  ridge_paid: {
+    nm: '留下的是你',
+    b: [
+      '我往回走。二十步，我数着走的。',
+      '我走到他跟前，伸手去拉他的袖子。',
+      '他的袖子很硬，冻住了。我拉了一下。',
+      '他没有动。他看着我，摇了摇头。',
+      '—— 然后他抬起手，指了一下我的脚。',
+      '我低头看。',
+      '<i>我站在线的外面。</i>',
+      '——',
+      '他们没有等我。',
+      '我站在雪线上，看着他们四个人往下走。',
+      '他们走得很慢。走到看不见的时候，风停了。',
+      '——',
+      '后来我一直站在那儿。',
+      '我不冷。这一点我一直没想明白。',
+      '——',
+      '第二天夜里，上面的那个从雪线上走下来了。',
+      '他走下来的时候，雪没有响。',
+      '他站到我旁边，看了我一会儿。',
+      '他伸手摸了一下我的脸。',
+      '他的手很凉，凉得很干。',
+      '他把我从头到脚看了一遍。',
+      '他看得很仔细，像在看一件旧衣服，看还能不能穿。',
+      '——',
+      '然后他摇了摇头。',
+      '他转身走回雪线上去了。',
+      '他没有要我。',
+      '——',
+      '第二年冬天，有一队人从垭口上来。',
+      '我站在雪线这边，朝他们抬了抬手。',
+      '他们中间有一个人，一直盯着我看。',
+      '我看得出来 —— 他在数。'
+    ]
+  },
+  never_back: {
+    nm: '你没有回来',
+    b: [
+      '我跨过院门。',
+      '雪很硬，踩上去响。',
+      '脚印在前面，一行，很清楚。',
+      '我跟着走。走过灶房，走过柴堆，一直走到听不见屋里的声音。',
+      '然后我停下来。',
+      '我想回头。',
+      '—— 我没有回头。因为我终于想明白了一件事：',
+      '那个嗓子，一整天里叫过我很多次。每一次都叫得很准。',
+      '<i>准得不像在叫人，像在念。</i>',
+      '——',
+      '我没有回去。',
+      '第二天早上，炕上那一铺是空的。',
+      '他们找了我一上午。雪地上只有一行脚印，从院子出去，进了林子。',
+      '没有回来的那一行。',
+      '马老六说：他自己出去的。',
+      '林晚没有说话。她把我的鞋收进了灶房，摆在炉子边上。',
+      '——',
+      '又过了两天，半夜里有人听见院子里有人在叫门。',
+      '用的是陈屿的嗓子。',
+      '喊的是林晚。',
+      '<i>没有人应。</i>'
+    ]
+  },
+  oldroad_brought_back: {
+    nm: '带回来了',
+    b: [
+      '我们翻过了垭口。第九天下午，走上了林区公路。',
+      '到了县城，我们住进招待所，洗了澡，睡了一整天。',
+      '——',
+      '第三天，陈夏来找我。',
+      '她把手机递给我。相册里有一张照片，是我们五个人的合影。',
+      '背景是那个村子的院墙。',
+      '我说：这张谁拍的。',
+      '她说：我不知道。',
+      '——',
+      '我们把那张照片放大了看。',
+      '五个人站在那儿，站得很齐。',
+      '<i>第四个人，脸是糊的。</i>',
+      '<i>不是拍虚了。是那半边脸上，什么都没有。</i>',
+      '——',
+      '赵辉说：删了吧。',
+      '陈夏说：删不掉。',
+      '她说：这张不在相册里。它在我手机的壳里夹着。'
+    ]
+  },
+  wait_admitted: {
+    nm: '承认了',
+    b: [
+      '我说：四个。',
+      '——',
+      '司机低头写。他写得很慢。',
+      '写完他抬起头，看了我们一眼，说：好。',
+      '——',
+      '我们上了拖拉机。',
+      '车开出三公里，我忽然想起来一件事：我为什么要说四个。',
+      '我明明数的是五个。',
+      '<i>我说四个的时候，一点都没有犹豫。</i>',
+      '——',
+      '到了县城，我给家里打电话。',
+      '我妈接的。她说：你回来啦，你哥去接你了。',
+      '我说：我没有哥。',
+      '她愣了一下。她说：你说什么呢。',
+      '她说：你哥不是一直在家里吗。'
+    ]
+  },
+  wait_sixth: {
+    nm: '他数出来是六个',
+    b: [
+      '我说：你数吧。',
+      '司机把本子夹在腋下，抬起手，一个一个点过来。',
+      '他点得很慢。点到我这儿的时候，他的手指停了一下。',
+      '——',
+      '他低头写。',
+      '我说：几个。',
+      '他说：六个。',
+      '——',
+      '我说：我们五个人。',
+      '他抬起头，看了看我们，又低头看了看本子。',
+      '他说：本子上是六个。',
+      '他说：你们自己看。',
+      '——',
+      '我凑过去看那个本子。',
+      '上面是六行名字。前五行我认识。',
+      '第六行写着两个字。',
+      '<i>我看了很久，才认出来那两个字是我的名字。</i>'
+    ]
+  },
+  duty_refused: {
+    nm: '没戴',
+    b: [
+      '我说：我不戴。',
+      '——',
+      '他点点头。他说：行。',
+      '他把袖套收回去，叠好，放在灶台上。',
+      '他说：那你走吧。',
+      '他说：路在东边，雪化了一半，能走。',
+      '——',
+      '我们连夜走的。',
+      '走了两天两夜，第三天早上看见了公路。',
+      '——',
+      '后来我一直想一件事：他那天为什么那么痛快。',
+      '他没有留我。他连一句劝的话都没有说。',
+      '<i>像是那个位置，本来就不缺人。</i>'
+    ]
+  },
+  duty_asked: {
+    nm: '你叫什么',
+    b: [
+      '我说：你是谁。',
+      '——',
+      '他没有回答。',
+      '他低下头，继续擦灶台。他擦得很仔细，边角都擦到了。',
+      '我又问了一遍：你是谁。',
+      '——',
+      '他停下来了。',
+      '他抬起头，看着我。他的眼睛眯成一条缝，跟平时一模一样。',
+      '他说：你问这个干什么。',
+      '我说：我想知道。',
+      '——',
+      '他笑了一下。',
+      '他说：你问错了。',
+      '他说：你该问的是 —— 你是谁。',
+      '——',
+      '那天晚上我做了一个梦。',
+      '梦里我在村口迎上来一队人。我瘦，耳朵冻掉了一半。',
+      '我跟他们每个人都握了手。我的手很热。',
+      '我问的第一句话是：你们几个人。',
+      '<i>我醒了以后，第一件事是摸自己的耳朵。</i>'
+    ]
+  },
+  alone_end: {
+    nm: '一个人',
+    b: [      '最后只剩下我一个人。',
+      '我没有数还剩几个。我不敢数。',
+      '——',
+      '我一个人翻过了雪线。',
+      '到了县城，我托人查他们四个。',
+      '查不到。',
+      '不是死了。是查不到。',
+      '没有户籍，没有档案，没有任何一条记录。',
+      '——',
+      '我回兰州，去了林晚家。',
+      '开门的是她妈妈。',
+      '我说：阿姨，林晚呢。',
+      '她愣了一下。',
+      '她说：你找谁。'
+    ]
+  },
+  fear_end: {
+    nm: '不敢睡',
+    b: [
+      '我开始不敢睡。',
+      '第一夜我坐着。第二夜我站着。第三夜我一边走一边数自己的步子。',
+      '数到七千的时候，天亮了。',
+      '——',
+      '第十五天，我的眼睛已经睁不住了。',
+      '我倒下去的时候，最后一个念头是：',
+      '<i>不要数。千万不要数。</i>',
+      '——',
+      '我睡着的那一秒，我听见了纸的声音。',
+      '很轻。',
+      '是从我自己的后颈那里开始的。',
+      '它先在那里起了一个头，然后往下走。',
+      '沿着脊梁骨，一节一节地往下。',
+      '我趴着，脸贴在雪上。',
+      '我没有力气翻身。',
+      '<i>我只是听着那个声音，一直走到我的脚后跟。</i>',
+      '——',
+      '我醒过来的时候，在县城的医院里。',
+      '护士说我是被人从路边发现的，躺了三天。',
+      '她问我叫什么名字。',
+      '我张了张嘴。',
+      '<i>我记得我姓陈。</i>',
+      '<i>后面那一个字，我怎么也想不起来。</i>'
+    ]
+  }
+};
+
+/* ============================ 六·五、序章（第 1 天 · 司机那一夜） ============================ */
+
+const PROLOGUE = [
+  {
+    title: '去 的 那 天 · 大 巴',
+    lines: [
+      '车是中午十二点从县城发的。一天就这一班。车上只有我们五个人，加一个司机。',
+      '大巴上我给妈发了条微信：到了给你打电话。',
+      '消息转了两圈，变成一个感叹号。',
+      '<i>发送中。</i>',
+      '我只当是信号不好。山里嘛。',
+      '出发那天我数过。五个人，一个不多。',
+      '我，林晚，陈夏，李程，赵辉。',
+      '我叫陈屿。',
+      '林晚是我女朋友，做校对。她看什么都看两遍：第一遍看意思，第二遍挑错字。',
+      '陈夏是林晚带来的，做短视频。她什么都拍 —— 菜单、路牌、票据、墙上贴的纸。',
+      '李程和赵辉是我室友。李程话最少，听人说话不看脸，看手。',
+      '赵辉卖二手车，在兰州。这趟是他张罗的。他记不住名字，认识四年，叫错过我三次。',
+      '——',
+      '下午三点十七分。雪崩下来了。',
+      '声音跟我想的不一样。我以为会像打雷。',
+      '不是。是「轰」的一下，然后一片很长的沙沙声 —— 像几百个人同时把一袋米倒在地上。',
+      '前面五十米的路没有了。',
+      '雪堆六七米高。几棵碗口粗的树横在里面，折断的地方是白的。',
+      '像骨头。',
+      '车停了。',
+      '五个人掏出手机。一个都没有信号。',
+      '我拨 110。无服务。我拨 119。无服务。我拨了三次。',
+      '司机说，这条路封山期本来就没人走。他跑这条线八年，第一次碰见雪崩。',
+      '<i>司机姓什么他说过。我没记住。</i>',
+      '我们在车里坐了四十分钟。暖风开着，油表一格一格往下掉。',
+      '赵辉说：先走。走到有信号的地方再说。',
+      '我们把车上的东西全背下来了。两顶帐篷，一个炉子，一把手电，五个人两天的干粮。',
+      '<i>两天。</i>',
+      '车锁了。司机跟着我们走。他不肯留在车里，他说前面有个护林站。'
+    ]
+  },
+  {
+    title: '去 的 那 天 · 村 口',
+    lines: [
+      '我们走了四个小时。护林站没走到。',
+      '手机一次都没有响过。',
+      '天黑得极快。出发时还能看见对面山的轮廓，二十分钟后就什么都看不见了。',
+      '雪停下来的时候，林晚回过头，点了一遍人。',
+      '五个。',
+      '她对我说：都在。',
+      '我把一只手套给了林晚，一只给了陈夏。',
+      '<i>我两手空着。</i>',
+      '——',
+      '然后林晚说：前面有光。',
+      '不是灯。是烟。',
+      '烟囱的烟在夜里看不见，但烟囱口下面的天会比别处亮一点。',
+      '然后是味道。柴火的味道，还有饭的味道。',
+      '在一片死透了的地方，突然出现一个活着的东西，你不会觉得诡异，你会觉得感激。',
+      '——',
+      '村口迎上来的人叫马老六。很瘦，耳朵冻掉了一半。',
+      '脸上的皱比六十岁的人还多。人站得很直，一件厚棉袄，扣子扣到最上面一颗。',
+      '他跟我们每个人都握了手。',
+      '他的手很热。',
+      '我握得比平时久。在这种地方碰见一个活人，我差点说了声谢谢。',
+      '——',
+      '他领我们进村。一路都在说话：多少年没见过外人、雪大、路要三月才通、村里还有四十七口人。',
+      '我问他村里有没有电话。他说线是冬天断的，开春才有人上来修。',
+      '他没问我们从哪来，也没问我们要去哪。',
+      '快到村委会的时候他停下来，把手电往地上一照，回过头问：',
+      '「你们几个人？」',
+      '我说：五个。',
+      '马老六点点头：好，五个人，够住。',
+      '手电的光照着我们五个人的脚。',
+      '走了四个小时，鞋里灌的雪早化成水了。我动一下脚趾，鞋里就响一下。',
+      '<i>五双鞋，全是湿的。</i>',
+      '——',
+      '后面有人踩着雪跟上来。是司机。他一路都落在最后。',
+      '马老六把手电抬起来，照了他一下。',
+      '照了两秒。',
+      '他把手电关了，说：进来吧。'
+    ],
+    clues: ['wetShoes']
+  },
+  {
+    title: '第 1 夜 · 册 子',
+    lines: [
+      '马老六把我们领到村委会旁边的一间屋。两铺炕。',
+      '他指了指司机，又朝院子那头指了指：你睡灶房。',
+      '司机说他明天一早得回去看车。',
+      '——',
+      '夜里我睡不着，起来翻五斗柜。',
+      '最下面那个抽屉锁着。锁坏了，锁孔里塞着一团棉花。',
+      '里面用一块蓝布包着一本册子。牛皮纸封面，边角翻烂了，用棉线重新缝过一次。',
+      '第一页只有一行字。钢笔，墨迹发褐，力透纸背。',
+      "<span class='rule-line hand'>《住村须知》　—— 给后来的人</span>",
+      "<span class='rule-line hand'>写这个的人，不一定还活着。请你务必看完。</span>",
+      "<span class='rule-line hand'>读的时候，小声一点。</span>",
+      '里面只有两条是清楚的。第三条被水泡烂了，糊成一团。',
+      "<span class='rule-line hand'>1. 夜里有人叫你，不要应。</span>",
+      "<span class='rule-line hand'>2. 出门必须两个人。</span>",
+      '三条下面还有一行。另一支笔，写得很急，很重。',
+      "<span class='rule-line hand'>不要试。</span>"
+    ],
+    intel: [1, 2],
+    items: ['册子']
+  }
+];
+
+const PROLOGUE_CHOICE = {
+  title: '第 1 夜 · 外 面 有 人 叫',
+  lines: [
+    '林晚在被子里推我。',
+    '她说：外面有人叫。',
+    '<i>是司机的嗓子。</i>',
+    '「陈屿——你出来一下——」'
+  ]
+};
+
+const PROLOGUE_OUT = {
+  go: [
+    '我披上衣服，穿上鞋。',
+    '林晚拉住我的袖子。她没有说话，只是拉着。',
+    '我把她的手拿开了。',
+    '我拉开门。',
+    '院子里没有人。',
+    '灶房的门开着。',
+    '雪地上有一行脚印，从灶房出来，一直走到院门口。',
+    '<i>只有出去的那一行。</i>',
+    '我顺着那行脚印往外走。',
+    '我跨过院门。',
+    '外面是满的。黑得没有深浅。',
+    '声音停了。',
+    '——',
+    '然后有人从后面抱住了我。',
+    '抱得很紧，像一个很久没见的人抱住你。',
+    '他的手在我胸口，手背贴着我的衣服。',
+    '他是热的。',
+    '——',
+    '他先摘的是我的脸。',
+    '他的手从我下巴那里伸进来，往上兜。',
+    '我听见一个声音。很轻。',
+    '像有人在揭一张贴了很久的纸。',
+    '我的眼睛还睁着，可是我看不见他了。',
+    '<i>我看见的是里面。</i>',
+    '里面是湿的，是温的，是贴着我的。',
+    '里面有很多褶。褶里有东西在动。',
+    '它们在念。念得很快，很平。',
+    '念到某一个的时候，停了一下。',
+    '然后接着念。',
+    '<i>念的是我的名字。</i>',
+    '——',
+    '我没有喊。',
+    '因为喊需要一张脸，而我的脸不在了。',
+    '我最后一样被摘掉的是耳朵。',
+    '因为我听见它一直在念。',
+    '念到我什么都听不见。'
+  ],
+  stay: [
+    '我没有动。',
+    '我听出来了。白天他就是用这个嗓子说话的，尾音习惯往下掉。',
+    '外面那个也在往下掉。掉得一模一样。',
+    '我没有应。',
+    '林晚的手在被子里攥着我的胳膊。攥得很紧。',
+    '外面的声音喊了很久。我数不清喊了几遍，因为我不敢数。',
+    '后来它开始走。它绕着房子走。',
+    '<i>它走的时候绕了房子七圈。</i>我能听出来 —— 因为它一直是同一个音量，慢慢地、匀速地变远，没有拐点。',
+    '天亮之前，我一次都没有起来。'
+  ],
+  answer: [
+    '我应了一声。',
+    '就一个字：「嗯。」',
+    '外面的声音停了。',
+    '停了三秒钟。',
+    '然后它开始说话。',
+    '它用司机的嗓子，隔着那扇窗，跟我说了一夜。',
+    '它说：你出来一下。',
+    '它说：我一个人不敢走。',
+    '它说：你出来就行，就一下。',
+    '我一夜没有出被窝。',
+    '林晚一直没有出声。天快亮的时候，她才说话。',
+    '她说：你刚才应了。',
+    '我说：嗯。',
+    '她说：你以后不要应。'
+  ]
+};
+
+/* 天亮之后：司机不见了，而我信了马老六的说法 */
+const PROLOGUE_BRIDGE = [
+  '天亮的时候雪停了。',
+  '我去灶房那边看了一眼。',
+  '门开着。里面没有人。',
+  '他的水杯还在窗台上。',
+  '我问马老六：跟我们一起来的那个司机呢。',
+  '马老六说：他中午回来过。拿了两个饼子。',
+  '他说：他说车那边走不开，等雪化一化再开回来。',
+  '我说：哦。',
+  '<i>我就信了。</i>'
+];
+
+function playPrologue(i) {
+  if (i >= PROLOGUE.length) return prologueChoice();
+  const sc = PROLOGUE[i];
+  (sc.intel || []).forEach(n => { S.intel[n] = true; });
+  (sc.items || []).forEach(n => { S.items[n] = true; });
+  (sc.clues || []).forEach(addClue);
+
+  show($('scStory'));
+  const story = $('story');
+  story.innerHTML = '';
+  const head = document.createElement('div');
+  head.className = 'sceneh';
+  head.textContent = sc.title;
+  story.appendChild(head);
+  syncHud();
+  window.scrollTo({ top: 0 });
+  typeLines(story, sc.lines, () => {
+    nextButton(story, '继 续', () => playPrologue(i + 1));
+  });
+}
+
+function prologueChoice() {
+  show($('scStory'));
+  const story = $('story');
+  story.innerHTML = '';
+  const head = document.createElement('div');
+  head.className = 'sceneh';
+  head.textContent = PROLOGUE_CHOICE.title;
+  story.appendChild(head);
+  syncHud();
+  window.scrollTo({ top: 0 });
+  typeLines(story, PROLOGUE_CHOICE.lines, () => {
+    nextButton(story, '继 续', () => {
+      showOptions('外面那个还在叫', [
+        { t: '出去', sub: '他说他一个人在那边', go: () => prologueOutcome('go') },
+        { t: '躺着不动，不出声', sub: '册子第一页写着：夜里有人叫你，不要应', go: () => prologueOutcome('stay') },
+        { t: '应一声，但不出门', sub: '就一个字', go: () => prologueOutcome('answer') }
+      ]);
+    });
+  });
+}
+
+function prologueOutcome(kind) {
+  if (kind === 'go') {
+    show($('scStory'));
+    const story = $('story');
+    story.innerHTML = '';
+    const head = document.createElement('div');
+    head.className = 'sceneh';
+    head.textContent = '第 1 夜';
+    story.appendChild(head);
+    typeLines(story, PROLOGUE_OUT.go, () => {
+      nextButton(story, '继 续', () => showEnding('never_back'));
+    });
+    return;
+  }
+  if (kind === 'stay') {
+    addClue('driverNight');
+    S.fear = Math.max(0, S.fear + 4);
+  } else {
+    addClue('driverNight');
+    S.fear = Math.min(99, S.fear + 14);
+    S.breach = (S.breach || 0) + 1;
+  }
+  S.flags.stayedFirstNight = 1;
+  show($('scStory'));
+  const story = $('story');
+  story.innerHTML = '';
+  const head = document.createElement('div');
+  head.className = 'sceneh';
+  head.textContent = '第 1 夜';
+  story.appendChild(head);
+  typeLines(story, PROLOGUE_OUT[kind], () => {
+    nextButton(story, '天 亮', () => {
+      S.day = 2; S.slot = 0; S.nights = 1;
+      syncHud();
+      show($('scStory'));
+      const s2 = $('story');
+      s2.innerHTML = '';
+      const h2 = document.createElement('div');
+      h2.className = 'sceneh';
+      h2.textContent = '第 2 天 · 早 上';
+      s2.appendChild(h2);
+      window.scrollTo({ top: 0 });
+      typeLines(s2, PROLOGUE_BRIDGE, () => {
+        nextButton(s2, '出 门', () => { syncHud(); renderMap(); });
+      });
+    });
+  });
+}
+/* ============================ 六·九、现象是从哪儿来的（本子用） ============================ */
+const uniqStr = a => a.filter((v, i) => a.indexOf(v) === i);
+const CLUE_SRC = (() => {
+  const m = {};
+  const set = (c, s) => { if (!m[c]) m[c] = s; };
+  const nameOf = id => (id === ROOM_PLACE.id ? ROOM_PLACE.name : ((PLACES.find(p => p.id === id) || {}).name || id));
+  Object.keys(CLUE_ON_VISIT).forEach(k => {
+    const parts = k.split(':');
+    CLUE_ON_VISIT[k].forEach(c => set(c, nameOf(parts[0]) + ' · 第 ' + parts[1] + ' 次'));
+  });
+  Object.keys(CLUE_ON_WITH).forEach(k => {
+    const [pid, who] = k.split('|');
+    CLUE_ON_WITH[k].forEach(c => set(c, (who ? '带' + who + '去' : '一个人去') + nameOf(pid)));
+  });
+  PLACES.forEach(p => p.layers.forEach(L => {
+    const mm = String(L.when).match(/includes\('([^']+)'\)/);
+    (L.clues || []).forEach(c => set(c, p.name + (mm ? ' · 带' + mm[1] : '')));
+  }));
+  PLACES.concat([ROOM_PLACE]).forEach(p => (p.acts || []).forEach(a => (a.clues || []).forEach(c => set(c, p.name + ' · ' + a.t))));
+  NIGHT_OPTS.forEach(o => (o.clues || []).forEach(c => set(c, '夜 · ' + o.t)));
+  Object.keys(TALKS).forEach(w => TALKS[w].forEach(t => (t.clues || []).forEach(c => set(c, '夜话 · ' + w))));
+  Object.keys(ROAD).forEach(w => ROAD[w].forEach(t => (t.clues || []).forEach(c => set(c, '路上 · ' + w))));
+  ANOMALIES.forEach(a => (a.clues || []).forEach(c => set(c, a.who)));
+  set('countWrong', '地图 · 数一遍');
+  set('echoHeard', '回声（夜里）');
+  set('twoHands', '灶房墙上 + 村委会墙上');
+  set('driverNight', '序章 · 第 1 夜');
+  return m;
+})();
+
+/* ============================ 七、界面 ============================ */
+const $ = id => document.getElementById(id);
+let typing = false, skipFn = null;
+
+/* 结局图鉴（存在浏览器里） */
+const STORE_KEY = 'xuexian_v2_endings';
+const END_IDS = Object.keys(ENDINGS);
+/* 叙述者本人没了的结局 */
+const DEATH_ENDINGS = { never_back: 1, ridge_paid: 1, alone_end: 1, fear_end: 1, duty: 1, duty_asked: 1 };
+function gotEndings() {
+  try { const a = JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); return Array.isArray(a) ? a : []; }
+  catch (e) { return []; }
+}
+function saveEnding(id) {
+  const g = gotEndings();
+  if (!g.includes(id)) { g.push(id); try { localStorage.setItem(STORE_KEY, JSON.stringify(g)); } catch (e) {} }
+}
+const collectLine = () => '结 局 图 鉴　' + gotEndings().length + ' / ' + END_IDS.length;
+
+function show(el) {
+  ['scTitle', 'scMap', 'scStory', 'scNight', 'scExit', 'scEnd'].forEach(k => {
+    const n = $(k); if (n) n.classList.remove('on');
+  });
+  if (el) el.classList.add('on');
+  window.__nextBtn = null;
+}
+
+function syncHud() {
+  $('hDay').textContent = String(S.day).padStart(2, '0');
+  $('hSlot').textContent = SLOT_NAME[S.slot];
+  $('hRule').textContent = ruleCount() + (guessCount() ? '+' + guessCount() : '');
+  $('hFear').textContent = S.fear;
+  $('hLeft').textContent = alive().length;
+  $('hLamp').textContent = S.lamp;
+  SND.setFear(S.fear);
+}
+
+function typeLines(container, lines, done) {
+  typing = true;
+  let i = 0, killed = false;
+  const emit = () => {
+    const p = document.createElement('p');
+    p.innerHTML = lines[i++];
+    p.style.opacity = 0;
+    container.appendChild(p);
+    requestAnimationFrame(() => { p.style.transition = 'opacity .5s'; p.style.opacity = 1; });
+  };
+  skipFn = () => {                       // 点一下 / 敲空格：剩下的立刻全出来
+    killed = true;
+    while (i < lines.length) emit();
+    typing = false; skipFn = null;
+    if (done) done();
+  };
+  const step = () => {
+    if (killed) return;
+    if (i >= lines.length) { typing = false; skipFn = null; if (done) done(); return; }
+    emit();
+    setTimeout(step, 150);
+  };
+  step();
+}
+
+/* 继续按钮：登记给键盘用，并滚到视野里 */
+function nextButton(container, label, onClick) {
+  const nb = document.createElement('button');
+  nb.className = 'next';
+  nb.textContent = label;
+  nb.onclick = onClick;
+  container.appendChild(nb);
+  if (nb.scrollIntoView) nb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  window.__nextBtn = nb;
+  return nb;
+}
+
+/* 空格 / 回车：打字中 → 全部显示；显示完 → 继续 */
+function advance() {
+  if (typing && skipFn) { skipFn(); return; }
+  const nb = window.__nextBtn;
+  if (nb && typeof nb.onclick === 'function') nb.onclick();
+}
+
+/* ---------- 地图 ---------- */
+function renderMap() {
+  show($('scMap'));
+  $('mapDay').textContent = '第 ' + S.day + ' 天 · ' + SLOT_NAME[S.slot] + ' · ' + WEATHER_NAME[WEATHER(S.day)];
+  SND.scene(WEATHER(S.day) === 'fog' ? 'fog' : 'field');
+  const box = $('mapList');
+  box.innerHTML = '';
+  PLACES.forEach(p => {
+    const v = S.visited[p.id] || 0;
+    const b = document.createElement('button');
+    b.className = 'place';
+    b.innerHTML = '<span class="pn">' + p.name + '</span>' +
+      '<span class="ps">' + p.sub + '</span>' +
+      '<span class="pv">' + (p.far ? '远 · 来回一整天' : '半天') + '　' + (v ? '去过 ' + v + ' 次' : '没去过') + '</span>';
+    b.onclick = () => askCompanions(p);
+    box.appendChild(b);
+  });
+
+  /* 留在屋里 —— 不探索，拍队伍本身 */
+  const rb = document.createElement('button');
+  rb.className = 'place room';
+  rb.innerHTML = '<span class="pn">留在屋里</span>' +
+    '<span class="ps">五个人都在。炉子烧着，谁也不出门。</span>' +
+    '<span class="pv">半天　' + Object.keys(S.erased).length + ' 个名字想不起来</span>';
+  rb.onclick = () => goPlace(ROOM_PLACE, []);
+  box.appendChild(rb);
+
+  /* 数一遍 —— 对账的就住在这件事里 */
+  const cb = document.createElement('button');
+  cb.className = 'place count';
+  cb.innerHTML = '<span class="pn">数一遍：我们几个人</span>' +
+    '<span class="ps">册子第一页背面写着一行小字：不要数</span>' +
+    '<span class="pv">数过 ' + S.counts + ' 次</span>';
+  cb.onclick = goCount;
+  box.appendChild(cb);
+
+  /* 走 —— 出口 */
+  const eb = document.createElement('button');
+  eb.className = 'place exit';
+  eb.innerHTML = '<span class="pn">走：离开这里</span>' +
+    '<span class="ps">翻雪线 / 走 1998 年的旧路 / 跟马老六走 / 等路通</span>' +
+    '<span class="pv">' + EXITS.filter(e => !e.need().length).length + ' 条路现在走得通</span>';
+  eb.onclick = renderExit;
+  box.appendChild(eb);
+
+  $('mapHint').textContent = '灯油 ' + S.lamp + ' 格 · 还剩 ' + alive().length + ' 人 · 队伍信任 ' + S.trust;
+}
+
+/* ---------- 出口 ---------- */
+/* 通用选项屏（出口、垭口的账，都用它） */
+function showOptions(title, items) {
+  show($('scExit'));
+  const box = $('exitList');
+  box.innerHTML = '';
+  const h = document.createElement('div');
+  h.className = 'pickhead';
+  h.textContent = title;
+  box.appendChild(h);
+  items.forEach(it => {
+    const b = document.createElement('button');
+    b.className = 'place' + (it.disabled ? ' locked' : '');
+    b.innerHTML = '<span class="pn">' + it.t + '</span>' +
+      (it.sub ? '<span class="ps">' + it.sub + '</span>' : '') +
+      (it.note ? '<span class="pv">' + it.note + '</span>' : '');
+    b.onclick = () => { if (!it.disabled) it.go(); };
+    box.appendChild(b);
+  });
+}
+
+function renderExit() {
+  const items = EXITS.map(e => {
+    const miss = e.need();
+    return {
+      t: e.name, sub: e.sub,
+      note: miss.length ? '还差：' + miss.join('　·　') : '现在就走',
+      disabled: miss.length > 0,
+      go: () => {
+        if (e.id === 'ridge') return ridgeToll();
+        const t = finalTest(e.id);
+        return t || showEnding(resolveEndingV2(e.id));
+      }
+    };
+  });
+  items.push({ t: '再 等 等', sub: '回到地图', go: renderMap });
+  showOptions('第 ' + S.day + ' 天 · 走，还是不走', items);
+}
+
+/* ---------- 上面的：翻雪线要付的账 ---------- */
+function ridgeToll() {
+  const others = alive().filter(n => n !== '我');
+  seenIt('above');
+  if (!others.length) return showEnding(resolveEndingV2('ridge'));
+
+  show($('scStory'));
+  const story = $('story');
+  story.innerHTML = '';
+  const head = document.createElement('div');
+  head.className = 'sceneh';
+  head.textContent = '雪线 · 垭口';
+  story.appendChild(head);
+  const lines = [
+    '我们在垭口下面停了一次。',
+    '风忽然停了。',
+    '雪线上面的雪是硬的，白得发蓝。踩上去会响。',
+    '——',
+    '我回头数了一遍人。',
+    '一，二，三，四。',
+    '<i>又是四个。</i>',
+    '——',
+    '有人在后面。',
+    '他站在雪线那边，没有跟上来。',
+    '他离我们大概二十步。他站着，不动。',
+    '「走啊。」我喊了一句。',
+    '他没有回答。',
+    '他抬起手，朝这边指了一下。',
+    '<i>不是指我们。是指他自己脚底下那条线。</i>'
+  ];
+  S.fear = Math.min(99, S.fear + 10);
+  syncHud();
+  window.scrollTo({ top: 0 });
+  typeLines(story, lines, () => {
+    nextButton(story, '继 续', () => {
+      showOptions('垭口上', [
+        { t: '回去拉他', sub: '你往回走二十步', go: () => tollOutcome('back') },
+        { t: '站在原地等他', sub: '他不动，你们也不动', go: () => tollOutcome('wait') },
+        { t: '不等了，继续走', sub: '风又起来了', go: () => tollOutcome('leave') }
+      ]);
+    });
+  });
+}
+
+function tollOutcome(kind) {
+  const others = alive().filter(n => n !== '我');
+  show($('scStory'));
+  const story = $('story');
+  story.innerHTML = '';
+  const head = document.createElement('div');
+  head.className = 'sceneh';
+  head.textContent = '雪线 · 垭口';
+  story.appendChild(head);
+
+  let lines;
+  if (kind === 'back') {
+    lines = [
+      '我往回走。二十步，我数着走的。',
+      '我走到他跟前，伸手去拉他的袖子。',
+      '他的袖子很硬，冻住了。我拉了一下。',
+      '他没有动。他看着我，摇了摇头。',
+      '—— 然后他抬起手，指了一下我的脚。',
+      '我低头看。',
+      '<i>我站在线的外面。</i>'
+    ];
+    SND.sfx('gasp');
+    syncHud();
+    typeLines(story, lines, () => {
+      nextButton(story, '继 续', () => showEnding('ridge_paid'));
+    });
+    return;
+  }
+
+  const paid = others[(S.day + others.length) % others.length];
+  S.roster[paid].here = false;
+  S.flags.lostSomeone = 1;
+  SND.sfx('death');
+  lines = kind === 'wait'
+    ? [
+      '我们站在原地等。',
+      '风停着。雪线上一点声音都没有。',
+      '他一直站在那儿。他不动，也不说话。',
+      '—— 等了大概一个小时。',
+      '林晚说：天要黑了。',
+      '我们只能走。',
+      '——',
+      '翻过垭口之后，我又数了一遍人。',
+      '<i>没有人提刚才那个站着的人。</i>'
+    ]
+    : [
+      '我说：不等了。',
+      '没有人反对。',
+      '风又起来了，把我们的脚印填掉了一半。',
+      '——',
+      '翻过垭口的时候，我回头看了一眼。',
+      '雪线上那块白里，有一个人形。',
+      '他还站在那儿。',
+      '<i>他一直没有动。</i>'
+    ];
+  syncHud();
+  typeLines(story, lines, () => {
+    nextButton(story, '继 续', () => showEnding(resolveEndingV2('ridge')));
+  });
+}
+
+/* ---------- 数一遍 ---------- */
+function goCount() {
+  show($('scStory'));
+  const story = $('story');
+  story.innerHTML = '';
+  const head = document.createElement('div');
+  head.className = 'sceneh';
+  head.textContent = '第 ' + S.day + ' 天 · ' + SLOT_NAME[S.slot] + ' · 数';
+  story.appendChild(head);
+  S.fear = Math.min(99, S.fear + 6);
+  S.flags._far = false;
+  syncHud();
+  window.scrollTo({ top: 0 });
+  typeLines(story, countScene(), () => {
+    nextButton(story, '继 续', afterPlace);
+  });
+}
+
+/* ---------- 选同伴 ---------- */
+function askCompanions(place) {
+  show($('scMap'));
+  const box = $('mapList');
+  box.innerHTML = '';
+  const sel = [];
+  const head = document.createElement('div');
+  head.className = 'pickhead';
+  head.textContent = place.name + ' —— 带谁去？（可以一个人去）';
+  box.appendChild(head);
+
+  const grid = document.createElement('div');
+  grid.className = 'crewgrid';
+  const canPick = pickable();
+  if (!canPick.length || S.trust <= 0) {
+    const note = document.createElement('div');
+    note.className = 'pickhead';
+    note.innerHTML = S.trust <= 0
+      ? '<i>没有人肯跟我一起出门。他们说：你自己去吧。</i>'
+      : '<i>没有人能跟我一起出门。</i>';
+    box.appendChild(note);
+  } else {
+    canPick.forEach(n => {
+      const b = document.createElement('button');
+      b.className = 'crew';
+      b.textContent = n;
+      b.onclick = () => {
+        const k = sel.indexOf(n);
+        if (k >= 0) { sel.splice(k, 1); b.classList.remove('sel'); }
+        else { sel.push(n); b.classList.add('sel'); }
+      };
+      grid.appendChild(b);
+    });
+    box.appendChild(grid);
+  }
+
+  const go = document.createElement('button');
+  go.className = 'start';
+  go.textContent = '出 发';
+  go.onclick = () => goPlace(place, sel.slice());
+  box.appendChild(go);
+  $('mapHint').textContent = '一个人去 = 你一个人走在雪地里';
+}
+
+/* ---------- 出发 ---------- */
+function goPlace(place, withArr) {
+  S.visited[place.id] = (S.visited[place.id] || 0) + 1;
+  (S.withWho[place.id] = S.withWho[place.id] || []).push(withArr.slice());
+  const L = pickLayer(place, { visit: S.visited[place.id], with: withArr });
+
+  if (L.intel) L.intel.forEach(n => { S.intel[n] = true; });
+  if (L.clues) L.clues.forEach(addClue);          // 层自带的现场线索
+  if (L.hurt) { S.wounds += L.hurt; SND.sfx('injury'); }
+  /* 现象：走到哪、带谁去，各记一笔 */
+  const key = place.id + ':' + S.visited[place.id];
+  (CLUE_ON_VISIT[key] || []).forEach(addClue);
+  if (withArr.length) {
+    withArr.forEach(w => (CLUE_ON_WITH[place.id + '|' + w] || []).forEach(addClue));
+  } else {
+    (CLUE_ON_WITH[place.id + '|'] || []).forEach(addClue);   // 一个人去才会撞见的东西
+  }
+  if (L.items) L.items.forEach(n => { S.items[n] = true; });
+  if (L.flags) Object.assign(S.flags, L.flags);
+  if (L.lamp) S.lamp += L.lamp;
+  S.flags._far = !!place.far;
+  S.fear = Math.max(0, Math.min(99, S.fear + (L.fear || 0)));
+
+  show($('scStory'));
+  const story = $('story');
+  story.innerHTML = '';
+  const head = document.createElement('div');
+  head.className = 'sceneh';
+  head.textContent = place.name + (withArr.length ? ' · 和 ' + withArr.join('、') : ' · 一个人');
+  story.appendChild(head);
+
+  window.scrollTo({ top: 0 });
+  /* 声音：去哪儿，听什么 */
+  const SCENE_OF = {
+    village: 'village', committee: 'room', kitchen: 'room', lake: 'field',
+    forest: 'field', station: 'room', road: 'field', ridge: 'field', farm: 'field', __room: 'room'
+  };
+  const base = SCENE_OF[place.id] || 'field';
+  SND.scene(WEATHER(S.day) === 'fog' && base !== 'room' ? 'fog' : base);
+  SND.sfx('step');
+
+  /* 出门一次，"它"就多知道一点 */
+  S.marked += place.far ? 2 : 1;
+
+  /* 白天遭遇：它们会主动来找你。撞上就撞上了 —— 这一趟什么都看不到 */
+  const enc = pickDayEncounter(place);
+  if (enc) return playEncounter(enc, place);
+
+  /* ① 身体 ② 刚刚发生的一件事 ③ 恐慌高时多看见的 */
+  let pre = BODY_LINES();
+  const mi = pickMicro();
+  if (mi) {
+    S.micro[mi.id] = 1;
+    if (mi.fear) S.fear = Math.min(99, S.fear + mi.fear);
+    SND.sfx(mi.sfx || 'breath');
+    pre = pre.concat(['——']).concat(mi.lines);
+  }
+  pre = pre.concat(dreadLines());
+
+  /* 天气：出门先看天 */
+  const wl = WEATHER_LINES[WEATHER(S.day)] || [];
+  let lines = wl.concat(wl.length ? ['——'] : []);
+  lines = lines.concat(pre);
+  if (pre.length) lines = lines.concat(['——']);
+  /* 路上：带谁出门，就先有一段路 */
+  if (withArr.length) {
+    const r = pickRoad(withArr[0], place);
+    if (r) {
+      S.roads[r.id] = true;
+      if (r.trust) S.trust = Math.min(3, S.trust + r.trust);
+      if (r.clues) r.clues.forEach(addClue);
+      if (r.flags) Object.assign(S.flags, r.flags);
+      S.fear = Math.max(0, Math.min(99, S.fear + (r.fear || 0)));
+      lines = lines.concat(r.lines).concat(['——']);
+    }
+  }
+  lines = lines.concat(L.lines);
+  typeLines(story, lines, () => {
+    if (place.acts && place.acts.length) return askActs(place, place.acts, afterPlace);
+    nextButton(story, '继 续', afterPlace);
+  });
+  syncHud();
+}
+
+/* ---------- 动手 ---------- */
+function askActs(place, acts, after) {
+  const story = $('story');
+  const box = document.createElement('div');
+  box.className = 'actbox';
+  const h = document.createElement('div');
+  h.className = 'pickhead';
+  h.textContent = '要动手吗？（一次只能做一件）';
+  box.appendChild(h);
+
+  const grid = document.createElement('div');
+  grid.className = 'crewgrid';
+  acts.forEach((a, i) => {
+    const key = place.id + ':' + i;
+    if (S.acts[key]) return;                       // 只能做一次
+    const miss = a.need ? a.need() : null;
+    const b = document.createElement('button');
+    b.className = 'crew act' + (miss ? ' locked' : '');
+    if (miss) {
+      b.innerHTML = a.t + '<span class="pv">还差：' + miss + '</span>';
+    } else {
+      b.textContent = a.t;
+      b.onclick = () => doAct(place, a, key, after);
+    }
+    grid.appendChild(b);
+  });
+  box.appendChild(grid);
+
+  const leave = document.createElement('button');
+  leave.className = 'start';
+  leave.textContent = '不 动 手，走';
+  leave.onclick = after;
+  box.appendChild(leave);
+  story.appendChild(box);
+}
+
+function doAct(place, a, key, after) {
+  S.acts[key] = true;
+  if (a.items) a.items.forEach(n => { S.items[n] = true; });
+  if (a.intel) a.intel.forEach(n => { S.intel[n] = true; });
+  if (a.clues) a.clues.forEach(addClue);
+  if (a.flags) Object.assign(S.flags, a.flags);
+  if (a.lamp) S.lamp += a.lamp;
+  if (a.trust) S.trust = Math.min(3, S.trust + a.trust);
+  if (a.count) S.counts++;
+  if (a.hurt) { S.wounds += a.hurt; SND.sfx('injury'); }
+  if (a.seen) a.seen.forEach(seenIt);
+  S.fear = Math.max(0, Math.min(99, S.fear + (a.fear || 0)));
+
+  /* 声音 */
+  const ACT_SFX = {
+    '用斧头凿冰': 'chop', '把铁皮箱的底板撬开': 'chop', '把炉子烧旺一点': 'match',
+    '把后墙上那些钉子一根一根起下来': 'knock', '把签到本最后一页撕下来': 'paper',
+    '把墙上那张墙报揭下来': 'paper', '把后屋桌上那块白布掀开': 'door',
+    '从灶膛里掏出一片纸': 'paper', '把糊窗纸揭开一角': 'paper',
+    '把窗户上那个手印擦掉': 'paper', '把那枚木章蘸上泥，按在纸上': 'paper'
+  };
+  SND.sfx(ACT_SFX[a.t] || 'step');
+
+  show($('scStory'));
+  const story = $('story');
+  story.innerHTML = '';
+  const head = document.createElement('div');
+  head.className = 'sceneh';
+  head.textContent = place.name + ' · ' + a.t;
+  story.appendChild(head);
+  syncHud();
+  window.scrollTo({ top: 0 });
+  typeLines(story, a.lines, () => {
+    nextButton(story, '继 续', after);
+  });
+}
+
+function afterPlace() {
+  /* 远地方：来回一整天，回来就直接天黑 */
+  const far = !!S.flags._far;
+  delete S.flags._far;
+  if (far) { S.slot = 2; return enterNight(); }
+
+  const r = advanceTime();
+  if (r.kind === 'over') return showEnding(r.endId);
+  if (S.slot === 2) return enterNight();
+  renderMap();
+}
+
+/* ---------- 夜 ---------- */
+function renderNight() {
+  show($('scNight'));
+  const box = $('nightBox');
+  box.innerHTML = '';
+
+  const h = document.createElement('div');
+  h.className = 'pickhead';
+  h.textContent = '第 ' + S.day + ' 天 · 夜　灯油 ' + S.lamp + ' 格';
+  box.appendChild(h);
+
+  /* 今晚谁守夜 */
+  const wh = document.createElement('div');
+  wh.className = 'pickhead';
+  wh.innerHTML = '今晚谁守夜？' + (S.flags.watcher ? '<b>　' + S.flags.watcher + '</b>' : '　（不安排）');
+  box.appendChild(wh);
+
+  const grid = document.createElement('div');
+  grid.className = 'crewgrid';
+  ['不安排'].concat(alive().filter(n => n !== '我')).forEach(n => {
+    const b = document.createElement('button');
+    b.className = 'crew';
+    b.textContent = n;
+    const on = (n === '不安排') ? !S.flags.watcher : (S.flags.watcher === n);
+    if (on) b.classList.add('sel');
+    b.onclick = () => {
+      if (n === '不安排') delete S.flags.watcher; else S.flags.watcher = n;
+      renderNight();
+    };
+    grid.appendChild(b);
+  });
+  box.appendChild(grid);
+
+  /* 夜话：今晚跟谁说句话？（说完回来，不占用这一夜的主选项） */
+  const th = document.createElement('div');
+  th.className = 'pickhead';
+  th.innerHTML = '今晚跟谁说句话？' + (S.talkedTonight ? '<b>　说过了</b>' : '　<i>（夜里说过的话，第二天会被拿去用）</i>');
+  box.appendChild(th);
+
+  const tgrid = document.createElement('div');
+  tgrid.className = 'crewgrid';
+  let any = false;
+  alive().forEach(n => {
+    if (n === '我') return;
+    const list = availableTalks(n);
+    if (!list.length) return;
+    any = true;
+    const b = document.createElement('button');
+    b.className = 'crew talk';
+    b.textContent = n;
+    b.onclick = () => doTalk(n, list[0]);
+    tgrid.appendChild(b);
+  });
+  if (any && !S.talkedTonight) {
+    box.appendChild(tgrid);
+  } else if (!any) {
+    const n2 = document.createElement('div');
+    n2.className = 'pickhead';
+    n2.innerHTML = '<i>没有谁还想说话了。</i>';
+    box.appendChild(n2);
+  }
+
+  /* 怎么过夜（最后一步：点了就过去） */
+  const oh = document.createElement('div');
+  oh.className = 'pickhead';
+  oh.textContent = '怎么过夜？';
+  box.appendChild(oh);
+
+  NIGHT_OPTS.forEach((o, i) => {
+    if (!o.need()) return;
+    const b = document.createElement('button');
+    b.className = 'place';
+    b.innerHTML = '<span class="pn">' + o.t + '</span>' +
+      (o.cost ? '<span class="ps">' + o.cost + '</span>' : '');
+    b.onclick = () => doNight(i);
+    box.appendChild(b);
+  });
+
+  syncHud();
+}
+
+/* ---------- 夜话 ---------- */
+function doTalk(who, t) {
+  S.talks[t.id] = true;
+  S.talkedTonight = true;
+  SND.scene('room');
+  if (t.trust) S.trust = Math.min(3, S.trust + t.trust);
+  if (t.clues) t.clues.forEach(addClue);
+  if (t.flags) Object.assign(S.flags, t.flags);
+  if (t.items) t.items.forEach(n => { S.items[n] = true; });
+  S.fear = Math.max(0, Math.min(99, S.fear + (t.fear || 0)));
+
+  show($('scStory'));
+  const story = $('story');
+  story.innerHTML = '';
+  const head = document.createElement('div');
+  head.className = 'sceneh';
+  head.textContent = '第 ' + S.day + ' 天 · 夜里 · 跟' + who + '说话';
+  story.appendChild(head);
+  syncHud();
+  window.scrollTo({ top: 0 });
+  typeLines(story, t.lines, () => {
+    nextButton(story, '不 说 了', () => { show($('scNight')); renderNight(); });
+  });
+}
+
+function doNight(i) {
+  const res = resolveNight(i);
+  SND.scene('night');
+  /* 有人没回来 —— 音乐断掉 */
+  if (res.lost.length) { SND.sfx('death'); setTimeout(() => SND.sfx('aftermath'), 2800); }
+  /* 回声：每三天的夜里响一次 —— 而且今晚说过话的话，一定响 */
+  if ((S.day % 3 === 0 || S.talkedTonight) && pickable().length) {
+    const sp = pickable()[0];
+    const echo = echoNightLines(sp);
+    res.lines = res.lines.concat(echo);
+  }
+  /* 你出去得越多，它越知道你在哪儿 */
+  if (S.marked >= 6 && !S.flags.markedWarn1) {
+    S.flags.markedWarn1 = 1;
+    res.lines = res.lines.concat([
+      '——',
+      '那天夜里，窗外有人站了很久。',
+      '不是马老六。他的脚步我认得。',
+      '这个人站着不动。',
+      '我听见他的呼吸，一下，一下。',
+      '天亮之前他走了。',
+      '<i>雪地上没有脚印。</i>'
+    ]);
+    SND.sfx('breath');
+  }
+  if (S.marked >= 12 && !S.flags.markedWarn2) {
+    S.flags.markedWarn2 = 1;
+    S.fear = Math.min(99, S.fear + 12);
+    res.lines = res.lines.concat([
+      '——',
+      '那天夜里，窗纸上有影子。',
+      '不是一个影子。是很多个。',
+      '他们排成一排，站在窗外。',
+      '我数了一下。',
+      '<i>数到一半，我把眼睛闭上了。</i>'
+    ]);
+    SND.sfx('hit');
+  }
+  /* 影：灭灯 +（雾 / 恐慌过 40 / 带伤）的夜里，它会进来一次 */
+  if (NIGHT_OPTS[i].id === 'B' && !S.flags.yingMet &&
+      (WEATHER(S.day) === 'fog' || S.fear >= 40 || S.wounds > 0)) {
+    S.flags.yingMet = 1;
+    seenIt('ying');
+    S.fear = Math.min(99, S.fear + 25);
+    res.lines = res.lines.concat(ENCOUNTERS.ying);
+    SND.sfx('breath');
+  }
+  /* 回声：回声响过的那一夜，你把它逮住一次 */
+  if (S.echoes >= 1 && !S.flags.echoMet) {
+    S.flags.echoMet = 1;
+    seenIt('echo');
+    S.fear = Math.min(99, S.fear + 18);
+    res.lines = res.lines.concat(ENCOUNTERS.echo);
+  }
+  /* 值日生：住够十夜，马老六来找你 */
+  if (S.nights + 1 === 10) { res.lines = res.lines.concat(DUTY_SCENE); seenIt('duty'); }
+  /* 雾天的夜里灭灯 —— 影真的进来了 */
+  if (WEATHER(S.day) === 'fog' && NIGHT_OPTS[i].id === 'B') seenIt('ying');
+  /* 有人没回来 —— 第二天早上看见的东西 */
+  if (res.lost.length) {
+    seenIt('pi');
+    res.lines = res.lines.concat([
+      '——',
+      '第三天早上，我们在柴堆后面找到了一部分。',
+      '是手。两只。',
+      '从手腕那里断的，断口不齐，边上翻着。',
+      '<i>手是热的。</i>',
+      '我们找到的时候，它还是热的。',
+      '——',
+      '我们没有找到其余的。',
+      '我们也没有再找。',
+      '——',
+      '赵辉把那两只手用麻袋装上，埋在了院墙外面。',
+      '他埋的时候一直在说话。他说：对不住，对不住。',
+      '<i>他不知道该对谁说。</i>'
+    ]);
+  }
+  /* 旧版那句：马老六对着空屋子说"好，睡吧" */
+  if (gone().length > 0 && !S.flags.maGoodnight) {
+    S.flags.maGoodnight = 1;
+    res.lines = res.lines.concat([
+      '——',
+      '后半夜，院子里有人说话。',
+      '是马老六的声音。',
+      '他说：好，睡吧。',
+      '——',
+      '院子里只有他一个人。',
+      '<i>他不是在跟我们说话。</i>'
+    ]);
+  }
+  show($('scStory'));
+  const story = $('story');
+  story.innerHTML = '';
+  const head = document.createElement('div');
+  head.className = 'sceneh';
+  head.textContent = '第 ' + S.day + ' 天 · 夜';
+  story.appendChild(head);
+  applyNight(res);
+  syncHud();
+  window.scrollTo({ top: 0 });
+  typeLines(story, res.lines, () => {
+    nextButton(story, '天 亮', () => {
+      const r = advanceTime();
+      if (r.kind === 'over') return showEnding(r.endId);
+      renderMap();
+    });
+  });
+}
+
+/* ---------- 结局 ---------- */
+function showEnding(id) {
+  S.over = true; S.endId = id;
+  saveEnding(id);
+  /* 死法不同的结局，用不同的声音；死了就看清了它 */
+  if (DEATH_ENDINGS[id]) {
+    seenIt('pi');
+    SND.scene('end'); SND.sfx('death'); setTimeout(() => SND.sfx('aftermath'), 2600);
+  } else { SND.sfx('hit'); SND.scene('end'); }
+  show($('scEnd'));
+  const e = ENDINGS[id] || ENDINGS.wait_all;
+  const wrap = $('endwrap');
+  const got = gotEndings().length;
+  wrap.innerHTML = '<div class="fid">结 局</div><h2>' + e.nm + '</h2>' +
+    '<div class="stat">' +
+      '<div><div class="sk">走到第几天</div><div class="sv ice">' + S.day + '</div></div>' +
+      '<div><div class="sk">身边还剩</div><div class="sv">' + alive().length + ' 人</div></div>' +
+      '<div><div class="sk">规则</div><div class="sv">' + ruleCount() + ' 条 + ' + guessCount() + ' 推断</div></div>' +
+      '<div><div class="sk">图鉴</div><div class="sv warn">' + got + ' / ' + END_IDS.length + '</div></div>' +
+    '</div>';
+  const body = document.createElement('div');
+  body.className = 'body';
+  wrap.appendChild(body);
+  /* 带回来的东西 → 身上的伤 → 被划掉的人 */
+  const lines = e.b.concat(itemCodas())
+    .concat(S.wounds > 0 ? WOUND_CODA : [])
+    .concat(Object.keys(S.erased).length ? CODA_ERASED : []);
+  typing = true;
+  typeLines(body, lines, () => {
+    const acts = document.createElement('div');
+    acts.className = 'acts';
+    acts.innerHTML = '<button id="btnAgain">再 走 一 次</button>' +
+      '<button id="btnRoad">看 走 过 的 路</button>';
+    wrap.appendChild(acts);
+    $('btnAgain').onclick = () => { resetState(); syncHud(); syncTitle(); show($('scTitle')); };
+    $('btnRoad').onclick = openPanel;
+  });
+}
+
+/* 现象的汉字名 —— 本子里的"撞见过什么" */
+const CLUE_NAME = {
+  driverNight: '夜里外面有人用司机的嗓子叫他',
+  wetShoes: '五双鞋，全是湿的',
+  offeredFood: '二顺媳妇白给饭，还劝多住几天',
+  threeSets: '空屋里摆着三副碗筷',
+  preparedBeds: '有人家在铺客房，铺了两层',
+  bedForGuests: '那家的女人说：给你们收拾的',
+  ledger47: '户籍表四十七行，没有老人也没有小孩',
+  noBlink: '二顺说了三句话，一次都没有眨眼',
+  mapOneRoad: '1988 年的地图上只有一条路',
+  wallRule8: '村委会墙上有一行「雾里不要打灯」',
+  oldRegister: '旧登记本：1998 / 2003 / 2011',
+  newWiring: '广播机的电源线是新的',
+  theBook: '后屋桌上的册子（另外一半）',
+  threeBowls: '灶台上三只碗：热的、凉的、空的',
+  oldShoes: '院角十几双冻硬的湿鞋',
+  wallRule7: '灶房墙上有一行「夜里不要关门」',
+  wallMarks: '墙上的一百多道划痕',
+  noFootprints: '冻湖上一个脚印都没有',
+  lakeUnder: '冰下面冻着一个人',
+  lakeWord47: '冰面上刻着「四十七」，是反的',
+  lakeChisel: '冰面上有三个旧凿口',
+  lakeFollowed: '一个人去冻湖，有东西踩着你的步子跟着你',
+  forestArrows: '树干上的箭头，全指着林子深处',
+  forestArrowsFresh: '最新那个箭头，边上还有木屑',
+  forestCloth7: '七条红布，一条比一条远',
+  forestTent: '塌帐篷里的三页纸',
+  stationSame: '护林员说的话跟二顺一字不差',
+  stationLog: '签到本最后一页：2011 年 3 月，六个签名',
+  stationNails: '后墙的钉子：钉子是旧的，孔是新的',
+  driverName: '司机的名字：周建国',
+  supplies: '车里的补给',
+  roadOldVan: '车底下压着一辆更老的面包车',
+  ridgeRope: '岩缝里那截断绳，断口是毛的',
+  ridgeDownFootprints: '一双往下走的脚印，是跑下来的',
+  ridgePack: '1998 年的背包和路线图',
+  farmSign: '红旗林场 1958—1998',
+  farm47: '1968 年合影：四十七个人',
+  farmPhoto: '照片上的他，年轻、很瘦、站得很直',
+  countWrong: '数出来的数，永远少一个',
+  echoHeard: '有人用你的嗓子跟同伴说话',
+  twoHands: '两处墙上各有一行"另一支笔"的字',
+  sleptAlone: '分屋睡的那一夜，守夜的人一个人在外面',
+  watcherGone: '守夜的人天亮不见了，雪地上只有出去的一行',
+  nightWetPrint: '窗纸上多了一块湿印子',
+  nightLampSafe: '点着灯的那几夜，什么都没有来',
+  noCallus: '这个村里的人，手上没有茧',
+  eyesClosed: '照片里的她笑着，眼睛是闭着的',
+  fourBowls: '照片上的三碗饭，是四个碗',
+  sameSound: '刘霞 / 刘夏：同一个音，两个字',
+  noNames: '二顺说：名字我一个都没记',
+  sixSigns: '签到本最后一页六个名字，是两个人各签三遍',
+  hotHand: '护林员的手是热的，跟村口那个人一样',
+  threeTrips: '司机的行车日志：三次满员',
+  countingAbove: '赵辉在雪线上听见"上面有人在数数"',
+  carriedDown: '那双脚印比我们的深，他背着东西下来',
+  photo46: '1968 合影上是四十六个人',
+  manyArmbands: '铁皮箱底下的十几个「值日」袖套',
+  arrowDown: '最后一个箭头是朝下画的',
+  sheCounts: '林晚也在数，她数出来也是五个',
+  twoKinds: '这个村里有两种人：手上有茧的，和没有的',
+  onePrint: '窗户内侧有一个手印，五个指头，朝里',
+  twoPrints: '擦掉之后，第二天有了两个手印',
+  printedPage: '糊窗纸夹层里一张印刷体的纸片',
+  rule8Gone: '「第 8 条我刮掉了。它不是我们写的」',
+  wallPoster: '墙报背面用铅笔写满了字',
+  row47: '登记本第四页，第四十七行写着两个字'
+};
+
+/* ---------- 情报面板（本子） ---------- */
+function openPanel() {
+  /* 概览 */
+  const top = $('bookTop');
+  if (top) {
+    top.innerHTML = '<div class="bookgrid">' +
+      '<div><div class="bk">第 几 天</div><div class="bv ice">' + S.day + ' / 14</div></div>' +
+      '<div><div class="bk">身 边</div><div class="bv">' + alive().length + ' 人</div></div>' +
+      '<div><div class="bk">灯 油</div><div class="bv warn">' + S.lamp + '</div></div>' +
+      '<div><div class="bk">队 伍 信 任</div><div class="bv">' + S.trust + ' / 3</div></div>' +
+      '<div><div class="bk">恐 慌</div><div class="bv bad">' + S.fear + '</div></div>' +
+      '<div><div class="bk">规 则</div><div class="bv">' + ruleCount() + ' + ' + guessCount() + '</div></div>' +
+      (S.wounds ? '<div><div class="bk">身 上 的 伤</div><div class="bv bad">' + S.wounds + '</div></div>' : '') +
+      '<div><div class="bk">它 注 意 到 我</div><div class="bv ' +
+        (S.marked >= 12 ? 'bad' : S.marked >= 6 ? 'warn' : '') + '">' +
+        (S.marked >= 12 ? '很多' : S.marked >= 6 ? '多了' : S.marked >= 3 ? '有一点' : '还没有') +
+      '</div></div>' +
+      '</div>' +
+      (Object.keys(S.erased).length ? '<div class="pickhead"><i>被划掉的人还在。你叫不出他们的名字。</i></div>' : '');
+  }
+
+  const list = $('ruleList');
+  const head = '<div class="pickhead" style="margin-bottom:14px">已证实 ' + ruleCount() + ' 条　·　推断 '
+    + guessCount() + ' 条　·　共 ' + RULE_IDS.length + ' 条</div>';
+  list.innerHTML = head + RULE_IDS.map(n => {
+    const r = RULES[n], st = ruleState(n);
+    if (st === 'known') {
+      return '<div class="rule on"><b>' + n + '</b> ' + r.t +
+        '<span class="rsrc">已证实 · ' + r.kind + ' · ' + r.src + '</span></div>';
+    }
+    if (st === 'guess') {
+      const have = r.clues.filter(c => S.clues[c]).length;
+      return '<div class="rule guess"><b>' + n + '</b> <i>' + r.guess + '</i>' +
+        '<span class="rsrc">推断 · 还没找到原文 · 撞见过 ' + have + ' / ' + r.clues.length + '</span></div>';
+    }
+    return '<div class="rule"><b>' + n + '</b> <span class="unk">？？？</span>' +
+      '<span class="rsrc">还没有任何线索</span></div>';
+  }).join('');
+  const crew = $('crewList');
+  if (crew) {
+    crew.innerHTML = CREW_INIT.map(n => {
+      const here = S.roster[n].here;
+      const er = S.erased[n];
+      const tag = !here ? '不在' : (er ? '想不起来' : '在');
+      return '<div class="cw' + (here && !er ? '' : ' off') + '">' + n + '<span>' + tag + '</span></div>';
+    }).join('') + '<div class="cw"><span style="border:none">队伍信任</span><span>' + S.trust + ' / 3</span></div>' +
+      (Object.keys(S.erased).length ? '<div class="pickhead" style="margin-top:14px"><i>被划掉的人还在。你叫不出他的名字。</i></div>' : '');
+  }
+
+  /* 撞见过的现象 —— 这就是推理的原材料 */
+  const cl = $('clueList');
+  if (cl) {
+    const got = Object.keys(S.clues).filter(c => CLUE_NAME[c]);
+    cl.innerHTML = got.length
+      ? got.map(c => '<div class="cl">' + CLUE_NAME[c] + '<span>' + (CLUE_SRC[c] || '') + '</span></div>').join('')
+      : '<div class="pickhead"><i>还没有撞见什么。</i></div>';
+  }
+
+  /* 身上的东西 */
+  const il = $('itemList');
+  if (il) {
+    const got = Object.keys(S.items);
+    il.innerHTML = got.length
+      ? got.map(n => '<div class="cw">' + n + '<span>带着</span></div>').join('')
+      : '<div class="pickhead"><i>除了身上的衣服，什么都没有。</i></div>';
+  }
+
+  /* 出路 */
+  const xl = $('bookExitList');
+  if (xl) {
+    xl.innerHTML = EXITS.map(e => {
+      const miss = e.need();
+      return '<div class="cw' + (miss.length ? ' off' : '') + '">' + e.name +
+        '<span>' + (miss.length ? '还差：' + miss.join(' / ') : '现在就能走') + '</span></div>';
+    }).join('');
+  }
+
+  /* 去过的地方 */
+  const pl = $('placeList');
+  if (pl) {
+    pl.innerHTML = PLACES.map(p => {
+      const v = S.visited[p.id] || 0;
+      const w = (S.withWho[p.id] || []).map(a => a.join('')).filter(Boolean);
+      const who = w.length ? '　和 ' + uniqStr(w).join(' / ') : '';
+      return '<div class="cw' + (v ? '' : ' off') + '">' + p.name +
+        '<span>' + (v ? '去过 ' + v + ' 次' + who : '没去过') + '</span></div>';
+    }).join('') +
+      '<div class="cw' + ((S.visited['__room'] || 0) ? '' : ' off') + '">留在屋里<span>去过 ' +
+      (S.visited['__room'] || 0) + ' 次</span></div>';
+  }
+
+  /* 疑点：你注意到过、但没法确认的事 */
+  const al = $('anomList');
+  if (al) {
+    const ids = Object.keys(S.anomalies);
+    const tag = { seen: '没管', noted: '记着', tested: '试探过', ignored: '装作没看见' };
+    al.innerHTML = ids.length
+      ? ids.map(k => {
+        const a = S.anomalies[k];
+        return '<div class="cw"><span style="border:none">' + a.who + '　' + tag[a.status] + '</span></div>' +
+          '<div class="pickhead" style="margin:2px 0 12px"><i>' + a.note + '</i></div>';
+      }).join('')
+      : '<div class="pickhead"><i>还没有哪件事让你停下来。</i></div>';
+  }
+
+  /* 见过的东西 —— 看清过才留下这一页 */
+  const bl = $('bestList');
+  if (bl) {
+    const got = Object.keys(S.seen).filter(k => BESTIARY[k]);
+    bl.innerHTML = got.length
+      ? got.map(k => {
+        const b = BESTIARY[k];
+        return '<div class="cw">' + b.nm + '<span>' + b.see + '</span></div>' +
+          '<div style="padding:10px 0 16px;color:var(--tx2);font-size:13.5px;line-height:2">' +
+          b.text.map(s => s).join('<br>') + '</div>';
+      }).join('')
+      : '<div class="pickhead"><i>还有些东西，你只在最坏的时候才看得清。</i></div>';
+  }
+
+  /* 结局图鉴 */
+  const el = $('endList');  if (el) {
+    const got = gotEndings();
+    el.innerHTML = END_IDS.map(k => {
+      const has = got.includes(k);
+      return '<div class="cw' + (has ? '' : ' off') + '">' + (has ? ENDINGS[k].nm : '？？？') +
+        '<span>' + (has ? '已看到' : '没见过') + '</span></div>';
+    }).join('') + '<div class="pickhead" style="margin-top:14px">' + collectLine() + '</div>';
+  }
+
+  $('panel').classList.add('on');
+}
+
+/* ---------- v4 存档与启动 ---------- */
+const SAVE_KEY = 'snowline_v4_save';
+function hasSave(){ try { const x=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); return !!(x&&x.state&&x.state.day>1&&!x.state.over); } catch(e){ return false; } }
+function saveGame(notify){
+  if(!S || S.day<2 || S.over) return;
+  try{
+    localStorage.setItem(SAVE_KEY,JSON.stringify({version:4,savedAt:Date.now(),state:S,director:(typeof DIRECTOR!=='undefined'?{bonds:DIRECTOR.bonds,choices:DIRECTOR.choices}:null)}));
+    if(notify){const el=$('saveStatus');if(el){el.textContent='进度已保存';el.classList.add('on');clearTimeout(saveGame._t);saveGame._t=setTimeout(()=>el.classList.remove('on'),1200)}}
+  }catch(e){}
+}
+function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
+function resumeGame(){
+  try{
+    const x=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); if(!x||!x.state) return false;
+    Object.keys(S).forEach(k=>{if(Object.prototype.hasOwnProperty.call(x.state,k))S[k]=x.state[k]});
+    if(typeof DIRECTOR!=='undefined'&&x.director){DIRECTOR.bonds=x.director.bonds||DIRECTOR.bonds;DIRECTOR.choices=x.director.choices||{}}
+    syncHud(); if(S.over&&S.endId)showEnding(S.endId); else if(S.slot===2)renderNight(); else renderMap();
+    SND.scene(S.slot===2?'night':'field'); return true;
+  }catch(e){clearSave();return false}
+}
+
+/* ---------- 启动 ---------- */
+function boot() {
+  $('btnStart').onclick = () => {
+    clearSave();
+    $('resumeBox')?.classList.remove('on');
+    resetState(); syncHud();
+    /* 点"开始"是第一次用户手势 —— 声音从这里打开 */
+    if (!SND.isOn()) {
+      const ok = SND.enable(true);
+      const ab = $('btnAud');
+      if (ab && ok) { ab.classList.add('on'); ab.textContent = '♪ 声音'; }
+    }
+    SND.scene('field');
+    playPrologue(0);
+  };
+  $('openpanel').onclick = openPanel;
+  $('btnClose').onclick = () => $('panel').classList.remove('on');
+  /* 声音开关 */
+  const ab = $('btnAud');
+  if (ab) {
+    ab.onclick = () => {
+      const v = SND.enable(!SND.isOn());
+      ab.classList.toggle('on', v);
+      ab.textContent = v ? '♪ 声音' : '♪ 静音';
+    };
+  }
+  const vs = $('vol');
+  if (vs) vs.oninput = () => SND.setVol(Number(vs.value) / 100);
+  /* 点正文 / 敲空格 都能往下走 */
+  $('scStory').onclick = advance;
+  document.addEventListener('keydown', e => {
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); advance(); }
+  });
+  syncHud();
+  syncTitle();
+  show($('scTitle'));
+  SND.scene('title');
+}
+
+/* 看过结局之后，标题页多一个"跳过序章" */
+function syncTitle() {
+  const el = $('collect');
+  if (el) el.textContent = collectLine();
+  if (!gotEndings().length) return;
+  if ($('btnSkip')) return;
+  const anchor = el || $('btnStart');
+  const b = document.createElement('button');
+  b.className = 'start';
+  b.id = 'btnSkip';
+  b.textContent = '跳 过 序 章';
+  b.onclick = () => { resetState(); S.day = 2; S.slot = 0; S.nights = 1; syncHud(); renderMap(); };
+  if (anchor && anchor.parentNode) anchor.parentNode.appendChild(b);
+}
+/* v3 boot deferred */
+
+
+/* ==================== v3：导演剪辑扩展 ====================
+   四段非随机的关系抉择；后果累积到结尾。
+   全部插画为自包含矢量，无网络依赖。 */
+const DIRECTOR = {
+  bonds: {'林晚':2,'陈夏':1,'李程':1,'赵辉':1},
+  choices:{}, quiet:false,
+  reset(){this.bonds={'林晚':2,'陈夏':1,'李程':1,'赵辉':1};this.choices={}},
+  shift(who,n){this.bonds[who]=Math.max(-3,Math.min(5,(this.bonds[who]||0)+n))},
+  label(who){const v=this.bonds[who]||0;return v>=4?'愿意把命交给你':v>=2?'仍然信任你':v>=0?'有所保留':'开始躲着你'}
+};
+const DIRECTOR_EPISODES = [
+ {day:2,id:'photo',name:'第一个不在照片里的人',
+  lines:['陈夏在炉子边翻手机。她把屏幕转过来，指头停在一张五个人的合影上。','照片拍摄于上山的那天。路牌、山脊、甚至林晚围巾上露出来的一根线，都清清楚楚。','<i>只有站在最中间的那个人，脸是空的。</i>','陈夏说：“我没删这张。你看，是不是你？”','林晚没有看屏幕。她说：“先别回答。”'],
+  question:'陈夏执意要你承认照片上的人是谁。',opts:[
+   {t:'告诉她：我也不确定，但我们一起查。',bond:{'陈夏':2,'林晚':1},fear:3,trust:1,flag:'photoHonest',out:['我说：不知道。','陈夏盯着我看了半天，轻轻点头。','她把照片保留了下来。那是我们第一次承认，我们可能已经认不出彼此。']},
+   {t:'说是相机故障，让她把照片删掉。',bond:{'陈夏':-2,'林晚':-1},fear:-5,flag:'photoErase',out:['她照做了。','可屏幕熄灭之后，我仍然看见那张脸停在玻璃下面。','陈夏往另一边挪了挪，不再跟我并肩坐。']},
+   {t:'独自记下照片里的细节，不告诉任何人。',bond:{'陈夏':-1,'李程':1},fear:8,flag:'photoSecret',out:['我记下了那张照片的构图。','背后路牌上的字是倒着的。','屏幕里那个没脸的人抬起手，像是知道我正在记。']}
+  ]},
+ {day:4,id:'med',name:'只够一个人的药',
+  lines:['李程把袖子卷起来，露出一条冻得青紫的伤口。','赵辉坐在门口，低着头喘气。他的嘴唇白得不像活人。','林晚从背包里翻出最后一包退烧药。','她抬头看着我。“只有一份。”','<i>炉子里的柴突然噼啪响了三次，像有人在敲桌子投票。</i>'],
+  question:'药只能先给一个人。谁来承担风险？',opts:[
+   {t:'给李程：伤口已经在感染。',bond:{'李程':2,'赵辉':-1},fear:5,flag:'savedLi',out:['李程接药的时候，手没有抖。','他说：“我欠你一次。”','赵辉转身朝墙，咳嗽压在枕头里。那天晚上他没再叫我名字。']},
+   {t:'给赵辉：先帮他把高烧压下去。',bond:{'赵辉':2,'李程':-1},fear:5,flag:'savedZhao',out:['赵辉把药吞下去，水呛得洒了一身。','他说：“陈屿，这回我没叫错你。”','李程把袖子放下来。隔着布料，我看见伤口旁有什么在动。']},
+   {t:'把药分开，让两人都吃一半。',bond:{'李程':1,'赵辉':1},fear:9,trust:-1,flag:'splitMed',out:['药片在碗底碎成两份。','林晚没劝我。','深夜里，我听见两个人都在咳。咳嗽的节奏却越来越像同一个人。']}
+  ]},
+ {day:7,id:'confess',name:'屋外的求救声',
+  lines:['熄灯后，门外传来林晚的声音。','“陈屿，我在外面。开门。”','真正的林晚就坐在我的左手边。她的手冰凉，紧紧攥着我。','门外的声音又说：“你知道我为什么怕你数人吗？”','林晚突然松开了我的手。','<i>门外那个人，开始说只有我们两个人知道的事。</i>'],
+  question:'门外说出了你们曾经的秘密。你相信谁？',opts:[
+   {t:'握住身旁林晚的手，绝不开门。',bond:{'林晚':2},fear:7,flag:'heldHand',out:['她把手握了回来。','门外沉默了很久，随后传来一声叹息。','那声叹息，和我的一模一样。']},
+   {t:'问门外一个只有林晚知道的问题。',bond:{'林晚':-1},fear:13,flag:'testedWan',out:['我问了。','门里门外两个声音，同时答出了正确答案。','身边的林晚说：“现在，你想让谁闭嘴？”']},
+   {t:'不回答，把今晚的声音全部录下来。',bond:{'林晚':-1,'陈夏':1},fear:11,flag:'recordedVoice',out:['我按下录音。','录音里的声音不是林晚。','它一直在轻声叫我的名字。每叫一次，语气就更像我一点。']}
+  ]},
+ {day:10,id:'truth',name:'纸背面的供词',
+  lines:['陈夏从旧本子里找到一页纸。纸很薄，上面有两个不同年份的字迹。','第一行写：“只要有人记得，就有人能出去。”','第二行笔迹更新，写着：“别告诉他们这不是第一次。”','李程说：“我们之中，有个人早就知道这个地方。”','他的眼睛，落在我身上。'],
+  question:'所有人都等着你开口。',opts:[
+   {t:'坦白：我也有断裂的记忆。',bond:{'林晚':1,'陈夏':1,'李程':1,'赵辉':1},fear:12,trust:1,flag:'confessed',out:['我说：有时候我觉得，我已经在这里走过很多遍。','没有人立刻说话。','最后赵辉点了点头。他说：“那就这回一起走出去。”']},
+   {t:'把纸烧掉，不让猜疑继续蔓延。',bond:{'陈夏':-2,'李程':-2},fear:-4,trust:-1,flag:'burnedTruth',out:['火舌舔过第二行字。','烧到最后，灰里露出一个名字。','是我的。','陈夏看到了。她这一次没有举起手机。']},
+   {t:'将纸交给李程，请他公开核对。',bond:{'李程':2,'林晚':-1},fear:9,flag:'checkedTruth',out:['李程一笔一画地抄写每个人的名字。','他数到最后突然停住。','“少一个。”','这句话没人接，因为谁都不敢问少的是谁。']}
+  ]}
+];
+function mountainArt(kind,caption){
+ const seed={title:1,map:2,night:3,story:4,end:5}[kind]||2;
+ const id='s' + kind;
+ return `<div class="horror-art" role="img" aria-label="雪山中的孤村与渐近的浓雾"><svg viewBox="0 0 760 280" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+ <defs><linearGradient id="${id}sky" x2="0" y2="1"><stop stop-color="#162c3d"/><stop offset="1" stop-color="#050910"/></linearGradient><linearGradient id="${id}fog" x2="0" y2="1"><stop stop-color="#a6bdc9" stop-opacity="0"/><stop offset="1" stop-color="#9cbbc7" stop-opacity=".28"/></linearGradient></defs>
+ <rect width="760" height="280" fill="url(#${id}sky)"/>
+ <path d="M0 161L87 75 145 131 244 35 350 158 470 55 542 132 650 44 760 160V280H0Z" fill="#243947"/><path d="M0 204L140 120 256 183 385 87 513 190 634 100 760 189V280H0Z" fill="#12212c"/>
+ <path d="M204 83l40-48 47 66-42-27-24 9M444 90l26-35 31 46-28-15-20 7M624 72l26-28 35 48-32-14-25 6" fill="#adbdc7" opacity=".53"/>
+ <path d="M0 219Q190 193 360 219T760 214V280H0Z" fill="#0a141d"/>
+ <g transform="translate(${seed===3?380:498} 192)"><path d="M-34 40V-4L0-29 35-4V40Z" fill="#080d13" stroke="#35505c" stroke-width="2"/><path d="M-43-3L0-37 43-3" fill="none" stroke="#82949c" stroke-width="3"/><rect x="-11" y="0" width="17" height="22" fill="#bd8151" opacity=".72"/><path d="M19 11v29" stroke="#4d606a" stroke-width="3"/></g>
+ <g fill="url(#${id}fog)" class="art-fog"><ellipse cx="320" cy="226" rx="390" ry="46"/><ellipse cx="470" cy="251" rx="430" ry="34"/></g>
+ ${kind==='night'?'<path d="M114 65a24 24 0 1 0 26-27 21 21 0 1 1-26 27" fill="#d6dfea" opacity=".7"/>':'<circle cx="116" cy="72" r="15" fill="#b5c9d5" opacity=".5"/>'}
+ <path d="M0 268H760" stroke="#a8c5d2" opacity=".14"/></svg><div class="art-label">${caption||'北纬 42° · 信号中断'}</div></div>`;
+}
+function directorRelations(){
+ const el=$('relationStrip');if(!el)return;
+ el.innerHTML='<h3>PERSONNEL / 信任不是一个数字</h3>' + Object.keys(DIRECTOR.bonds).map(n=>{
+ const v=DIRECTOR.bonds[n],here=S.roster[n]&&S.roster[n].here;
+ return `<div class="rel-line"><span class="name">${n}</span><span class="meter"><i style="width:${(v+3)/8*100}%;background:${v<0?'#a45f5e':'#8aafbf'}"></i></span><span class="rel-label">${here?DIRECTOR.label(n):'未归队'}</span></div>`;
+ }).join('')+'<p class="hint" style="margin:13px 0 0">个人关系会记住你的决定；队伍信任依旧影响原版事件。</p>';
+}
+function directorEpisode(ep, done){
+ DIRECTOR.choices[ep.id]='seen';
+ show($('scStory'));const box=$('story');box.innerHTML='';window.scrollTo(0,0);
+ box.innerHTML='<div class="sceneh">录音带 '+String(S.day).padStart(2,'0')+' / 未登记事件</div>'+mountainArt('night','回放位置不明 · 不存在的夜话');
+ SND.scene('dread');SND.sfx('knock');
+ typeLines(box,ep.lines,()=>{
+ const group=document.createElement('div');group.className='choice-episode';group.innerHTML='<div class="eyebrow">MEMORY FRAGMENT / 不能撤回</div><div class="ask">'+ep.question+'</div>';
+ ep.opts.forEach((o,i)=>{
+  const b=document.createElement('button');b.className='opt';b.textContent=String(i+1).padStart(2,'0')+' / '+o.t;
+  b.onclick=(ev)=>{ev.stopPropagation();DIRECTOR.choices[ep.id]=o.flag;
+   for(const [n,v] of Object.entries(o.bond||{}))DIRECTOR.shift(n,v);
+   S.fear=Math.max(0,Math.min(99,S.fear+(o.fear||0)));S.trust=Math.max(0,Math.min(3,S.trust+(o.trust||0)));
+   S.flags[o.flag]=1;S.log.push('第'+S.day+'天 · '+ep.name+' · '+o.t);SND.sfx(o.fear>=10?'hit':'paper');syncHud();
+   box.innerHTML='<div class="sceneh">'+ep.name+' · 已留下痕迹</div>';
+   typeLines(box,o.out,()=>nextButton(box,'回 到 路 上',done));
+  };group.appendChild(b);
+ });box.appendChild(group);
+ });
+}
+function directorEndingLines(){
+ const lines=['——','<i>【没有写进本子的事】</i>'];
+ if(S.flags.photoHonest)lines.push('陈夏留下了那张照片。后来每个人都在照片背面签了自己的名字。');
+ if(S.flags.photoErase)lines.push('被删除的照片仍然在我的梦里。梦里，她始终不肯再把镜头朝向我。');
+ if(S.flags.savedLi)lines.push('李程把空药袋折得很平，夹在本子最后一页。那是他愿意记住的一次选择。');
+ if(S.flags.savedZhao)lines.push('赵辉说，至少在那天，我是真的认出了他。');
+ if(S.flags.splitMed)lines.push('我曾把一片药掰成两半。直到最后，我也不知道那是不是公平。');
+ if(S.flags.heldHand)lines.push('黑夜里的那只手没有放开我。那触感比任何规则都更难忘。');
+ if(S.flags.testedWan)lines.push('我用秘密证明她是她，却从此再也不能用秘密证明任何人。');
+ if(S.flags.recordedVoice)lines.push('录音带里始终多出一个说话的人。我没有把那段声音放给他们听。');
+ if(S.flags.confessed)lines.push('我终于把记忆的裂口说出口。那天有人决定相信我。');
+ if(S.flags.burnedTruth)lines.push('烧毁一张纸很容易。以后每一次沉默，都像从那张纸上长出来的。');
+ if(S.flags.checkedTruth)lines.push('李程最后还是在核对名字。他说，一定有一遍能对上。');
+ const best=Object.entries(DIRECTOR.bonds).sort((a,b)=>b[1]-a[1])[0];
+ if(best&&best[1]>=3)lines.push(best[0]+'说过会记得我。不知道在雪线另一端，这句话还有没有用。');
+ return lines.length===2?[]:lines;
+}
+/* 装饰性画面与个人关系：钩入现有流程，不改原版规则引擎。 */
+const _directorReset=resetState;
+resetState=function(){_directorReset();DIRECTOR.reset()};
+const _directorMap=renderMap;
+renderMap=function(){_directorMap();const target=$('mapList');if(target&&!$('weatherCard')){
+ const hero=document.createElement('div');hero.id='weatherCard';hero.innerHTML=mountainArt('map','第 '+S.day+' 天 / '+WEATHER_NAME[WEATHER(S.day)]+' / 能见度不明');target.parentNode.insertBefore(hero,target);
+ }else if($('weatherCard'))$('weatherCard').innerHTML=mountainArt('map','第 '+S.day+' 天 / '+WEATHER_NAME[WEATHER(S.day)]+' / 能见度不明');
+ document.body.classList.toggle('fear-high',S.fear>=65&&!DIRECTOR.quiet);
+};
+const _directorAfterPlace=afterPlace;
+afterPlace=function(){const ep=DIRECTOR_EPISODES.find(e=>S.day>=e.day&&!DIRECTOR.choices[e.id]);if(ep)return directorEpisode(ep,_directorAfterPlace);_directorAfterPlace()};
+const _directorOpenPanel=openPanel;
+openPanel=function(){_directorOpenPanel();directorRelations()};
+const _directorShowEnding=showEnding;
+showEnding=function(id){_directorShowEnding(id);
+ const base=$('endwrap');const note=document.createElement('div');note.className='epilogue';note.innerHTML='<div class="sceneh">私人记录 / 最终证词</div>';
+ directorEndingLines().forEach(l=>{const p=document.createElement('p');p.innerHTML=l;note.appendChild(p)});
+ if(note.children.length>1)base.appendChild(note);
+};
+const _directorSyncHud=syncHud;
+syncHud=function(){_directorSyncHud();const fb=$('fearbar');if(fb)fb.style.width=Math.max(0,Math.min(100,S.fear))+'%';document.body.classList.toggle('fear-high',S.fear>=65&&!DIRECTOR.quiet)};
+const _directorBoot=boot;
+boot=function(){_directorBoot();
+ $('scStory').onclick=(event)=>{if(event.target.closest('button'))return;advance()};
+ const title=$('roster');if(title){const art=document.createElement('div');art.innerHTML=mountainArt('title','1998? / 第五个人在拍照');title.parentNode.insertBefore(art,title)}
+ $('btnTextSize').onclick=()=>document.body.classList.toggle('large-text');
+ $('btnQuiet').onclick=()=>{DIRECTOR.quiet=!DIRECTOR.quiet;document.body.classList.toggle('reduce-motion',DIRECTOR.quiet);$('btnQuiet').textContent=DIRECTOR.quiet?'动态 ×':'动态 ✓';syncHud()};
+ const resume=$('resumeBox');
+ if(resume&&hasSave()){
+   resume.classList.add('on'); resume.innerHTML='检测到未结束的旅程。<br><span style="color:#718692">第 '+JSON.parse(localStorage.getItem(SAVE_KEY)).state.day+' 天 · '+(JSON.parse(localStorage.getItem(SAVE_KEY)).state.slot===2?'夜':'白天')+'</span>';
+   const rb=document.createElement('button');rb.textContent='继续上次旅程';rb.onclick=()=>{resume.classList.remove('on');resumeGame()};resume.appendChild(rb);
+ }
+ setInterval(()=>saveGame(false),1500);
+ window.addEventListener('beforeunload',()=>saveGame(false));
+ document.addEventListener('keydown',e=>{
+   if(e.key>='1'&&e.key<='9'&&!e.ctrlKey&&!e.metaKey){const opts=[...document.querySelectorAll('.screen.on .opt:not(:disabled)')];const b=opts[Number(e.key)-1];if(b){e.preventDefault();b.click()}}
+   if(e.key==='Escape'){$('panel')?.classList.remove('on');$('hist')?.classList.remove('on')}
+ });
+};
+
+if (typeof document !== 'undefined') boot();
+
+/* 给 node 单测用 */
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { S, PLACES, RULES, NIGHT_OPTS, pickLayer, resolveNight, advanceTime, endingFor, alive, resetState };
+}
+
+</script>
+</body>
+</html>

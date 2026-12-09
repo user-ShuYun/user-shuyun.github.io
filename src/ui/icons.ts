@@ -29,6 +29,8 @@ const paths = {
   chevronLeft: '<path d="m14.5 6-6 6 6 6"/>',
   chevronRight: '<path d="m9.5 6 6 6-6 6"/>',
   expand: '<path d="M4 9V4h5m11 5V4h-5M4 15v5h5m11-5v5h-5"/>',
+  cube: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M12 12 4 7.5m8 4.5 8-4.5M12 12v9"/>',
+  book: '<path d="M3.5 6A2.5 2.5 0 0 1 6 3.5h4.5A1.5 1.5 0 0 1 12 5v15.5a1.5 1.5 0 0 0-1.5-1.5H6A2.5 2.5 0 0 0 3.5 21V6Zm17 0A2.5 2.5 0 0 0 18 3.5h-4.5A1.5 1.5 0 0 0 12 5v15.5a1.5 1.5 0 0 1 1.5-1.5H18a2.5 2.5 0 0 1 2.5 2V6Z"/>',
 } as const
 
 export type IconName = keyof typeof paths

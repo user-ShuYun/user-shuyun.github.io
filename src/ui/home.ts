@@ -13,7 +13,15 @@ export function esc(value: string): string {
 
 const statusLabels = { live: '已上线', building: '开发中', planned: '筹备中' }
 const configuredSocials = profile.socials.filter(social => social.url.trim())
-const categoryIcons: Record<string, IconName> = { '暗黑独立游戏': 'game', '3D 互动游戏': 'game', '纯本地工具': 'shield', '治愈轻应用': 'bell', '实验室预告': 'flask' }
+const categoryIcons: Record<string, IconName> = {
+  '暗黑独立游戏': 'game',
+  '3D 互动游戏': 'game',
+  '互动叙事': 'book',
+  '3D 模型': 'cube',
+  '纯本地工具': 'shield',
+  '治愈轻应用': 'bell',
+  '实验室预告': 'flask',
+}
 
 function wordmark(name: string): string {
   const parts = name.trim().split(/\s+/)

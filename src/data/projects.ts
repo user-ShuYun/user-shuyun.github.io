@@ -1,5 +1,5 @@
 export type ProjectStatus = 'live' | 'building' | 'planned'
-export type Cover = 'race' | 'vault' | 'omikuji' | 'wick' | 'pulse' | 'clip' | 'generic'
+export type Cover = 'race' | 'vault' | 'omikuji' | 'wick' | 'letter' | 'snowline' | 'pulse' | 'clip' | 'generic'
 
 export interface Project {
   id: string
@@ -29,6 +29,46 @@ export const projects: Project[] = [
     url: 'https://user-shuyun.github.io/ashen-wick/',
     accent: '#F59E0B',
     template: 'wick',
+    featured: true,
+  },
+  {
+    id: 'below-snowline',
+    title: '雪线以下 · 规则怪谈互动叙事',
+    englishSubtitle: 'Interactive horror fiction',
+    description: '去的时候是五个人。雪崩封山 14 天，在真假难辨的 13 条规则与 13 处地点间抉择，解锁 18 种多分支结局。',
+    category: '互动叙事',
+    tags: ['14 天孤村生存', '13 条真假规则', '18 种结局图鉴', '生成式 Web 音效', '自动存档续玩'],
+    status: 'live',
+    url: 'https://user-shuyun.github.io/below-snowline/',
+    accent: '#7EB2DC',
+    template: 'snowline',
+    featured: true,
+  },
+  {
+    id: 'lujiazui',
+    title: '陆家嘴 · 上海浦东 3D 建筑模型',
+    englishSubtitle: 'Interactive 3D urban diorama',
+    description: '以东方明珠为原点的 560 米陆家嘴建筑微缩模型，支持 11 组观察机位、交互三维视口与 100 秒人车同行时间线。',
+    category: '3D 模型',
+    tags: ['11 组观察机位', 'Three.js 交互 3D', '100 秒人车循环', '上海三塔细部', '单页纯前端渲染'],
+    status: 'live',
+    url: 'https://user-shuyun.github.io/lujiazui/',
+    accent: '#68B2CE',
+    template: 'generic',
+    coverImage: './lujiazui/cover.jpg',
+    featured: true,
+  },
+  {
+    id: 'mood-letter',
+    title: '情绪来信 · 回声邮局',
+    englishSubtitle: 'Emotional awareness micro-game',
+    description: '拆开 10 封日常来信，选出最像你平时会做的回应；投递后领取专属情绪回信、五维剖析与今日微练习。',
+    category: '治愈轻应用',
+    tags: ['10 封日常来信', '原创明信片插画', '5 项情绪能力', '专属微练习建议', '零隐私收集'],
+    status: 'live',
+    url: 'https://user-shuyun.github.io/mood-letter/',
+    accent: '#E2B15B',
+    template: 'letter',
     featured: true,
   },
   {

@@ -1,0 +1,1365 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f5ed">
+  <title>情绪来信 · 回声邮局</title>
+  <style>
+:root {
+  color-scheme:light;
+  --ink:#233c36;
+  --muted:#52675e;
+  --green:#1e5548;
+  --line:#c9cec1;
+  --red:#a44934;
+  --paper:#fffcf2;
+  --bg:#f2f2e9;
+  --serif:"STZhongsong","Songti SC","SimSun","Noto Serif CJK SC",serif;
+  --sans:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;
+  font:100%/1.6 var(--sans);
+}
+
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  min-height:100vh;
+  color:var(--ink);
+  background-color:var(--bg);
+  background-image:radial-gradient(#657d681b .65px,transparent .8px);
+  background-size:5px 5px;
+}
+
+button,input {
+  font:inherit;
+}
+
+button {
+  cursor:pointer;
+  color:inherit;
+}
+
+button:focus-visible,summary:focus-visible,a:focus-visible {
+  outline:3px solid #b64f38;
+  outline-offset:4px;
+}
+
+button:disabled {
+  cursor:default;
+}
+
+h1,h2,h3,p {
+  margin:0;
+}
+
+h1,h2 {
+  font-family:var(--serif);
+  line-height:1.22;
+}
+
+h1:focus {
+  outline:none;
+}
+
+button {
+  touch-action:manipulation;
+}
+
+.top {
+  border-bottom:1px solid #b8c5b6;
+  background:#f8f8eff2;
+}
+
+.top-inner {
+  margin:auto;
+  width:min(1140px,calc(100% - 72px));
+  min-height:72px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.brand,.top-tools,.tool,.primary,.quiet,.meta,.letter-id,.chapter,.progress-head,.action-line,.stamp-caption,.row-label,.result-heading {
+  display:flex;
+  align-items:center;
+}
+
+.brand {
+  gap:10px;
+  font-weight:800;
+  letter-spacing:.09em;
+  color:var(--green);
+  font-size:19px;
+}
+
+.brand-icon {
+  position:relative;
+  display:grid;
+  place-items:center;
+  background:var(--green);
+  color:#fff9df;
+  border-radius:6px;
+  width:33px;
+  height:32px;
+  font-family:Georgia,serif;
+  line-height:1;
+  font-size:22px;
+  transform:rotate(-5deg);
+}
+
+.top-tools {
+  gap:10px;
+}
+
+.tool {
+  background:transparent;
+  border:1px solid #b7c2b4;
+  border-radius:25px;
+  gap:6px;
+  justify-content:center;
+  padding:5px 14px;
+  min-height:34px;
+  font-size:.88rem;
+}
+
+.tool:hover,.quiet:hover {
+  background:#e9eee2;
+}
+
+.help span {
+  display:inline-grid;
+  place-items:center;
+  border:1px solid currentColor;
+  border-radius:50%;
+  width:15px;
+  height:15px;
+  font:700 11px Georgia,serif;
+}
+
+main {
+  width:min(1080px,calc(100% - 72px));
+  margin:clamp(30px,5vh,65px) auto 32px;
+  outline:none;
+}
+
+.sheet {
+  position:relative;
+  background:var(--paper);
+  border:1px solid #bec6b6;
+  border-radius:7px;
+  box-shadow:0 5px 0 -1px #e0e3d6,0 5px 0 0 #bbc3b4,0 18px 45px -20px #35493032;
+}
+
+.sheet:before {
+  content:"";
+  display:block;
+  height:6px;
+  background:repeating-linear-gradient(131deg,#487968 0 12px,#eee8d3 12px 27px,#bc6b51 27px 39px,#eee8d3 39px 54px);
+  border-radius:6px 6px 0 0;
+  opacity:.84;
+}
+
+.cover-content {
+  display:grid;
+  grid-template-columns:1fr .98fr;
+  gap:clamp(34px,5vw,82px);
+  align-items:center;
+  padding:clamp(40px,5vw,76px) clamp(30px,4.8vw,70px);
+}
+
+.meta,.letter-id,.chapter {
+  font-size:.9rem;
+  gap:9px;
+  font-weight:700;
+  color:var(--green);
+}
+
+.meta:before,.letter-id:before,.chapter:before {
+  content:"";
+  height:2px;
+  width:25px;
+  background:#ad5b42;
+}
+
+.cover h1 {
+  font-size:clamp(3.3rem,5.8vw,5.55rem);
+  letter-spacing:-.035em;
+  margin:15px 0;
+  color:#1c493b;
+}
+
+.intro {
+  color:#485e51;
+  font-size:1.05rem;
+  line-height:1.9;
+  max-width:28em;
+}
+
+.primary {
+  border:1px solid #1a493d;
+  border-radius:6px;
+  background:var(--green);
+  color:#fff9e8;
+  font-weight:700;
+  justify-content:center;
+  gap:10px;
+  padding:11px 22px;
+  min-height:46px;
+  box-shadow:0 2px 0 #163f35;
+}
+
+.primary:hover:enabled {
+  background:#286955;
+}
+
+.primary:active:enabled {
+  transform:translateY(1px);
+  box-shadow:0 1px 0 #163f35;
+}
+
+.primary:disabled {
+  background:#dee3d8;
+  border-color:#d2d9cb;
+  color:#5b6c5d;
+  box-shadow:none;
+}
+
+.cover .primary {
+  margin-top:28px;
+  padding-inline:27px;
+}
+
+.mail-icon {
+  font-size:1.15rem;
+  line-height:1;
+}
+
+.footnote {
+  font-size:.84rem;
+  color:var(--muted);
+  margin-top:12px;
+}
+
+.art-side {
+  min-width:0;
+}
+
+.postcard {
+  position:relative;
+  display:grid;
+  place-items:center;
+  background-color:#d5e5ce;
+  background-image:radial-gradient(#657e5940 .7px,transparent .8px);
+  background-size:5px 5px;
+  padding:12px;
+  border:9px solid #fff9df;
+  outline:1px solid #bcc4b2;
+  box-shadow:4px 6px 0 #55664e22;
+  transform:rotate(2deg);
+}
+
+.postcard:after {
+  content:"";
+  position:absolute;
+  inset:4px;
+  border:1px solid #68846a8a;
+  pointer-events:none;
+}
+
+.postcard svg {
+  width:100%;
+  height:auto;
+  display:block;
+  overflow:visible;
+}
+
+.stamp-caption {
+  justify-content:space-between;
+  padding:15px 7px 0;
+  font-size:.81rem;
+  color:var(--muted);
+  letter-spacing:.07em;
+}
+
+.stamp-caption strong {
+  color:var(--red);
+  font:700 .82rem/1.5 ui-monospace,Consolas,monospace;
+  letter-spacing:.12em;
+}
+
+.cover-foot {
+  display:flex;
+  gap:28px;
+  align-items:center;
+  justify-content:space-between;
+  border-top:1px dashed #bcc4af;
+  padding:17px clamp(30px,4.8vw,70px);
+  font-size:.9rem;
+  color:var(--muted);
+}
+
+.cover-foot b {
+  color:var(--ink);
+  margin-right:7px;
+}
+
+.mail-slots {
+  display:flex;
+  gap:5px;
+  align-items:center;
+}
+
+.mail-slots i {
+  width:12px;
+  height:9px;
+  display:block;
+  border:1px solid #8fa491;
+  border-radius:1px;
+  transform:skew(-8deg);
+}
+
+.mail-slots .filled {
+  background:var(--green);
+  border-color:var(--green);
+}
+
+.mail-slots .current {
+  background:#dbad62;
+  border-color:#ad8045;
+}
+
+.fine-print {
+  font-size:.8rem;
+  color:#586e60;
+  margin:22px 2px 0;
+  text-align:center;
+}
+
+.quiz {
+  display:grid;
+  grid-template-columns:minmax(215px,.38fr) minmax(0,1fr);
+  gap:24px;
+  align-items:start;
+}
+
+.sidebar {
+  padding:21px 16px 22px;
+}
+
+.sidebar .postcard {
+  margin:14px 2px 18px;
+  transform:rotate(-2deg);
+  border-width:6px;
+  padding:8px;
+}
+
+.sidebar h2 {
+  font-size:1.65rem;
+}
+
+.progress-head {
+  justify-content:space-between;
+  gap:10px;
+  font-size:.86rem;
+  margin:20px 0 10px;
+}
+
+.progress-head strong {
+  color:var(--red);
+  font-family:Consolas,monospace;
+}
+
+.side-sub {
+  margin-top:18px;
+  color:var(--muted);
+  font-size:.88rem;
+}
+
+.letters {
+  padding:clamp(22px,3.5vw,48px);
+}
+
+.letter-id {
+  justify-content:flex-start;
+  font-size:.86rem;
+}
+
+.letter-id .serial {
+  color:var(--red);
+  letter-spacing:.11em;
+  font:700 .86rem Consolas,monospace;
+}
+
+.letters h1 {
+  font-size:clamp(1.65rem,3vw,2.5rem);
+  margin:12px 0 10px;
+}
+
+.prompt {
+  line-height:1.75;
+  font-size:1.06rem;
+  color:#354e41;
+  margin-bottom:18px;
+}
+
+.answers {
+  border:0;
+  margin:0;
+  padding:0;
+  display:grid;
+  gap:8px;
+}
+
+.sr-only {
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+  border:0;
+}
+
+.answer {
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:11px;
+  min-height:52px;
+  border:1px solid #cbd0bf;
+  border-radius:6px;
+  background:#fffef7;
+  padding:8px 13px;
+  cursor:pointer;
+  line-height:1.5;
+}
+
+.answer:hover {
+  background:#f1f5e9;
+  border-color:#91ac92;
+}
+
+.answer:has(input:checked) {
+  border:2px solid var(--green);
+  padding:7px 12px;
+  background:#e8f1e3;
+}
+
+.answer:has(input:focus-visible) {
+  outline:3px solid #b6593e;
+  outline-offset:2px;
+}
+
+.answer input {
+  width:1px;
+  height:1px;
+  opacity:0;
+  position:absolute;
+}
+
+.keycap {
+  display:grid;
+  place-items:center;
+  flex:0 0 26px;
+  height:26px;
+  border:1px solid #c3cdbd;
+  border-radius:4px;
+  color:#506454;
+  background:#f5f5e9;
+  font:bold .85rem/1 Georgia,serif;
+}
+
+.answer input:checked+.keycap {
+  background:var(--green);
+  color:white;
+  border-color:var(--green);
+}
+
+.action-line {
+  margin-top:21px;
+  justify-content:space-between;
+  gap:14px;
+}
+
+.quiet {
+  border:1px solid #b9c6b6;
+  border-radius:5px;
+  padding:8px 15px;
+  background:transparent;
+  font-size:.94rem;
+  justify-content:center;
+  min-height:42px;
+}
+
+.quiet:disabled {
+  opacity:.45;
+}
+
+.sidebar .mail-slots {
+  flex-wrap:wrap;
+}
+
+.report {
+  padding:clamp(23px,4vw,52px);
+}
+
+.report-top {
+  display:grid;
+  grid-template-columns:minmax(0,1.4fr) minmax(190px,.6fr);
+  gap:32px;
+  align-items:center;
+}
+
+.report-top h1 {
+  font-size:clamp(2.2rem,4vw,3.3rem);
+  margin:12px 0;
+}
+
+.report-top .postcard {
+  padding:5px;
+}
+
+.score {
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+  margin-top:11px;
+  flex-wrap:wrap;
+  color:var(--muted);
+}
+
+#total-score {
+  font-weight:800;
+  font-size:clamp(1.55rem,3vw,2.2rem);
+  color:var(--green);
+  font-variant-numeric:tabular-nums;
+}
+
+.report-grid {
+  border-top:1px dashed #b8c2af;
+  margin-top:25px;
+  padding-top:23px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:32px;
+}
+
+.report h2 {
+  font-size:1.38rem;
+  margin-bottom:12px;
+}
+
+.metric {
+  margin-bottom:12px;
+}
+
+.row-label {
+  justify-content:space-between;
+  font-size:.95rem;
+}
+
+.row-label b {
+  font-size:.83rem;
+  color:var(--muted);
+  font-weight:500;
+}
+
+.track {
+  height:7px;
+  background:#e2e6db;
+  border-radius:2px;
+  overflow:hidden;
+}
+
+.track i {
+  height:100%;
+  display:block;
+  background:#648b71;
+}
+
+.practice {
+  background:#edf2e5;
+  border:1px solid #cbd8c4;
+  border-radius:6px;
+  padding:17px 19px;
+  align-self:start;
+}
+
+.practice p+p {
+  margin-top:10px;
+}
+
+.review-list {
+  padding:0;
+  margin:23px 0;
+  list-style:none;
+  border-top:1px dashed #c5cbbb;
+}
+
+.review-list li {
+  border-bottom:1px solid #d9dece;
+  padding:13px 0;
+}
+
+.review-list b,.review-list span {
+  display:block;
+}
+
+.review-list span {
+  margin-top:3px;
+  color:var(--muted);
+}
+
+.report .action-line {
+  justify-content:flex-start;
+  flex-wrap:wrap;
+}
+
+.report .note {
+  margin-top:20px;
+}
+
+.note {
+  color:var(--muted);
+  font-size:.88rem;
+}
+
+.reveal {
+  animation:unfold .24s ease-out;
+}
+
+@keyframes unfold {
+  from {
+    opacity:.5;
+    transform:translateY(4px);
+  }
+  to {
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+dialog {
+  width:min(425px,calc(100% - 32px));
+  border:1px solid #a7b49f;
+  border-radius:8px;
+  background:var(--paper);
+  color:var(--ink);
+  padding:28px;
+  box-shadow:0 20px 80px #24382c30;
+}
+
+dialog::backdrop {
+  background:#132b2370;
+}
+
+dialog p {
+  margin:12px 0;
+}
+
+dialog button {
+  margin-top:22px;
+}
+
+@media(max-width:760px) {
+  .top-inner,main {
+    width:calc(100% - 36px);
+  }
+  .top-inner {
+    min-height:60px;
+  }
+  .cover-content {
+    gap:24px;
+    padding:32px 23px;
+  }
+  .cover h1 {
+    font-size:3.15rem;
+  }
+  .cover-foot {
+    padding:15px 23px;
+  }
+  .quiz {
+    grid-template-columns:1fr;
+    gap:12px;
+  }
+  .sidebar {
+    padding:0 3px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+  }
+  .sidebar .art-side,.sidebar .side-sub,.sidebar h2 {
+    display:none;
+  }
+  .sidebar .progress-head {
+    margin:0;
+  }
+  .progress-head strong {
+    margin-left:5px;
+  }
+  .letters {
+    padding:22px;
+  }
+  .report-grid {
+    gap:20px;
+  }
+}
+
+@media(max-width:590px) {
+  .top-inner,main {
+    width:calc(100% - 28px);
+  }
+  main {
+    margin-top:20px;
+  }
+  .cover-content {
+    display:flex;
+    flex-direction:column-reverse;
+    align-items:stretch;
+    gap:16px;
+    padding:22px;
+  }
+  .cover .art-side {
+    width:min(80%,270px);
+    margin:auto;
+  }
+  .cover .postcard {
+    padding:4px;
+    border-width:6px;
+  }
+  .cover .stamp-caption {
+    display:none;
+  }
+  .cover h1 {
+    font-size:2.9rem;
+    margin:8px 0;
+  }
+  .intro {
+    font-size:1rem;
+  }
+  .cover .primary {
+    width:100%;
+    margin-top:18px;
+  }
+  .cover .footnote {
+    text-align:center;
+  }
+  .cover-foot {
+    padding:13px 17px;
+    font-size:.84rem;
+    gap:8px;
+  }
+  .cover-foot .mail-slots {
+    gap:3px;
+  }
+  .mail-slots i {
+    width:10px;
+    height:8px;
+  }
+  .top-tools {
+    gap:5px;
+  }
+  .tool {
+    padding:4px 9px;
+  }
+  .brand {
+    font-size:16px;
+  }
+  .letters {
+    padding:18px 15px;
+  }
+  .prompt {
+    font-size:1rem;
+  }
+  .answer {
+    font-size:.96rem;
+  }
+  .report-top {
+    grid-template-columns:1fr;
+  }
+  .report-top>.art-side {
+    display:none;
+  }
+  .report-grid {
+    grid-template-columns:1fr;
+    gap:13px;
+  }
+  .fine-print {
+    font-size:.78rem;
+  }
+  .sidebar .mail-slots {
+    gap:3px;
+  }
+  .quiz {
+    gap:10px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  * {
+    animation:none!important;
+    transition:none!important;
+  }
+}
+
+
+</style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">✉</span><span>回声邮局</span></div>
+      <div class="top-tools">
+        <button type="button" class="tool" data-action="sound" aria-pressed="false">音效关</button>
+        <button type="button" class="tool help" data-action="help"><span aria-hidden="true">?</span> 玩法</button>
+      </div>
+    </div>
+  </header>
+  <main id="game" tabindex="-1"></main>
+  <dialog id="handbook" aria-labelledby="handbook-title">
+    <h2 id="handbook-title">来信怎么玩？</h2>
+    <p>阅读 10 封来信，每封选一个最接近你平时做法的回应，再投递。全部投递后，你会收到自己的情绪回信。</p>
+    <p>寄出最后一封前可以返回修改。用鼠标或触屏点选，也可以按 A–D 或数字 1–4 选答案，再按回车投递。</p>
+    <p class="note">分数按本游戏自定规则计算，供娱乐和自我观察。答题无需填写个人信息。</p>
+    <button class="primary" type="button" data-action="close-help">知道了</button>
+  </dialog>
+  <script>
+window.EQ_QUESTIONS = [
+  {
+    id: 1,
+    dimension: 0,
+    scene: "群里的好消息",
+    prompt: "好友在群里晒出获奖通知。你真心替她高兴，打出「恭喜」时心里却有点酸。你会怎么理解这股酸意？",
+    options: [
+      { text: "大概是刷群刷累了，先放下手机。", score: 1, feedback: "离开屏幕能让人喘口气，回来后可以留意自己还在想什么。" },
+      { text: "我好像有点羡慕，等心情平了再聊。", score: 2, feedback: "你认出了羡慕，也给自己留了一点消化它的时间。" },
+      { text: "我替她高兴，也盼着自己的努力被看见。", score: 3, feedback: "两种感受可以同时存在，你也找到了酸意背后那个想被肯定的愿望。" },
+      { text: "可能是她晒得太高调，我才不舒服。", score: 0, feedback: "把目光放在她怎么发消息上，容易漏掉这件事触动了你自己的哪一点。" }
+    ]
+  },
+  {
+    id: 2,
+    dimension: 2,
+    scene: "面试后的来电",
+    prompt: "朋友打来电话，说准备了很久的面试没过。他叹了口气：「我现在都不知道怎么跟家里说。」你会怎么接？",
+    options: [
+      { text: "「听起来，跟家里开口这件事最难。你担心他们怎么说？」", score: 3, feedback: "你接住了他主动提起的担忧，也给了他纠正你理解的机会。" },
+      { text: "「我帮你看看还有哪些岗位，这周再投几家？」", score: 1, feedback: "找岗位可能是下一步，他眼下开口说的是回家后要面对什么。" },
+      { text: "「这通电话应该挺难打的，我再陪你聊一会儿。」", score: 2, feedback: "陪着他能缓解孤单，等他愿意时还可以听听他最担心的事。" },
+      { text: "「你家里人一直很好说话，肯定会理解的。」", score: 0, feedback: "你希望他放心，替家人预判反应却可能让他更难讲出自己的顾虑。" }
+    ]
+  },
+  {
+    id: 3,
+    dimension: 1,
+    scene: "那条刺耳的评论",
+    prompt: "小组群里有人评价你的方案「一看就没想清楚」。你心跳很快，已经打了一长段回复，还没发出去。接下来呢？",
+    options: [
+      { text: "趁思路清楚发出去，免得大家默认他说得对。", score: 0, feedback: "及时澄清有价值，心跳很快时发出的长消息也容易夹带回击。" },
+      { text: "先关掉群提醒，明天再决定要不要谈。", score: 2, feedback: "暂时离开给了情绪降温的机会，之后仍有空间处理那条意见。" },
+      { text: "把原话截给熟人，请他也评评对方的语气。", score: 1, feedback: "有人理解你会好受些，反复讨论那句话也可能让火气多留一阵。" },
+      { text: "把回复留在草稿里，缓一会儿再挑需要澄清的点。", score: 3, feedback: "你保留了表达立场的机会，也给自己一次决定怎么表达的机会。" }
+    ]
+  },
+  {
+    id: 4,
+    dimension: 3,
+    scene: "隔墙的歌声",
+    prompt: "你明早要早起，室友这周第三次在深夜外放音乐。之前你只开玩笑说过一次「挺热闹啊」。今晚你会怎么说？",
+    options: [
+      { text: "「都这个点了，这首歌可真精神啊。」", score: 1, feedback: "玩笑能缓和开口时的尴尬，室友也可能把它听成普通的搭话。" },
+      { text: "「我明早六点起，音乐让我睡不着。今晚能用耳机吗？」", score: 3, feedback: "室友能听明白音乐怎样影响你，也知道当下可以做什么调整。" },
+      { text: "「能不能小声一点？我准备睡了。」", score: 2, feedback: "你直接提出了需求，如果调小后仍听得见，还可以再商量具体音量。" },
+      { text: "「家里又不是只有你一个人住。」", score: 0, feedback: "室友会知道你很不满，却可能先为自己辩解，猜不到你想要的改变。" }
+    ]
+  },
+  {
+    id: 5,
+    dimension: 4,
+    scene: "空等的午餐",
+    prompt: "你临时改了午餐地点，却忘记告诉朋友。她在原地等了二十分钟，见面后说：「早知道我就不来了。」你的第一句话会是？",
+    options: [
+      { text: "「是我漏发消息，让你白等了。你现在还方便一起吃吗？」", score: 3, feedback: "你说清了自己的疏漏，也把接下来如何安排的选择还给了她。" },
+      { text: "「刚才人太多，大家临时才说要换地方。」", score: 1, feedback: "经过解释清楚了，她白等二十分钟的感受还需要有人回应。" },
+      { text: "「这顿我请，走吧，咱们先吃点好的。」", score: 2, feedback: "请客表达了补偿的心意，再说清自己漏掉了什么，她会更容易感到被理解。" },
+      { text: "「你怎么没早点打给我？一通电话就解决了。」", score: 0, feedback: "这能找到另一个联络办法，也容易让等消息的人觉得责任落在了自己身上。" }
+    ]
+  },
+  {
+    id: 6,
+    dimension: 0,
+    scene: "进门那一刻",
+    prompt: "忙了一天刚进门，家人随口问「晚上想吃什么」，你却很想顶一句「别再问我了」。平时你并不介意这个问题。你会先怎么想？",
+    options: [
+      { text: "他们习惯把小事交给我，今天肯定也是。", score: 0, feedback: "这个猜测或许值得以后谈，眼前还缺少证据说明家人这次的用意。" },
+      { text: "今天一直在做决定，我可能连选晚饭的力气都没了。", score: 3, feedback: "你把突来的烦躁和今天的消耗连在了一起，具体需要也就更容易说出口。" },
+      { text: "我心情不好，先告诉家人我想自己待几分钟。", score: 2, feedback: "你察觉到状态有变化，也能说出此刻需要一点空间。" },
+      { text: "可能是饿了，点份平时爱吃的就行。", score: 1, feedback: "饥饿是一个可以验证的线索，吃过后也可以留意烦躁是否还在。" }
+    ]
+  },
+  {
+    id: 7,
+    dimension: 1,
+    scene: "屏幕突然黑了",
+    prompt: "你正分享一份熟悉的报告，投影突然黑屏。几个人抬头看你，你脑子一下空白了。你会先做什么？",
+    options: [
+      { text: "闷头连续点几次连接，越快修好越好。", score: 1, feedback: "动手排查给了你一个着力点，反复点击也可能加重手忙脚乱的感觉。" },
+      { text: "让搭档先帮忙看设备，自己喝口水缓一缓。", score: 2, feedback: "把技术问题交给搭档，给了你重新组织语言的片刻。" },
+      { text: "从头开始背稿，提醒自己千万不能停下来。", score: 0, feedback: "努力保持流畅可以理解，同时记稿和压住紧张会额外占用注意力。" },
+      { text: "慢慢呼一口气，告诉大家稍等，再讲我记得的一个重点。", score: 3, feedback: "短暂停顿后把任务缩小到一个熟悉的重点，能帮助你重新找到节奏。" }
+    ]
+  },
+  {
+    id: 8,
+    dimension: 2,
+    scene: "搬家前的清箱",
+    prompt: "朋友刚搬进条件更好的新家。整理旧钥匙时，她忽然安静下来，说「以前那地方也挺好的」。你会怎么回应？",
+    options: [
+      { text: "「新家的采光好这么多，住几天你就开心啦。」", score: 0, feedback: "新家的优点很真实，她提起旧住处时的那份留恋也值得听一听。" },
+      { text: "「要不把旧钥匙拍张照？以后还能当个纪念。」", score: 2, feedback: "这个提议给回忆留了位置，可以再听听她是否想用这种方式纪念。" },
+      { text: "「你想起以前的什么了？我想听听。」", score: 3, feedback: "你让她自己说出旧住处意味着什么，搬进好房子和舍不得旧家也可以并存。" },
+      { text: "「我搬家那次也特别折腾，我给你讲讲。」", score: 1, feedback: "分享相似经历能拉近距离，先让她讲完，会更容易知道你们的感受是否相似。" }
+    ]
+  },
+  {
+    id: 9,
+    dimension: 3,
+    scene: "周末的请求",
+    prompt: "你答应这个周末陪家人。熟悉的同伴问你能不能接手活动签到，你愿意帮一点忙，但周末确实到不了场。你会怎么回？",
+    options: [
+      { text: "「我尽量安排吧，周五我们再确认。」", score: 1, feedback: "你照顾到了开口求助的人，不过等到周五，对方寻找替手的时间就少了。" },
+      { text: "「周末我到不了。周四前我可以把签到表整理好，你用得上吗？」", score: 3, feedback: "对方知道该另找现场人手，也能决定是否接受你做得到的那部分帮助。" },
+      { text: "「这次我来不了，你早点找别人接手吧。」", score: 2, feedback: "及时而清楚的答复让对方可以继续安排，也保护了你已经许下的承诺。" },
+      { text: "「先把我写上吧，人手实在够了再换掉我。」", score: 0, feedback: "暂列你的名字会让名单看似有人，也可能掩盖现场仍缺人手的事实。" }
+    ]
+  },
+  {
+    id: 10,
+    dimension: 4,
+    scene: "那张合照",
+    prompt: "你把聚会合照发上动态。照片里的朋友私信说：「我不太想让别人看到这张。」她以前没提过，你也很喜欢这条动态。你会怎么做？",
+    options: [
+      { text: "先把动态隐藏，再发条消息确认她现在还介意什么。", score: 2, feedback: "先隐藏能及时减少曝光，确认她的想法也有助于决定接下来怎么处理。" },
+      { text: "告诉她大家都说这张好看，问她能不能留着。", score: 1, feedback: "你表达了自己想保留照片的心情，对方也可能感到需要为自己的界限辩解。" },
+      { text: "动态马上就会被刷下去，先不动，免得事情闹大。", score: 0, feedback: "热度可能会过去，她此刻提出的请求却还悬着，也无法确认你是否在意。" },
+      { text: "先撤下，告诉她我没先问；以后发有她的照片会先确认。", score: 3, feedback: "撤下照片回应了当下的请求，约定下次怎么做也让信任有了具体的落点。" }
+    ]
+  }
+];
+
+</script>
+  <script>
+(() => {
+  "use strict";
+
+  // Original postcard artwork. Each prop shares the same spot-colour inks.
+  const ink = "#394d3d", deep = "#285d53", mint = "#89ac91", pale = "#d4dfbe";
+  const red = "#bd5840", shadowRed = "#944c37", gold = "#e8b956", light = "#f2d081";
+  const paper = "#fff3d5", wood = "#825e40";
+  function path(d, fill = "none", stroke = ink, w = 1.8, extra = "") {
+    return '<path d="' + d + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + w + '" ' + extra + '/>';
+  }
+  function circ(x, y, r, fill, stroke = "none", w = 1.6) {
+    return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + w + '"/>';
+  }
+  function box(x, y, width, height, rx, fill, stroke = ink, w = 1.9) {
+    return '<rect x="' + x + '" y="' + y + '" width="' + width + '" height="' + height + '" rx="' + rx + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + w + '"/>';
+  }
+  function group(transform, content) { return '<g transform="' + transform + '">' + content + '</g>'; }
+  function flower(x, y, s, color = paper) {
+    let petals = "";
+    for (let n = 0; n < 5; n++) {
+      petals += group('rotate(' + n * 72 + ')', '<ellipse cx="0" cy="-3.7" rx="2.15" ry="3.4" fill="' + color + '" stroke="' + ink + '" stroke-width=".7"/>');
+    }
+    return group('translate(' + x + ' ' + y + ') scale(' + s + ')', petals + circ(0, 0, 2.1, gold, wood, .65));
+  }
+  function herb(x, y, s, tilt = 0) {
+    return group('translate(' + x + ' ' + y + ') rotate(' + tilt + ') scale(' + s + ')',
+      path('M0 0Q-1-17 5-38', 'none', ink, 1.5) +
+      path('M1-11Q-10-12-12-21Q-3-21 1-11ZM2-20Q11-26 16-24Q12-16 2-16ZM3-27Q-5-28-6-37Q1-36 3-27ZM4-33Q5-45 10-46Q12-39 4-33Z', mint, ink, 1));
+  }
+  function sparkle(x, y, s) {
+    return group('translate(' + x + ' ' + y + ') scale(' + s + ')', path('M0-5Q0-1 4 0Q0 1 0 5Q-1 1-4 0Q-1-1 0-5Z', gold, 'none'));
+  }
+  function envelope(x, y, s, angle = 0, stamp = true) {
+    return group('translate(' + x + ' ' + y + ') rotate(' + angle + ') scale(' + s + ')',
+      path('M0 1L51 0L52 32L1 33Z', paper, ink, 1.75) +
+      path('M1 2L25 21L50 1M2 32L18 17M51 31L33 16', 'none', wood, 1.15) +
+      (stamp ? box(41, 4, 6, 7, .6, red, shadowRed, .7) : ''));
+  }
+  function landscape(cover, n) {
+    const sun = cover ? [264, 54] : [76, 52];
+    const back = path('M10 141Q28 128 42 132Q57 120 77 123Q92 111 114 111Q133 95 146 102Q152 100 160 104Q183 94 203 100Q228 88 247 95Q272 81 297 91L320 104L352 111L352 153Z', '#dce2c6', 'none');
+    const island = path('M9 156Q38 150 54 148Q83 133 104 137Q124 143 150 142Q168 140 191 144Q210 144 232 140Q260 130 280 134Q315 125 351 139L351 154Q304 146 285 150Q243 157 214 153Q166 149 128 157Q97 164 64 163L11 162Z', '#b4c8aa', 'none');
+    let details = '';
+    for (let i = 0; i < 19; i++) {
+      const x = 17 + ((i * 61 + n * 2 + 35) % 326), y = 160 + ((i * 7) % 18);
+      details += path('M' + x + ' ' + y + 'q5 -1.4 12 -.3', 'none', '#a9bda7', .85);
+    }
+    const clouds = path('M27 74h16q2-5 8-5q3-7 9-5q4-1 7 5q7-2 11 4h11M225 34h12q3-5 7-4q3-6 10-4q4 1 6 5q6-1 8 3h15', 'none', '#bbcab5', 1.25);
+    const birds = path('M37 98q4-4 9 0q2-5 7-6M56 91q3-3 6-1q2-3 5-4M299 68q5-4 9-1q3-4 7-4', 'none', '#7b9281', 1.5);
+    return circ(sun[0], sun[1], cover ? 20 : 17, '#edcf82') + back + island + details + clouds + birds;
+  }
+  function ground() {
+    let texture = '';
+    for (let i = 0; i < 27; i++) {
+      const x = 41 + ((i * 47) % 263), y = 192 + (i * 5 % 12);
+      texture += path('M' + x + ' ' + y + 'l4 -1.5', 'none', '#a1b48d', .9);
+    }
+    return path('M21 195Q43 190 63 189Q91 183 118 187Q155 177 183 184Q215 185 236 181Q261 178 281 185Q299 185 322 194Q318 197 302 197L276 199Q245 204 216 202Q179 206 151 203Q121 209 92 203L58 203Q34 201 21 195Z', '#d2d9b6', 'none') + texture;
+  }
+  function mailbox() {
+    const flowers = path('M222 100Q236 70 253 45M222 101Q244 80 271 73M226 96Q225 59 231 47', 'none', deep, 1.65) +
+      herb(228, 88, .66, 21) + herb(243, 76, .46, 31) + flower(253, 45, 1) + flower(271, 73, .78, light) + flower(231, 47, .78);
+    const post = path('M177 123L188 122L193 191L183 194Z', wood) + path('M186 123L204 122L208 190L192 193Z', '#bb9563') +
+      path('M190 137l3 48m4-37l2 28m1 5l1 7', 'none', wood, 1.1) +
+      path('M185 164L228 119l7 5l-46 53Z', '#b58c58') + path('M190 164l35-36', 'none', wood, 1);
+    const body = path('M143 59L224 54Q246 53 254 69Q258 77 258 89L258 121L180 134L151 119Z', gold) +
+      path('M150 59L225 55Q243 54 251 69L178 78Z', light, 'none') +
+      path('M180 121L258 110L258 121L180 133Z', '#ca953d', 'none') +
+      path('M223 56Q240 58 244 80L245 121M228 55Q246 59 249 79', 'none', '#a47b38', 1.1) +
+      path('M175 132L258 119L262 123L180 137L116 136L117 130Z', deep) +
+      path('M113 129L113 97Q111 68 129 59Q146 50 162 62Q177 73 179 93L181 131Z', light) +
+      path('M120 123L120 97Q119 74 133 66Q146 59 158 69Q171 79 172 98L173 123Z', deep) +
+      path('M124 102Q125 82 135 76Q147 68 158 78', 'none', '#507667', 2.1) +
+      path('M120 123L173 125L153 141L92 136Z', gold) +
+      path('M96 136l57 5l-1 4l-59-6Z', '#c9944b') +
+      envelope(106, 106, .99, -9) +
+      path('M180 94l.8 31M185 78l33-4M219 106l15-2M228 108l7-1', 'none', '#a87b3c', 1);
+    const flag = path('M209 94L205 46L226 44L227 57L211 59L214 94Z', red) +
+      path('M208 49l14-2M210 62l2 25', 'none', '#efa07a', 1.1) + circ(212, 94, 5.1, deep, ink, 1.3) + circ(212, 94, 1.7, light);
+    const emblem = group('translate(193 105) rotate(-8) scale(.37)', path('M0 0h37l-7 5H8Zm3 9h25l-7 5H9Zm4 9h14l-7 5Z', deep, 'none'));
+    return ground() + herb(114, 190, .59, -28) + herb(217, 184, .71, 39) +
+      group('rotate(-5 182 128)', post + flowers + body + flag + emblem) +
+      herb(156, 197, .55, -12) + herb(165, 195, .37, 24) +
+      path('M151 196q-2-12-11-20m10 12q-11 0-13-4m20 10q3-16 10-22', 'none', deep, 1.2) +
+      flower(140, 176, .53) + flower(168, 171, .55) +
+      sparkle(86, 91, .95) + sparkle(278, 50, .7) + sparkle(73, 112, .45);
+  }
+
+  function rosette() {
+    let edge = '';
+    for (let i = 0; i < 12; i++) edge += group('rotate(' + (i * 30) + ' 0 -7)', path('M-8-31Q-10-45 0-44Q9-46 8-32Z', gold, wood, 1.2));
+    return path('M-21 10l-16 47l17-6l9 12L0 18ZM3 17l11 43l11-12l15 4l-17-46Z', red) + edge + circ(0,-7,29, gold,wood) + circ(0,-7,24,light,wood,1) + path('M0-25l5 12l13 1l-10 9l3 13L0 3l-12 7l3-13l-10-9l14-1Z', red,shadowRed,1);
+  }
+  function phone() {
+    let dial = circ(0,10,19,paper,wood) + circ(0,10,7,gold,wood,1);
+    for (let i=0;i<9;i++) dial += circ(14*Math.cos(i*.67-2.75),10+14*Math.sin(i*.67-2.75),2.5,deep);
+    return path('M-40 6Q-41-7-24-9h48q13 0 16 15l10 25q2 8-6 9h-89q-7 0-5-6Z',mint) +
+      path('M-47 34q32 5 95 0l-2 7q-46 4-92 0Z',deep) + dial +
+      path('M-45-17q-4-17 18-24q29-10 59 1q17 6 14 22l-6 9q-2 4-8 1l-14-7q-4-3-1-8l5-6q-25-8-47 0l4 7q3 4-2 7l-14 7q-6 2-8-1Z',red) +
+      path('M-45-12q-14 9-7 19q7 6 11 0q4-8-4-6q-9 4 0 16', 'none',ink,2.2);
+  }
+  function note() {
+    return group('rotate(-4)', box(-44,-45,83,95,3,paper) + box(-32,-53,52,15,3,mint) +
+      path('M-29-23H19M-29-14H4M-29-5h43M-29 4H8M-28 14h33', 'none', '#93a08b', 2) +
+      path('M-29 28q12-13 18 1q9 12 21-5', 'none',red,2.8)) +
+      group('rotate(26 32 12)', path('M30-27h8v59l-4 10l-4-10Z',gold) + path('M30 32l4 10l4-10Z',paper,wood,1) + path('M33 38l1 4l2-4Z',ink));
+  }
+  function record() {
+    let ring = '';
+    for (const r of [24,19,15]) ring += '<ellipse cx="-8" cy="5" rx="'+r+'" ry="'+(r*.55)+'" fill="none" stroke="#758a76" stroke-width=".8"/>';
+    return path('M-45-9l7-37l75 4l7 42Z',mint) + path('M-36-14l4-25l62 3l5 27Z',pale,deep,1.2) +
+      path('M-47-6l89 3l9 32l-107-4Z',gold) + path('M-56 25l107 4l-2 13l-104-4Z',red) +
+      '<ellipse cx="-8" cy="5" rx="31" ry="18" fill="'+deep+'" stroke="'+ink+'" stroke-width="2"/>' + ring + '<ellipse cx="-8" cy="5" rx="8" ry="4.5" fill="'+red+'"/>' +
+      path('M29-1l5 12l-13 7l-4-3', 'none', ink,3) + circ(29,-1,3,paper,ink,.8) + path('M-5 32l12 .4', 'none',paper,1.7);
+  }
+  function lunch() {
+    return path('M-52-9l12-27l72 2l12 19Z',red) + path('M-46-11l10-18l64 2l8 12Z',light,shadowRed,1) +
+      path('M-51 3l89-5l11 30l-102 6Z',gold) + path('M-53 34l102-6l-2 13l-98 7Z',red) +
+      path('M-43 2q-16-2-14 4l8 16l26-3q8-10-1-17Z',paper,wood,1.4) +
+      path('M-33 0q-8-16-14-10q-9 4-4 13Zm32 14q-6-13-16-9q-9 4-5 15Z',deep,ink,1) +
+      circ(15,8,8,red,ink,1) + circ(28,14,6,red,ink,1) + path('M-31 35l75-10m-74 13l74-10', 'none',wood,2);
+  }
+  function door() {
+    return path('M-44 48h84M-35 46v-86q26-16 59 0v85Z', mint) + path('M-27 44v-78q22-12 42 1v78Z',gold) +
+      path('M-20-28q14-9 27 0v23h-27Z',pale) + path('M-5-32v27m-14-10H7M-19 10H5v23h-24Z','none',wood,1.4) + circ(7,1,2.5,deep) +
+      path('M25 14l25 1l3 31l-31 1Z',red) + path('M31 16q-1-16 6-16q7 0 8 15','none',wood,2) + herb(44,15,.48,22) +
+      path('M29 13l-6-19q0-5 4-5q5 0 6 6l4 17Z',light,wood,1.3);
+  }
+  function projector() {
+    return path('M-22 20l-15 28m39-29l13 30m-18-29v30','none',wood,4) +
+      path('M-39-26l59-1l12 8l-1 41l-70-1Z',gold) + path('M20-27l13 9l-2 40l-12-8Z',light) +
+      box(-45,-22,61,38,5,mint) + path('M24-13l16-7l8 2v24l-9 2l-16-7Z',deep) +
+      '<ellipse cx="45" cy="-6" rx="5" ry="10" fill="'+pale+'" stroke="'+ink+'"/>' +
+      path('M-35-11h18m-18 6h18m-18 6h18','none',deep,2) + circ(5,-11,3,red,wood,1) +
+      path('M54-23l6-5m-4 17l8-1m-11 14l7 3','none',gold,2.4);
+  }
+  function keys() {
+    const key = group('rotate(26)',circ(0,-13,14,gold,wood,2) + circ(0,-13,7,paper,wood,1.5) +
+      path('M-4 0h8v32h10v5H8v4H4v7h-8Z',gold,wood,2));
+    return group('translate(10 -3) rotate(-38)',key) + group('translate(-2 1)',key) +
+      path('M-12-20q-11-19-27-10q-7 7-4 15', 'none',wood,1.7) +
+      group('rotate(-16 -36 -8)',path('M-54-17l13-4l16 7l1 37l-29 1Z', mint) +circ(-40,-12,2,paper,ink,.7) + path('M-46 0l13-1m-13 6l11-1','none',deep,1.2)) +
+      path('M-10-22q-4-18 8-23q8-4 12 4q3 8-5 10','none',ink,2.4);
+  }
+  function calendar() {
+    let dates = '';
+    for (let i=0; i<15; i++) dates += box(-31+(i%5)*14,-5+Math.floor(i/5)*12,5,4,.8,i===8?red:'#829484','none',0);
+    return path('M-35-31l66-3l13 74l-86 4Z',mint) + box(-42,-34,76,76,3,paper) + box(-42,-34,76,18,3,red) + dates +
+      path('M-28-28v-13m23 13v-13m23 13v-13','none',deep,3.5) +
+      circ(14,9,8,'none',red,1.4) + group('translate(30 28) rotate(12)',box(-10,-14,24,33,2,gold) + path('M-6-2h14M-6 4h10M-6 9h13', 'none',wood,1.3));
+  }
+  function photo() {
+    return group('rotate(15)', box(-34,-39,75,80,1.5,light) + box(-28,-32,62,51,0,mint)) +
+      group('rotate(-10)', box(-45,-39,78,87,1.5,paper) + box(-39,-32,66,57,0,pale) + circ(10,-19,6,gold) +
+        path('M-39 5l18-17l16 14l13-10l19 17v16h-66Z',mint,'none') +
+        path('M-32 23q2-17 12-17q12 0 14 17Z',deep) + circ(-20,4,6.5,gold,ink,1) +
+        path('M-9 24q0-14 12-16q14 0 16 16Z',red) + circ(3,5,6.5,light,ink,1) + path('M-22 35q5-4 11-1q7 3 14-1','none',wood,1.3));
+  }
+  function reply() {
+    return group('translate(181 109) rotate(-8) scale(1.28)',
+      path('M-52 1l45-37q7-7 14 0L54 1v48H-52Z',light) +
+      path('M-52 1l52 34L54 1L1-37Z', '#c2995c') +
+      group('rotate(7)',box(-35,-48,70,82,1,paper) + path('M-23-20H21M-23-12H14M-23-4H6','none','#acb09a',1.7) +
+        herb(0,-24,.6,17) + flower(13,-48,.85) + flower(-2,-40,.68,light)) +
+      path('M-52 0l55 34L54 1v48H-52Z',light) + path('M-51 48l40-30q9-7 17 0l47 30',gold,wood,1.5) +
+      circ(1,25,9,red,shadowRed,1.4) + path('M-3 25l3 3l6-7','none',paper,1.8));
+  }
+  const props = [rosette,phone,note,record,lunch,door,projector,keys,calendar,photo];
+  window.drawPostcard = function (sceneIndex) {
+    const n = Number.isInteger(sceneIndex) && sceneIndex >= -1 && sceneIndex <= 10 ? sceneIndex : -1;
+    let art = landscape(n < 0, n);
+    if (n === -1) art += mailbox();
+    else if (n === 10) art += ground() + reply() + sparkle(108,68,.9) + sparkle(259,96,.65) + herb(266,185,.63,23);
+    else {
+      art += ground() + herb(245,183,.69,23) + herb(108,189,.49,-18) + envelope(91,155,.77,7) +
+        group('translate(182 113) rotate('+[-8,-5,-8,4,-7,4,-6,-6,6,-4][n]+') scale(1.27)', props[n]()) +
+        sparkle(117,62,.8) + sparkle(248,81,.6) + flower(260,159,.55,paper);
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 216" width="360" height="216" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round">'+art+'</svg>';
+  };
+})();
+
+</script>
+  <script>
+(function playMailGame() {
+  "use strict";
+  const questions = window.EQ_QUESTIONS;
+  const dimensions = [
+    {name:"自我觉察", practice:"下一次觉得「不舒服」时，给感受起一个更具体的名字，再补一句「我在意的是……」。"},
+    {name:"情绪调节", practice:"下次很想马上回消息时，先写一句草稿，放下手机片刻，再读一次，看看语气是否贴近你的本意。"},
+    {name:"共情理解", practice:"下一次朋友倾诉时，先用自己的话复述你听到的感受，再问一句「我理解得对吗？」。"},
+    {name:"沟通表达", practice:"挑一件小事，按「发生了什么、我有什么感受、我希望怎么做」说三句话，给对方一个具体可回应的请求。"},
+    {name:"冲突修复", practice:"在一次小摩擦之后，先说清自己愿意负责的那一部分，再和对方约定下次怎么处理。"}
+  ];
+  const root = document.getElementById("game");
+  const handbook = document.getElementById("handbook");
+  const storageKey = "huisheng.post.office.quiz.v1";
+  let page = "cover";
+  let step = 0;
+  let delivered = 0;
+  let replies = Array(questions.length).fill(null);
+  let reviewOpen = false;
+  let sound = false;
+  let audioContext;
+
+  function readDraft() {
+    try {
+      const draft = JSON.parse(sessionStorage.getItem(storageKey));
+      if (!draft || !Array.isArray(draft.answers) || draft.answers.length !== questions.length) return;
+      if (!draft.answers.every((choice,i) => choice === null || (Number.isInteger(choice) && questions[i].options[choice]))) return;
+      if (!Number.isInteger(draft.step) || draft.step < 0 || draft.step >= questions.length) return;
+      if (!draft.answers.slice(0,draft.step).every(Number.isInteger)) return;
+      replies = draft.answers;
+      step = draft.step;
+      const firstBlank = replies.indexOf(null);
+      const answered = firstBlank < 0 ? questions.length : firstBlank;
+      delivered = Math.max(step,Math.min(answered,Number.isInteger(draft.delivered) ? draft.delivered : step));
+      page = draft.complete && replies.every(Number.isInteger) ? "report" : "quiz";
+    } catch { /* Private browsing can disable session storage. */ }
+  }
+
+  function save() {
+    try {
+      sessionStorage.setItem(storageKey,JSON.stringify({answers:replies,step,delivered,complete:page === "report"}));
+    } catch { /* Play continues in memory. */ }
+  }
+
+  function tone(ending = false) {
+    if (!sound) return;
+    try {
+      audioContext ??= new AudioContext();
+      if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
+      const notes = ending ? [440,554.37,659.25] : [493.88,659.25];
+      notes.forEach((hz,i) => {
+        const time = audioContext.currentTime + .08*i;
+        const osc = audioContext.createOscillator(), gain = audioContext.createGain();
+        osc.type = "sine";
+        osc.frequency.value = hz;
+        gain.gain.setValueAtTime(.0001,time);
+        gain.gain.exponentialRampToValueAtTime(.065,time+.018);
+        gain.gain.exponentialRampToValueAtTime(.0001,time+.19);
+        osc.connect(gain).connect(audioContext.destination);
+        osc.start(time);
+        osc.stop(time+.2);
+      });
+    } catch { /* Audio is optional. */ }
+  }
+
+  function slots(filled, current = -1) {
+    return `<div class="mail-slots" aria-hidden="true">${questions.map((_,i) => `<i class="${i === current ? "current" : i < filled ? "filled" : ""}"></i>`).join("")}</div>`;
+  }
+
+  function art(id) {
+    return `<div class="art-side" aria-hidden="true"><div class="postcard">${window.drawPostcard(id)}</div></div>`;
+  }
+
+  function cover() {
+    return `<section class="sheet cover reveal"><div class="cover-content"><div>
+      <p class="meta">情商情境小游戏</p><h1 id="scene-heading" tabindex="-1">情绪来信</h1>
+      <p class="intro">好友获奖，你替她高兴，心里却有点酸。<br>拆开 10 封日常来信，选出你会怎么回应。</p>
+      <button class="primary" data-action="start"><span class="mail-icon" aria-hidden="true">✉</span>拆开第一封信</button>
+      <p class="footnote">约 3 分钟 · 不限时</p></div>
+      ${art(-1)}</div>
+      <div class="cover-foot"><span><b>本次邮袋</b>10 封来信 · 5 项情绪能力</span>${slots(0)}</div></section>
+      <p class="fine-print">完成后领取个人回信与练习建议。游戏评分仅供自我观察。</p>`;
+  }
+
+  function questionPage() {
+    const q = questions[step];
+    return `<div class="quiz reveal"><aside class="sidebar"><h2>我的邮袋</h2>${art(step)}
+      <div class="progress-head"><span>已投递</span><strong>${delivered} / ${questions.length}</strong></div>${slots(delivered,step)}
+      <p class="side-sub">选最像你平时会做的回应。</p></aside>
+      <section class="sheet"><div class="letters">
+      <p class="letter-id">日常来信 <span class="serial">${String(step+1).padStart(2,"0")} / 10</span></p>
+      <h1 id="scene-heading" tabindex="-1">${q.scene}</h1><p class="prompt" id="question-prompt">${q.prompt}</p>
+      <fieldset class="answers" aria-labelledby="question-prompt"><legend class="sr-only">选择你的回应</legend>
+      ${q.options.map((opt,i) => `<label class="answer"><input type="radio" name="answer" value="${i}" ${replies[step] === i ? "checked" : ""}><span class="keycap" aria-hidden="true">${String.fromCharCode(65+i)}</span><span>${opt.text}</span></label>`).join("")}</fieldset>
+      <div class="action-line"><button class="quiet" data-action="back" ${step === 0 ? "disabled" : ""}>上一封</button>
+      <button class="primary" data-action="next" ${replies[step] === null ? "disabled" : ""}>${step === questions.length-1 ? "投递并查看回信" : "投递 · 下一封"}</button></div>
+      </div></section></div>`;
+  }
+
+  function totals() {
+    const grades = dimensions.map(() => 0);
+    for (let i=0; i<questions.length; i++) {
+      const q = questions[i];
+      grades[q.dimension] += q.options[replies[i]].score;
+    }
+    return grades;
+  }
+
+  function reportPage() {
+    const grades = totals();
+    const score = grades.reduce((a,b) => a+b,0);
+    const max = Math.max(...grades), min = Math.min(...grades);
+    const practice = grades.indexOf(min);
+    const strong = dimensions.filter((_,i) => grades[i] === max).map(d => d.name);
+    const example = questions[0].options[replies[0]];
+    const observation = max === min
+      ? `五项得分相同。在第一封「${questions[0].scene}」里，${example.feedback}`
+      : `这次回应中，${strong.join("、")}得分相对靠前。回看具体来信，会更容易发现你习惯先留意什么。`;
+    const exerciseLead = max === min ? "今天可以试试自我觉察" : `今天可以试试${dimensions[practice].name}`;
+    return `<section class="sheet reveal"><div class="report"><div class="report-top"><div>
+      <p class="chapter">回声邮局 · 10 封已投递</p><h1 id="scene-heading" tabindex="-1">你的情绪回信</h1>
+      <div class="score"><span>本轮情商情境分</span><b id="total-score">${score} / 30</b></div>
+      <p class="intro">${observation}</p></div>${art(10)}</div>
+      <div class="report-grid"><div><h2>五项表现</h2>${dimensions.map((d,i) => `<div class="metric"><div class="row-label"><span>${d.name}</span><b>${grades[i]} / 6</b></div><div class="track" aria-hidden="true"><i style="width:${(grades[i]/6)*100}%"></i></div></div>`).join("")}</div>
+      <div class="practice"><h2>${exerciseLead}</h2><p>${dimensions[practice].practice}</p></div></div>
+      <div class="action-line"><button class="primary" data-action="review" aria-expanded="${reviewOpen}" aria-controls="replies">${reviewOpen ? "收起逐题回顾" : "查看逐题回顾"}</button>
+      <button class="quiet" data-action="replay">再玩一次</button></div>
+      <ol id="replies" class="review-list" ${reviewOpen ? "" : "hidden"}>${questions.map((q,i) => {
+        const opt = q.options[replies[i]];
+        return `<li><b>${String(i+1).padStart(2,"0")} · ${q.scene}</b><span>${q.prompt}</span><span>你的回应　${opt.text}</span><p>${opt.feedback}</p></li>`;
+      }).join("")}</ol>
+      <p class="note">每题按本游戏规则计 0–3 分，每项包含两题。分数仅描述这轮选择，未经心理测量学验证。</p></div></section>`;
+  }
+
+  function render(focus = true) {
+    root.innerHTML = page === "cover" ? cover() : page === "quiz" ? questionPage() : reportPage();
+    if (focus) {
+      document.getElementById("scene-heading").focus({preventScroll:true});
+      window.scrollTo(0,0);
+    }
+  }
+
+  function choose(value) {
+    if (page !== "quiz" || !questions[step].options[value]) return;
+    replies[step] = value;
+    root.querySelector(`[name="answer"][value="${value}"]`).checked = true;
+    root.querySelector('[data-action="next"]').disabled = false;
+    save();
+  }
+
+  function act(action) {
+    switch (action) {
+      case "help": handbook.showModal(); return;
+      case "close-help": handbook.close(); return;
+      case "sound": {
+        sound = !sound;
+        const button = document.querySelector('[data-action="sound"]');
+        button.textContent = sound ? "音效开" : "音效关";
+        button.setAttribute("aria-pressed",String(sound));
+        tone();
+        return;
+      }
+      case "start":
+      case "replay":
+        step = 0;
+        delivered = 0;
+        replies = Array(questions.length).fill(null);
+        reviewOpen = false;
+        page = "quiz";
+        break;
+      case "back":
+        if (page !== "quiz" || step === 0) return;
+        step--;
+        break;
+      case "next":
+        if (page !== "quiz" || replies[step] === null) return;
+        delivered = Math.max(delivered,step+1);
+        if (step < questions.length-1) step++;
+        else if (replies.every(Number.isInteger)) page = "report";
+        tone(page === "report");
+        break;
+      case "review": {
+        if (page !== "report") return;
+        reviewOpen = !reviewOpen;
+        const list = document.getElementById("replies");
+        list.hidden = !reviewOpen;
+        const button = root.querySelector('[data-action="review"]');
+        button.textContent = reviewOpen ? "收起逐题回顾" : "查看逐题回顾";
+        button.setAttribute("aria-expanded",String(reviewOpen));
+        if (reviewOpen) list.scrollIntoView({block:"nearest"});
+        return;
+      }
+      default: return;
+    }
+    save();
+    render();
+  }
+
+  document.addEventListener("click",event => {
+    const button = event.target.closest("button[data-action]");
+    if (button && !button.disabled) act(button.dataset.action);
+  });
+  root.addEventListener("change",event => {
+    if (event.target.name === "answer") choose(Number(event.target.value));
+  });
+  document.addEventListener("keydown",event => {
+    if (page !== "quiz" || handbook.open || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (/^[1-4a-d]$/i.test(event.key)) {
+      event.preventDefault();
+      const value = /[a-d]/i.test(event.key) ? event.key.toUpperCase().charCodeAt(0)-65 : Number(event.key)-1;
+      choose(value);
+      root.querySelector(`[name="answer"][value="${value}"]`).focus({preventScroll:true});
+    } else if (event.key === "Enter" && !event.target.closest("button")) {
+      event.preventDefault();
+      act("next");
+    }
+  });
+  readDraft();
+  render(false);
+})();
+
+
+</script>
+</body>
+</html>

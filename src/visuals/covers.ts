@@ -273,7 +273,132 @@ function wick(): string {
   </g>`
 }
 
-const templates: Readonly<Record<string, () => string>> = { race: racing, vault, omikuji, wick, pulse, clip }
+function letter(): string {
+  return `<defs>
+    <linearGradient id="@post-sky" x2="0" y2="1">
+      <stop stop-color="#22453f"/><stop offset=".42" stop-color="#3c6b5f"/><stop offset=".78" stop-color="#89ac91"/><stop offset="1" stop-color="#dfd9bc"/></linearGradient>
+    <radialGradient id="@post-sun">
+      <stop stop-color="#fff4ca" stop-opacity=".86"/><stop offset=".48" stop-color="#f2cf7e" stop-opacity=".30"/><stop offset="1" stop-color="#e8b956" stop-opacity="0"/></radialGradient>
+    <linearGradient id="@box-gold" x1="0" y1="0" x2=".85" y2="1">
+      <stop stop-color="#f4d588"/><stop offset=".55" stop-color="#e2b154"/><stop offset="1" stop-color="#b98336"/></linearGradient>
+    <linearGradient id="@env-paper" x1="0" y1="0" x2=".6" y2="1">
+      <stop stop-color="#fff9e8"/><stop offset="1" stop-color="#efdcb3"/></linearGradient>
+    <pattern id="@post-dots" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r=".7" fill="#fff5d8" opacity=".16"/></pattern>
+  </defs>
+  <path d="M0 0h560v212H0z" fill="url(#@post-sky)"/>
+  <path d="M0 0h560v212H0z" fill="url(#@post-dots)"/>
+  <ellipse cx="162" cy="74" rx="146" ry="78" fill="url(#@post-sun)"/>
+  <circle cx="162" cy="68" r="28" fill="#f7de95" opacity=".9"/>
+  <path d="M0 132q94-22 184-6t186-12 190 14v84H0Z" fill="#5b8473" opacity=".78"/>
+  <path d="M0 156q120-16 248-4t312 6v54H0Z" fill="#285349"/>
+  <path d="M0 176q112-10 240 2t320-4v38H0Z" fill="#1d3f38"/>
+  <g fill="none" stroke="#d8e3c4" stroke-linecap="round" opacity=".55">
+    <path d="M44 166q14-2 28 0m48 8q16-2 30 0m290-6q18-2 34 0" stroke-width="1.2"/>
+    <path d="M74 62q6-5 12 0q4-6 10-7m16-3q4-4 8-1q3-4 7-4" stroke-width="1.5"/>
+  </g>
+  <g opacity=".36" fill="none" stroke="#fff3d5" stroke-width="1.1">
+    <circle cx="468" cy="52" r="21"/><circle cx="468" cy="52" r="15" stroke-dasharray="3 3"/>
+    <path d="M494 42q14-4 28 0t28 0M494 52q14-4 28 0t28 0M494 62q14-4 28 0t28 0"/>
+  </g>
+  <g transform="translate(324 58)">
+    <ellipse cx="44" cy="134" rx="58" ry="10" fill="#102420" opacity=".46"/>
+    <path d="M36 78h16l3 54H33Z" fill="#7c5a3e" stroke="#2c3e35" stroke-width="1.5"/>
+    <path d="M44 82v46" stroke="#a67f58" stroke-width="1.4" opacity=".65"/>
+    <g class="lab-cover-letter-flag">
+      <path d="M62 46V12h20v12H67v22Z" fill="#c7573f" stroke="#2c3e35" stroke-width="1.5" stroke-linejoin="round"/>
+      <circle cx="64.5" cy="46" r="4.5" fill="#234d44" stroke="#f2d488" stroke-width="1.3"/>
+    </g>
+    <path d="M12 24h64c15 0 24 12 24 28v26H12Z" fill="url(#@box-gold)" stroke="#2c3e35" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M12 24c-14 0-22 12-22 28v26h44V52c0-16-8-28-22-28Z" fill="#f3d893" stroke="#2c3e35" stroke-width="1.6"/>
+    <path d="M12 31c-10 0-15 9-15 21v20h30V52c0-12-5-21-15-21Z" fill="#1e4940"/>
+    <path d="M-10 78h38l-14 14h-38Z" fill="#dda74c" stroke="#2c3e35" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M24 44h48m-48 11h34" stroke="#9e6d2c" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>
+    <g fill="#f5de9e" stroke="#2c3e35" stroke-width="1.1">
+      <circle cx="88" cy="116" r="4.5"/><circle cx="72" cy="124" r="3.6"/><circle cx="14" cy="126" r="4"/>
+    </g>
+  </g>
+  <g class="lab-cover-letter-env" transform="translate(206 116) rotate(-7)">
+    <rect x="-70" y="-44" width="140" height="88" rx="6" fill="#152b26" opacity=".32" transform="translate(5 8)"/>
+    <rect x="-56" y="-62" width="112" height="72" rx="4" fill="#fffdf6" stroke="#394d3d" stroke-width="1.4"/>
+    <path d="M-38-45h60m-60 10h76m-76 10h48" stroke="#96a591" stroke-width="2.2" stroke-linecap="round"/>
+    <rect x="-70" y="-36" width="140" height="86" rx="6" fill="url(#@env-paper)" stroke="#394d3d" stroke-width="1.7"/>
+    <path d="M-69-34 0 12 69-34" fill="#e8cd93" stroke="#394d3d" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M-68 48-16 8m84 40L16 8" stroke="#c3a46b" stroke-width="1.4" stroke-linecap="round"/>
+    <circle cy="12" r="13.5" fill="#bd5840" stroke="#7d3626" stroke-width="1.6"/>
+    <path d="m-5 12 3.5 3.8L6 8.5" fill="none" stroke="#fff4d8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g class="lab-cover-letter-spark" fill="#fff2c8" opacity=".88">
+    <path d="m118 46 1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6Zm282-12 1.3 3.7 3.7 1.3-3.7 1.3-1.3 3.7-1.3-3.7-3.7-1.3 3.7-1.3Z"/>
+    <circle cx="96" cy="96" r="2"/><circle cx="294" cy="48" r="1.8"/><circle cx="456" cy="142" r="2.1"/>
+  </g>`
+}
+
+function snowline(): string {
+  return `<defs>
+    <linearGradient id="@winter-sky" x2="0" y2="1">
+      <stop stop-color="#070b13"/><stop offset=".48" stop-color="#111d2e"/><stop offset="1" stop-color="#1d3044"/></linearGradient>
+    <radialGradient id="@moon-mist">
+      <stop stop-color="#d7ecff" stop-opacity=".52"/><stop offset=".48" stop-color="#7eb2dc" stop-opacity=".18"/><stop offset="1" stop-color="#1a2c42" stop-opacity="0"/></radialGradient>
+    <radialGradient id="@lamp-glow">
+      <stop stop-color="#ffd585" stop-opacity=".82"/><stop offset=".45" stop-color="#f09a42" stop-opacity=".28"/><stop offset="1" stop-color="#c96528" stop-opacity="0"/></radialGradient>
+    <linearGradient id="@snow-band" x1="0" x2="1">
+      <stop stop-color="#87bde6" stop-opacity="0"/><stop offset=".25" stop-color="#bfe1fa" stop-opacity=".46"/><stop offset=".75" stop-color="#96c7ea" stop-opacity=".35"/><stop offset="1" stop-color="#87bde6" stop-opacity="0"/></linearGradient>
+    <linearGradient id="@slope" x2="0" y2="1">
+      <stop stop-color="#203144"/><stop offset="1" stop-color="#0d1520"/></linearGradient>
+    <linearGradient id="@note-paper" x2=".4" y2="1">
+      <stop stop-color="#ede7da"/><stop offset="1" stop-color="#cbc3b4"/></linearGradient>
+  </defs>
+  <path d="M0 0h560v212H0z" fill="url(#@winter-sky)"/>
+  <ellipse cx="176" cy="64" rx="156" ry="76" fill="url(#@moon-mist)"/>
+  <circle cx="176" cy="58" r="21" fill="#e6f3ff" opacity=".88"/>
+  <path d="M0 124 68 62l46 34 62-56 58 46 66-52 64 56 56-38 72 48 68-36v148H0Z" fill="#182738"/>
+  <path d="m176 40 24 19-11 4-13-11-14 14-9-4Zm124-6 26 22-14 3-12-11-15 12-7-4Z" fill="#c7e2f7" opacity=".55"/>
+  <path d="M0 132 54 92l52 24 72-32 68 38 74-28 66 30 78-36 96 42v82H0Z" fill="#111c2a"/>
+  <rect y="114" width="560" height="7" fill="url(#@snow-band)"/>
+  <path d="M0 154q132-24 276-4t284-8v70H0Z" fill="url(#@slope)"/>
+  <path d="M0 154q132-24 276-4t284-8" fill="none" stroke="#9ecae8" stroke-width="1.5" opacity=".52"/>
+  <g fill="#0c141f">
+    <path d="m52 162 12-34 12 34Zm24 4 10-28 10 28Zm222-6 13-38 13 38Zm28 6 10-26 10 26Zm154-2 14-40 14 40Zm30 4 11-30 11 30Z"/>
+  </g>
+  <ellipse cx="192" cy="156" rx="74" ry="42" fill="url(#@lamp-glow)"/>
+  <g transform="translate(142 112)">
+    <path d="M68 8V-4h10v18" fill="#1a2431"/>
+    <path d="M73-6q2-12 10-18t4-14" fill="none" stroke="#8fb3cf" stroke-width="2" stroke-linecap="round" opacity=".32"/>
+    <path d="M8 26 48 2 90 26v38H8Z" fill="#16212f" stroke="#2d4156" stroke-width="1.3"/>
+    <path d="M0 28 48-2l50 30-5 7-45-27-43 27Z" fill="#d3e6f6" stroke="#7aa6c8" stroke-width="1"/>
+    <g class="lab-cover-snow-lamp">
+      <rect x="34" y="30" width="28" height="22" rx="2" fill="#f7be64" stroke="#362418" stroke-width="1.6"/>
+      <path d="M48 30v22M34 41h28" stroke="#3c2618" stroke-width="1.5"/>
+      <circle cx="55" cy="36" r="2.2" fill="#9c2d34" opacity=".68"/>
+    </g>
+    <path d="M32 52 14 78h66L64 52Z" fill="#f5b858" opacity=".16"/>
+  </g>
+  <g fill="#6d93b3" opacity=".55">
+    <ellipse cx="122" cy="176" rx="4.5" ry="2.1" transform="rotate(-14 122 176)"/>
+    <ellipse cx="139" cy="184" rx="4.5" ry="2.1" transform="rotate(-10 139 184)"/>
+    <ellipse cx="160" cy="188" rx="4.5" ry="2.1" transform="rotate(-6 160 188)"/>
+    <ellipse cx="182" cy="193" rx="4.5" ry="2.1" transform="rotate(-4 182 193)"/>
+    <ellipse cx="206" cy="196" rx="4.2" ry="1.8" opacity=".32"/>
+  </g>
+  <g class="lab-cover-snow-note" transform="translate(388 106) rotate(5)">
+    <rect x="-54" y="-66" width="108" height="132" rx="3" fill="#060910" opacity=".48" transform="translate(6 8)"/>
+    <path d="M-54-66h86l22 22v110H-54Z" fill="url(#@note-paper)" stroke="#8e99a6" stroke-width="1.2"/>
+    <path d="M32-66v22h22Z" fill="#b7b0a2"/>
+    <path d="M-38-40h54" stroke="#2a3542" stroke-width="3" stroke-linecap="round"/>
+    <path d="M-38-22h74m-74 13h64m-64 13h70m-70 25h56m-56 13h44" stroke="#465463" stroke-width="2.1" stroke-linecap="round" opacity=".76"/>
+    <path d="M-40 17h78" stroke="#c84850" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="-41" cy="-22" r="2.2" fill="#c84850"/><circle cx="-41" cy="4" r="2.2" fill="#c84850"/><circle cx="-41" cy="30" r="2.2" fill="#c84850"/>
+  </g>
+  <g class="lab-cover-snow-drift" fill="#e5f2ff">
+    <circle cx="48" cy="34" r="1.9" opacity=".82"/><circle cx="114" cy="76" r="1.4" opacity=".68"/><circle cx="152" cy="28" r="2.1" opacity=".76"/>
+    <circle cx="242" cy="52" r="1.7" opacity=".82"/><circle cx="294" cy="94" r="1.5" opacity=".7"/><circle cx="322" cy="36" r="2" opacity=".78"/>
+    <circle cx="468" cy="48" r="1.9" opacity=".82"/><circle cx="512" cy="92" r="1.5" opacity=".72"/><circle cx="88" cy="134" r="1.6" opacity=".66"/>
+    <circle cx="272" cy="146" r="1.7" opacity=".74"/><circle cx="486" cy="158" r="1.5" opacity=".68"/><circle cx="28" cy="98" r="1.4" opacity=".6"/>
+  </g>`
+}
+
+const templates: Readonly<Record<string, () => string>> = { race: racing, vault, omikuji, wick, letter, snowline, pulse, clip }
 
 export function projectCover(template: string, instanceId = template): string {
   const name = Object.prototype.hasOwnProperty.call(templates, template) ? template : 'generic'

@@ -13,10 +13,38 @@
   .lab-cover-wick-cards,
   .lab-cover-wick-flame,
   .lab-cover-omikuji-stick,
-  .lab-cover-petals {
-    transition: transform 650ms cubic-bezier(.2, .75, .25, 1);
+  .lab-cover-petals,
+  .lab-cover-letter-env,
+  .lab-cover-letter-flag,
+  .lab-cover-letter-spark,
+  .lab-cover-snow-note,
+  .lab-cover-snow-lamp,
+  .lab-cover-snow-drift {
+    transition: transform 650ms cubic-bezier(.2, .75, .25, 1), opacity 650ms ease;
     transform-box: fill-box;
     transform-origin: center;
+  }
+  .project-card:hover .lab-cover-letter-env,
+  .project-card:focus-within .lab-cover-letter-env {
+    transform: translateY(-7px) rotate(3deg);
+  }
+  .project-card:hover .lab-cover-letter-flag,
+  .project-card:focus-within .lab-cover-letter-flag {
+    transform: rotate(-10deg) translateY(-2px);
+  }
+  .project-card:hover .lab-cover-letter-spark {
+    transform: translateY(-4px) scale(1.06);
+  }
+  .project-card:hover .lab-cover-snow-note,
+  .project-card:focus-within .lab-cover-snow-note {
+    transform: translateY(-6px) rotate(-3deg);
+  }
+  .project-card:hover .lab-cover-snow-lamp,
+  .project-card:focus-within .lab-cover-snow-lamp {
+    transform: scale(1.06);
+  }
+  .project-card:hover .lab-cover-snow-drift {
+    transform: translate(-10px, 7px);
   }
   .project-card:hover .lab-cover-wick-cards,
   .project-card:focus-within .lab-cover-wick-cards {
