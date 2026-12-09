@@ -1,0 +1,101 @@
+{
+  "source": "Tripo mesh with locally authored skeleton and animation",
+  "sourceFile": "dunkleosteus.glb",
+  "generated": "2026-11-08T05:07:20.515Z",
+  "sha256": "74a8cdd5f82b82be4ff5ef116bfe701886460ad9f3c47b47a6436dfd615ea5a5",
+  "bytes": 13276184,
+  "geometry": {
+    "meshes": 1,
+    "primitives": 1,
+    "vertices": 129020,
+    "triangles": 240000,
+    "meshStats": [
+      {
+        "index": 0,
+        "triangles": 240000,
+        "vertices": 129020
+      }
+    ],
+    "bounds": {
+      "min": [
+        -0.7800067663192749,
+        -0.27981266379356384,
+        -0.3608435392379761
+      ],
+      "max": [
+        0.7800066471099854,
+        0.27983197569847107,
+        0.36078163981437683
+      ],
+      "size": [
+        1.5600134134292603,
+        0.5596446394920349,
+        0.7216251790523529
+      ],
+      "space": "scene_world"
+    },
+    "nonfinitePositions": 0
+  },
+  "materials": {
+    "count": 1,
+    "textures": 1,
+    "images": [
+      {
+        "index": 0,
+        "mimeType": "image/jpeg",
+        "embedded": true,
+        "bytes": 3592037,
+        "format": "JPEG",
+        "width": 4096,
+        "height": 4096
+      }
+    ]
+  },
+  "rigging": {
+    "skins": 1,
+    "joints": 14,
+    "animations": 5,
+    "clips": [
+      {
+        "index": 0,
+        "name": "Swim",
+        "channels": 42,
+        "duration": 2.0416667461395264,
+        "movingChannels": 13
+      },
+      {
+        "index": 1,
+        "name": "Sprint",
+        "channels": 42,
+        "duration": 2.0416667461395264,
+        "movingChannels": 13
+      },
+      {
+        "index": 2,
+        "name": "Feeding",
+        "channels": 42,
+        "duration": 2.0416667461395264,
+        "movingChannels": 14
+      },
+      {
+        "index": 3,
+        "name": "TurnLeft",
+        "channels": 42,
+        "duration": 2.0416667461395264,
+        "movingChannels": 14
+      },
+      {
+        "index": 4,
+        "name": "TurnRight",
+        "channels": 42,
+        "duration": 2.0416667461395264,
+        "movingChannels": 14
+      }
+    ]
+  },
+  "requiredExtensions": [],
+  "warnings": [],
+  "errors": [],
+  "structuralInspectionPassed": true,
+  "browserVerified": true
+}
