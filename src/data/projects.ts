@@ -55,7 +55,7 @@ export const projects: Project[] = [
     url: 'https://user-shuyun.github.io/dunkleosteus/',
     accent: '#80BDB5',
     template: 'generic',
-    coverImage: './dunkleosteus/cover.jpg',
+    coverImage: './dunkleosteus/cover.jpg?v=underwater',
     featured: true,
   },
   {
