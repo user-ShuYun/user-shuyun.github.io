@@ -1,0 +1,3258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>云端星语浮空岛 · 3D 微缩景观 · SHUYUN LAB</title>
+  <meta name="description" content="纯代码程序化雕塑的潮玩风浮空岛 3D 微缩景观：观星小屋、旋转风车、云端瀑布、红围巾小白猫与地下星晶，支持 4 种棚拍光影、白模/线框检视与 GLB/OBJ/STL 实时导出。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="云端星语浮空岛 · 3D 微缩景观 · SHUYUN LAB" />
+  <meta property="og:description" content="3.9 万面纯前端 WebGL2 浮空岛微缩景观，360° 自由交互与 3D 模型导出。" />
+  <meta property="og:image" content="./cover.jpg" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      background: #1b1824;
+      color: #f8f5f0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #viewport {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      cursor: grab;
+      touch-action: none;
+    }
+    #viewport:active { cursor: grabbing; }
+
+    /* Glass HUD */
+    .hud-panel {
+      position: fixed;
+      background: rgba(24, 22, 34, 0.62);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      box-shadow: 0 12px 36px rgba(10, 8, 18, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      color: #f7f4ef;
+      transition: background 0.35s ease, border-color 0.35s ease, color 0.35s ease;
+    }
+    body.light-hud .hud-panel {
+      background: rgba(255, 252, 247, 0.72);
+      border: 1px solid rgba(90, 74, 62, 0.14);
+      box-shadow: 0 10px 30px rgba(85, 65, 50, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      color: #362d28;
+    }
+
+    /* Top-left title card */
+    .title-card {
+      top: 18px;
+      left: 18px;
+      padding: 13px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: 310px;
+      pointer-events: auto;
+    }
+    .title-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.72;
+      font-weight: 600;
+    }
+    .title-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f59e6c;
+      box-shadow: 0 0 8px #f59e6c;
+    }
+    .title-main {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.25;
+    }
+    .title-sub {
+      font-size: 12px;
+      opacity: 0.72;
+      line-height: 1.4;
+    }
+    .stats-row {
+      margin-top: 6px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(128, 128, 128, 0.2);
+      display: flex;
+      gap: 12px;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.8;
+    }
+    .stats-row strong { font-weight: 600; }
+
+    /* Top-right export & display panel */
+    .right-panel {
+      top: 18px;
+      right: 18px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 232px;
+    }
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      opacity: 0.68;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .btn-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    button.ctrl-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: inherit;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 9px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    body.light-hud button.ctrl-btn {
+      border-color: rgba(80, 62, 48, 0.14);
+      background: rgba(255, 255, 255, 0.62);
+    }
+    button.ctrl-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+    body.light-hud button.ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: rgba(217, 107, 74, 0.42);
+    }
+    button.ctrl-btn.active {
+      background: linear-gradient(135deg, #e57a54, #d95d4e);
+      color: #fff !important;
+      border-color: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 4px 14px rgba(217, 93, 78, 0.35);
+    }
+    button.ctrl-btn.export-btn {
+      background: rgba(94, 184, 174, 0.16);
+      border-color: rgba(94, 184, 174, 0.38);
+      font-weight: 600;
+    }
+    body.light-hud button.ctrl-btn.export-btn {
+      background: rgba(54, 152, 142, 0.12);
+      border-color: rgba(54, 152, 142, 0.35);
+      color: #1f655e;
+    }
+    button.ctrl-btn.export-btn:hover {
+      background: linear-gradient(135deg, #43aa9e, #318a82);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Bottom camera bar */
+    .bottom-dock {
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: calc(100vw - 36px);
+    }
+    .dock-divider {
+      width: 1px;
+      height: 20px;
+      background: rgba(128, 128, 128, 0.28);
+      margin: 0 3px;
+    }
+
+    /* Interaction hint */
+    .hint-pill {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(20, 18, 30, 0.45);
+      color: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+      opacity: 0.85;
+      transition: opacity 0.5s ease;
+    }
+    body.light-hud .hint-pill {
+      background: rgba(55, 44, 36, 0.55);
+      color: #fff;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translate(-50%, -14px);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(28, 30, 42, 0.9);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s ease;
+      z-index: 30;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .collapse-toggle {
+      display: none;
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 20;
+    }
+
+    /* Return-to-Lab Pill & Pure View Mode */
+    .top-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px 4px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-decoration: none;
+      color: inherit;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: all 0.18s ease;
+    }
+    body.light-hud .back-pill {
+      background: rgba(255, 255, 255, 0.72);
+      border-color: rgba(80, 62, 48, 0.16);
+    }
+    .back-pill:hover {
+      transform: translateX(-2px);
+      background: rgba(229, 122, 84, 0.22);
+      border-color: rgba(229, 122, 84, 0.45);
+    }
+    .back-pill svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+    .pure-btn {
+      padding: 4px 8px !important;
+      font-size: 11px !important;
+      border-radius: 999px !important;
+    }
+    .hud-restore-pill {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 25;
+      padding: 8px 14px;
+      border-radius: 999px;
+      display: none;
+    }
+    body.hud-hidden .title-card,
+    body.hud-hidden .right-panel,
+    body.hud-hidden .bottom-dock,
+    body.hud-hidden .hint-pill,
+    body.hud-hidden .collapse-toggle {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px);
+    }
+    body.hud-hidden .hud-restore-pill {
+      display: inline-flex;
+    }
+    .title-card, .right-panel, .bottom-dock {
+      transition: background 0.35s ease, border-color 0.35s ease, color 0.35s ease, opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    @media (max-width: 760px) {
+      .title-card { max-width: 220px; padding: 10px 13px; }
+      .title-main { font-size: 15px; }
+      .title-sub { display: none; }
+      .right-panel {
+        top: 62px;
+        right: 14px;
+        width: 215px;
+      }
+      .right-panel.mobile-hidden { display: none; }
+      .collapse-toggle { display: inline-flex; }
+      .hint-pill { display: none; }
+    }
+  </style>
+</head>
+<body class="light-hud">
+  <canvas id="viewport"></canvas>
+
+  <div class="hud-panel title-card">
+    <div class="top-nav-row">
+      <a class="back-pill" href="../#projects" title="返回 SHUYUN LAB 作品库">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        <span>返回 SHUYUN LAB</span>
+      </a>
+      <button id="btnPureHud" class="ctrl-btn pure-btn" type="button" title="纯净观展模式 (快捷键 H)">纯净观展</button>
+    </div>
+    <div class="title-badge"><span class="title-dot"></span>PROCEDURAL 3D DIORAMA</div>
+    <div class="title-main">云端星语浮空岛</div>
+    <div class="title-sub">精致潮玩风格化微缩景观 · 观星小屋、旋转风车、云端瀑布与地下星晶</div>
+    <div class="stats-row">
+      <span>三角面 <strong id="statTris">--</strong></span>
+      <span>顶点 <strong id="statVerts">--</strong></span>
+      <span>部件 <strong id="statParts">--</strong></span>
+    </div>
+  </div>
+
+  <button id="btnRestoreHud" class="hud-panel ctrl-btn hud-restore-pill" type="button" title="恢复控制界面 (快捷键 H)">恢复界面 (H)</button>
+
+  <button id="mobileMenuBtn" class="hud-panel ctrl-btn collapse-toggle" style="padding:8px 12px;border-radius:12px;">控制面板</button>
+
+  <div id="rightPanel" class="hud-panel right-panel">
+    <div>
+      <div class="section-label"><span>光影氛围</span><span id="moodTag">棚拍柔光</span></div>
+      <div class="btn-grid" id="moodBtns">
+        <button class="ctrl-btn active" data-mood="studio"><span class="swatch" style="background:#f5c7a3"></span>奶油棚拍</button>
+        <button class="ctrl-btn" data-mood="sunset"><span class="swatch" style="background:#f27b53"></span>落日琥珀</button>
+        <button class="ctrl-btn" data-mood="night"><span class="swatch" style="background:#3e58a8"></span>星夜微光</button>
+        <button class="ctrl-btn" data-mood="morning"><span class="swatch" style="background:#8dd0e8"></span>清晨薄雾</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label"><span>建模检视</span></div>
+      <div class="btn-row-3" id="renderModeBtns">
+        <button class="ctrl-btn active" data-mode="pbr">全彩渲染</button>
+        <button class="ctrl-btn" data-mode="clay">白模素雕</button>
+        <button class="ctrl-btn" data-mode="wire">拓扑线框</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label"><span>动态展示</span></div>
+      <div class="btn-grid">
+        <button id="btnAutoRotate" class="ctrl-btn active">自动环绕</button>
+        <button id="btnAnim" class="ctrl-btn active">场景动画</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label"><span>导出 3D 模型文件</span></div>
+      <div class="btn-row-3">
+        <button id="expGlb" class="ctrl-btn export-btn" title="导出带色彩与 PBR 材质的 glTF 2.0 二进制模型">.GLB</button>
+        <button id="expObj" class="ctrl-btn export-btn" title="导出分组 Wavefront OBJ 网格">.OBJ</button>
+        <button id="expStl" class="ctrl-btn export-btn" title="导出适合 3D 打印的二进制 STL">.STL</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint-pill" id="hintPill">左键拖拽 360° 旋转 · 滚轮缩放 · 右键平移 · 双击重置 · H 纯净观展</div>
+
+  <div class="hud-panel bottom-dock" id="camBtns">
+    <button class="ctrl-btn active" data-cam="hero">全景微缩</button>
+    <button class="ctrl-btn" data-cam="cottage">观星小屋</button>
+    <button class="ctrl-btn" data-cam="waterfall">瀑布与小猫</button>
+    <button class="ctrl-btn" data-cam="crystal">底部晶洞</button>
+    <button class="ctrl-btn" data-cam="top">鸟瞰总览</button>
+  </div>
+
+  <div id="toast">已导出模型文件</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================================
+     1. LINEAR ALGEBRA & MATRIX UTILITIES (Column-major Float32Array)
+  ============================================================================ */
+  const Mat4 = {
+    create() {
+      const m = new Float32Array(16);
+      m[0] = m[5] = m[10] = m[15] = 1;
+      return m;
+    },
+    identity(m) {
+      m.fill(0);
+      m[0] = m[5] = m[10] = m[15] = 1;
+      return m;
+    },
+    multiply(out, a, b) {
+      const r = new Float32Array(16);
+      for (let c = 0; c < 4; c++) {
+        const b0 = b[c * 4], b1 = b[c * 4 + 1], b2 = b[c * 4 + 2], b3 = b[c * 4 + 3];
+        r[c * 4]     = a[0] * b0 + a[4] * b1 + a[8]  * b2 + a[12] * b3;
+        r[c * 4 + 1] = a[1] * b0 + a[5] * b1 + a[9]  * b2 + a[13] * b3;
+        r[c * 4 + 2] = a[2] * b0 + a[6] * b1 + a[10] * b2 + a[14] * b3;
+        r[c * 4 + 3] = a[3] * b0 + a[7] * b1 + a[11] * b2 + a[15] * b3;
+      }
+      out.set(r);
+      return out;
+    },
+    fromTRS(out, pos, rot, scl) {
+      const cx = Math.cos(rot[0]), sx = Math.sin(rot[0]);
+      const cy = Math.cos(rot[1]), sy = Math.sin(rot[1]);
+      const cz = Math.cos(rot[2]), sz = Math.sin(rot[2]);
+      // R = Ry * Rx * Rz (clean intuitive Euler YXZ)
+      const r00 = cy * cz + sy * sx * sz;
+      const r01 = -cy * sz + sy * sx * cz;
+      const r02 = sy * cx;
+      const r10 = cx * sz;
+      const r11 = cx * cz;
+      const r12 = -sx;
+      const r20 = -sy * cz + cy * sx * sz;
+      const r21 = sy * sz + cy * sx * cz;
+      const r22 = cy * cx;
+      out[0] = r00 * scl[0]; out[1] = r10 * scl[0]; out[2] = r20 * scl[0]; out[3] = 0;
+      out[4] = r01 * scl[1]; out[5] = r11 * scl[1]; out[6] = r21 * scl[1]; out[7] = 0;
+      out[8] = r02 * scl[2]; out[9] = r12 * scl[2]; out[10] = r22 * scl[2]; out[11] = 0;
+      out[12] = pos[0];      out[13] = pos[1];      out[14] = pos[2];      out[15] = 1;
+      return out;
+    },
+    perspective(out, fovy, aspect, near, far) {
+      const f = 1.0 / Math.tan(fovy * 0.5);
+      const nf = 1 / (near - far);
+      out.fill(0);
+      out[0] = f / aspect;
+      out[5] = f;
+      out[10] = (far + near) * nf;
+      out[11] = -1;
+      out[14] = 2 * far * near * nf;
+      return out;
+    },
+    ortho(out, l, r, b, t, n, f) {
+      out.fill(0);
+      out[0] = 2 / (r - l);
+      out[5] = 2 / (t - b);
+      out[10] = -2 / (f - n);
+      out[12] = -(r + l) / (r - l);
+      out[13] = -(t + b) / (t - b);
+      out[14] = -(f + n) / (f - n);
+      out[15] = 1;
+      return out;
+    },
+    lookAt(out, eye, target, up) {
+      let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+      let zl = Math.hypot(zx, zy, zz) || 1;
+      zx /= zl; zy /= zl; zz /= zl;
+      let xx = up[1] * zz - up[2] * zy;
+      let xy = up[2] * zx - up[0] * zz;
+      let xz = up[0] * zy - up[1] * zx;
+      let xl = Math.hypot(xx, xy, xz) || 1;
+      xx /= xl; xy /= xl; xz /= xl;
+      const yx = zy * xz - zz * xy;
+      const yy = zz * xx - zx * xz;
+      const yz = zx * xy - zy * xx;
+      out[0] = xx; out[1] = yx; out[2] = zx; out[3] = 0;
+      out[4] = xy; out[5] = yy; out[6] = zy; out[7] = 0;
+      out[8] = xz; out[9] = yz; out[10] = zz; out[11] = 0;
+      out[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
+      out[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
+      out[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]);
+      out[15] = 1;
+      return out;
+    },
+    normalMat3(m) {
+      const a00 = m[0], a01 = m[1], a02 = m[2];
+      const a10 = m[4], a11 = m[5], a12 = m[6];
+      const a20 = m[8], a21 = m[9], a22 = m[10];
+      const b01 = a22 * a11 - a12 * a21;
+      const b11 = -a22 * a10 + a12 * a20;
+      const b21 = a21 * a10 - a11 * a20;
+      let det = a00 * b01 + a01 * b11 + a02 * b21;
+      if (Math.abs(det) < 1e-8) det = 1;
+      det = 1.0 / det;
+      return new Float32Array([
+        b01 * det, (-a22 * a01 + a02 * a21) * det, (a12 * a01 - a02 * a11) * det,
+        b11 * det, (a22 * a00 - a02 * a20) * det, (-a12 * a00 + a02 * a10) * det,
+        b21 * det, (-a21 * a00 + a01 * a20) * det, (a11 * a00 - a01 * a10) * det,
+      ]);
+    },
+    transformPoint(m, x, y, z) {
+      return [
+        m[0] * x + m[4] * y + m[8]  * z + m[12],
+        m[1] * x + m[5] * y + m[9]  * z + m[13],
+        m[2] * x + m[6] * y + m[10] * z + m[14],
+      ];
+    },
+    transformNormal(nm, x, y, z) {
+      const nx = nm[0] * x + nm[3] * y + nm[6] * z;
+      const ny = nm[1] * x + nm[4] * y + nm[7] * z;
+      const nz = nm[2] * x + nm[5] * y + nm[8] * z;
+      const l = Math.hypot(nx, ny, nz) || 1;
+      return [nx / l, ny / l, nz / l];
+    }
+  };
+
+  /* ============================================================================
+     2. COLOR & PROCEDURAL NOISE HELPERS
+  ============================================================================ */
+  function hex(h) {
+    const n = typeof h === 'string' ? parseInt(h.replace('#', ''), 16) : h;
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  }
+  function mixCol(a, b, t) {
+    const k = Math.max(0, Math.min(1, t));
+    return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  }
+  function hash3(x, y, z) {
+    const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453123;
+    return s - Math.floor(s);
+  }
+  function smoothNoise(x, y, z) {
+    const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
+    const fx = x - ix, fy = y - iy, fz = z - iz;
+    const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy), uz = fz * fz * (3 - 2 * fz);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const c000 = hash3(ix, iy, iz), c100 = hash3(ix + 1, iy, iz);
+    const c010 = hash3(ix, iy + 1, iz), c110 = hash3(ix + 1, iy + 1, iz);
+    const c001 = hash3(ix, iy, iz + 1), c101 = hash3(ix + 1, iy, iz + 1);
+    const c011 = hash3(ix, iy + 1, iz + 1), c111 = hash3(ix + 1, iy + 1, iz + 1);
+    return lerp(
+      lerp(lerp(c000, c100, ux), lerp(c010, c110, ux), uy),
+      lerp(lerp(c001, c101, ux), lerp(c011, c111, ux), uy),
+      uz
+    );
+  }
+  function fbm(x, y, z) {
+    return 0.55 * smoothNoise(x, y, z)
+         + 0.30 * smoothNoise(x * 2.1 + 7.3, y * 2.1 - 4.1, z * 2.1 + 1.9)
+         + 0.15 * smoothNoise(x * 4.3 - 2.7, y * 4.3 + 5.2, z * 4.3 - 6.4);
+  }
+
+  /* ============================================================================
+     3. PROCEDURAL 3D MESH BUILDER (with Baked AO, Per-Vertex PBR & Winding Fix)
+  ============================================================================ */
+  class MeshBuilder {
+    constructor() {
+      this.pos = [];
+      this.norm = [];
+      this.col = [];
+      this.mat = []; // roughness, metallic, emissive, ao
+      this.idx = [];
+    }
+
+    addVertex(x, y, z, nx, ny, nz, color, mat = [0.72, 0.0, 0.0, 1.0]) {
+      const id = this.pos.length / 3;
+      this.pos.push(x, y, z);
+      this.norm.push(nx, ny, nz);
+      this.col.push(color[0], color[1], color[2]);
+      this.mat.push(mat[0], mat[1], mat[2], mat[3]);
+      return id;
+    }
+
+    addTri(a, b, c) {
+      this.idx.push(a, b, c);
+    }
+
+    addQuad(a, b, c, d) {
+      this.idx.push(a, b, c, a, c, d);
+    }
+
+    appendRaw(verts, tris, colorFn, mat = [0.72, 0.0, 0.0, 1.0], opts = {}) {
+      const flat = !!opts.flat;
+      const tPos = opts.pos || [0, 0, 0];
+      const tRot = opts.rot || [0, 0, 0];
+      const tScl = opts.scl || [1, 1, 1];
+      const m = Mat4.fromTRS(Mat4.create(), tPos, tRot, tScl);
+      const nm = Mat4.normalMat3(m);
+
+      // Transform positions first
+      const tv = verts.map(v => Mat4.transformPoint(m, v[0], v[1], v[2]));
+
+      if (flat) {
+        for (const t of tris) {
+          const a = tv[t[0]], b = tv[t[1]], c = tv[t[2]];
+          const e1x = b[0] - a[0], e1y = b[1] - a[1], e1z = b[2] - a[2];
+          const e2x = c[0] - a[0], e2y = c[1] - a[1], e2z = c[2] - a[2];
+          let nx = e1y * e2z - e1z * e2y;
+          let ny = e1z * e2x - e1x * e2z;
+          let nz = e1x * e2y - e1y * e2x;
+          const nl = Math.hypot(nx, ny, nz) || 1;
+          nx /= nl; ny /= nl; nz /= nl;
+          const cx = (a[0] + b[0] + c[0]) / 3;
+          const cy = (a[1] + b[1] + c[1]) / 3;
+          const cz = (a[2] + b[2] + c[2]) / 3;
+          const colA = typeof colorFn === 'function' ? colorFn(a[0], a[1], a[2], nx, ny, nz, verts[t[0]]) : colorFn;
+          const colB = typeof colorFn === 'function' ? colorFn(b[0], b[1], b[2], nx, ny, nz, verts[t[1]]) : colorFn;
+          const colC = typeof colorFn === 'function' ? colorFn(c[0], c[1], c[2], nx, ny, nz, verts[t[2]]) : colorFn;
+          const mA = typeof mat === 'function' ? mat(cx, cy, cz, nx, ny, nz) : mat;
+          const i0 = this.addVertex(a[0], a[1], a[2], nx, ny, nz, colA, mA);
+          const i1 = this.addVertex(b[0], b[1], b[2], nx, ny, nz, colB, mA);
+          const i2 = this.addVertex(c[0], c[1], c[2], nx, ny, nz, colC, mA);
+          this.addTri(i0, i1, i2);
+        }
+      } else {
+        // Compute smooth area-weighted normals
+        const nAcc = tv.map(() => [0, 0, 0]);
+        for (const t of tris) {
+          const a = tv[t[0]], b = tv[t[1]], c = tv[t[2]];
+          const e1x = b[0] - a[0], e1y = b[1] - a[1], e1z = b[2] - a[2];
+          const e2x = c[0] - a[0], e2y = c[1] - a[1], e2z = c[2] - a[2];
+          const nx = e1y * e2z - e1z * e2y;
+          const ny = e1z * e2x - e1x * e2z;
+          const nz = e1x * e2y - e1y * e2x;
+          for (const vi of t) {
+            nAcc[vi][0] += nx; nAcc[vi][1] += ny; nAcc[vi][2] += nz;
+          }
+        }
+        const base = this.pos.length / 3;
+        for (let i = 0; i < tv.length; i++) {
+          const p = tv[i];
+          let nx = nAcc[i][0], ny = nAcc[i][1], nz = nAcc[i][2];
+          const nl = Math.hypot(nx, ny, nz) || 1;
+          nx /= nl; ny /= nl; nz /= nl;
+          if (opts.customNormals && opts.customNormals[i]) {
+            const cn = Mat4.transformNormal(nm, opts.customNormals[i][0], opts.customNormals[i][1], opts.customNormals[i][2]);
+            nx = cn[0]; ny = cn[1]; nz = cn[2];
+          }
+          const c = typeof colorFn === 'function' ? colorFn(p[0], p[1], p[2], nx, ny, nz, verts[i]) : colorFn;
+          const mm = typeof mat === 'function' ? mat(p[0], p[1], p[2], nx, ny, nz, verts[i]) : mat;
+          this.addVertex(p[0], p[1], p[2], nx, ny, nz, c, mm);
+        }
+        for (const t of tris) {
+          this.addTri(base + t[0], base + t[1], base + t[2]);
+        }
+      }
+      return this;
+    }
+
+    // Rounded bevel box (Signature designer-toy chunky bevel!)
+    addRoundedBox(w, h, d, r, segs, colorFn, mat, opts = {}) {
+      const rx = Math.min(r, w * 0.45), ry = Math.min(r, h * 0.45), rz = Math.min(r, d * 0.45);
+      const bx = w * 0.5 - rx, by = h * 0.5 - ry, bz = d * 0.5 - rz;
+      const n = Math.max(2, segs);
+      // Create sphere and stretch octants
+      const lat = n * 2 + 1;
+      const lon = n * 4;
+      const verts = [];
+      const tris = [];
+      for (let i = 0; i <= lat; i++) {
+        const phi = (i / lat) * Math.PI;
+        const sp = Math.sin(phi), cp = Math.cos(phi);
+        for (let j = 0; j <= lon; j++) {
+          const th = (j / lon) * Math.PI * 2;
+          const ct = Math.cos(th), st = Math.sin(th);
+          const ux = sp * ct, uy = cp, uz = sp * st;
+          const x = Math.sign(ux) * bx + ux * rx;
+          const y = Math.sign(uy) * by + uy * ry;
+          const z = Math.sign(uz) * bz + uz * rz;
+          verts.push([x, y, z]);
+        }
+      }
+      const stride = lon + 1;
+      for (let i = 0; i < lat; i++) {
+        for (let j = 0; j < lon; j++) {
+          const a = i * stride + j;
+          const b = (i + 1) * stride + j;
+          const c = (i + 1) * stride + (j + 1);
+          const dd = i * stride + (j + 1);
+          // Outward CCW when looking from outside:
+          // as j increases (th increases, +X -> +Z clockwise from +Y), so (a, dd, c) & (a, c, b)
+          if (i > 0) tris.push([a, dd, c]);
+          if (i < lat - 1) tris.push([a, c, b]);
+        }
+      }
+      return this.appendRaw(verts, tris, colorFn, mat, opts);
+    }
+
+    // Crisp box (for timber beams, window frames, planks)
+    addBox(w, h, d, colorFn, mat, opts = {}) {
+      const x = w * 0.5, y = h * 0.5, z = d * 0.5;
+      const verts = [
+        [-x,-y, z],[ x,-y, z],[ x, y, z],[-x, y, z], // +Z
+        [ x,-y,-z],[-x,-y,-z],[-x, y,-z],[ x, y,-z], // -Z
+        [-x, y, z],[ x, y, z],[ x, y,-z],[-x, y,-z], // +Y
+        [-x,-y,-z],[ x,-y,-z],[ x,-y, z],[-x,-y, z], // -Y
+        [ x,-y, z],[ x,-y,-z],[ x, y,-z],[ x, y, z], // +X
+        [-x,-y,-z],[-x,-y, z],[-x, y, z],[-x, y,-z], // -X
+      ];
+      const tris = [];
+      for (let f = 0; f < 6; f++) {
+        const o = f * 4;
+        tris.push([o, o + 1, o + 2], [o, o + 2, o + 3]);
+      }
+      return this.appendRaw(verts, tris, colorFn, mat, { ...opts, flat: true });
+    }
+
+    // Sculpted sphere / plush foliage / clouds / pebbles
+    addSphere(rx, ry, rz, segU, segV, colorFn, mat, opts = {}) {
+      const verts = [];
+      const tris = [];
+      const deform = opts.deform;
+      for (let i = 0; i <= segV; i++) {
+        const phi = (i / segV) * Math.PI;
+        const sp = Math.sin(phi), cp = Math.cos(phi);
+        for (let j = 0; j <= segU; j++) {
+          const th = (j / segU) * Math.PI * 2;
+          let x = sp * Math.cos(th) * rx;
+          let y = cp * ry;
+          let z = sp * Math.sin(th) * rz;
+          if (deform) {
+            const p = deform(x, y, z, th, phi);
+            x = p[0]; y = p[1]; z = p[2];
+          }
+          verts.push([x, y, z]);
+        }
+      }
+      const stride = segU + 1;
+      for (let i = 0; i < segV; i++) {
+        for (let j = 0; j < segU; j++) {
+          const a = i * stride + j;
+          const b = (i + 1) * stride + j;
+          const c = (i + 1) * stride + (j + 1);
+          const d = i * stride + (j + 1);
+          if (i > 0) tris.push([a, d, c]);
+          if (i < segV - 1) tris.push([a, c, b]);
+        }
+      }
+      return this.appendRaw(verts, tris, colorFn, mat, opts);
+    }
+
+    // Cylinder / Cone / Prism / Hex Crystal (bottom y=-h/2 to top y=+h/2)
+    addCylinder(rTop, rBot, h, segs, colorFn, mat, opts = {}) {
+      const verts = [];
+      const tris = [];
+      const y0 = -h * 0.5, y1 = h * 0.5;
+      const capTop = opts.capTop !== false;
+      const capBot = opts.capBot !== false;
+      const twist = opts.twist || 0;
+      const rings = Math.max(1, opts.rings || 1);
+      for (let r = 0; r <= rings; r++) {
+        const t = r / rings;
+        const y = y0 + h * t;
+        const rad = rBot + (rTop - rBot) * t;
+        for (let j = 0; j <= segs; j++) {
+          const th = (j / segs) * Math.PI * 2 + twist * t;
+          const radMod = opts.radFn ? opts.radFn(th, t, rad) : rad;
+          verts.push([Math.cos(th) * radMod, y, Math.sin(th) * radMod]);
+        }
+      }
+      const stride = segs + 1;
+      for (let r = 0; r < rings; r++) {
+        for (let j = 0; j < segs; j++) {
+          const a = r * stride + j;
+          const b = (r + 1) * stride + j;
+          const c = (r + 1) * stride + j + 1;
+          const d = r * stride + j + 1;
+          // At y1 (b, c) above y0 (a, d): as j increases th increases (CW from +Y),
+          // so outward CCW is (a, b, c) and (a, c, d). Verify: (b-a)=(0,+1,0), (c-a)=(-sin, +1, cos),
+          // cross = (cos, 0, sin) -> OUTWARD!
+          tris.push([a, b, c], [a, c, d]);
+        }
+      }
+      if (capTop && rTop > 1e-4) {
+        const centerIdx = verts.length;
+        verts.push([0, y1, 0]);
+        const ringStart = verts.length;
+        for (let j = 0; j <= segs; j++) {
+          const th = (j / segs) * Math.PI * 2 + twist;
+          const radMod = opts.radFn ? opts.radFn(th, 1, rTop) : rTop;
+          verts.push([Math.cos(th) * radMod, y1, Math.sin(th) * radMod]);
+        }
+        for (let j = 0; j < segs; j++) {
+          // Looking from +Y, j goes CW, so CCW is center -> j+1 -> j
+          tris.push([centerIdx, ringStart + j + 1, ringStart + j]);
+        }
+      }
+      if (capBot && rBot > 1e-4) {
+        const centerIdx = verts.length;
+        verts.push([0, y0, 0]);
+        const ringStart = verts.length;
+        for (let j = 0; j <= segs; j++) {
+          const th = (j / segs) * Math.PI * 2;
+          const radMod = opts.radFn ? opts.radFn(th, 0, rBot) : rBot;
+          verts.push([Math.cos(th) * radMod, y0, Math.sin(th) * radMod]);
+        }
+        for (let j = 0; j < segs; j++) {
+          tris.push([centerIdx, ringStart + j, ringStart + j + 1]);
+        }
+      }
+      return this.appendRaw(verts, tris, colorFn, mat, opts);
+    }
+
+    // Lathe along profile [[r, y], ...] going from bottom to top
+    addLathe(profile, segs, colorFn, mat, opts = {}) {
+      const verts = [];
+      const tris = [];
+      const radFn = opts.radFn;
+      for (let i = 0; i < profile.length; i++) {
+        const [pr, py] = profile[i];
+        for (let j = 0; j <= segs; j++) {
+          const th = (j / segs) * Math.PI * 2;
+          const r = radFn ? radFn(th, i / (profile.length - 1), pr, py) : pr;
+          verts.push([Math.cos(th) * r, py, Math.sin(th) * r]);
+        }
+      }
+      const stride = segs + 1;
+      for (let i = 0; i < profile.length - 1; i++) {
+        for (let j = 0; j < segs; j++) {
+          const a = i * stride + j;
+          const b = (i + 1) * stride + j;
+          const c = (i + 1) * stride + j + 1;
+          const d = i * stride + j + 1;
+          tris.push([a, b, c], [a, c, d]);
+        }
+      }
+      return this.appendRaw(verts, tris, colorFn, mat, opts);
+    }
+
+    // Tube along 3D curve points [[x,y,z,r], ...]
+    addTube(points, radialSegs, colorFn, mat, opts = {}) {
+      const verts = [];
+      const tris = [];
+      const n = points.length;
+      let prevN = [1, 0, 0];
+      for (let i = 0; i < n; i++) {
+        const p = points[i];
+        const prev = points[Math.max(0, i - 1)];
+        const next = points[Math.min(n - 1, i + 1)];
+        let tx = next[0] - prev[0], ty = next[1] - prev[1], tz = next[2] - prev[2];
+        const tl = Math.hypot(tx, ty, tz) || 1;
+        tx /= tl; ty /= tl; tz /= tl;
+        // Orthonormal frame
+        let up = Math.abs(ty) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+        if (i > 0) up = prevN;
+        let bx = ty * up[2] - tz * up[1];
+        let by = tz * up[0] - tx * up[2];
+        let bz = tx * up[1] - ty * up[0];
+        let bl = Math.hypot(bx, by, bz);
+        if (bl < 1e-4) {
+          up = [0, 0, 1];
+          bx = ty * up[2] - tz * up[1];
+          by = tz * up[0] - tx * up[2];
+          bz = tx * up[1] - ty * up[0];
+          bl = Math.hypot(bx, by, bz) || 1;
+        }
+        bx /= bl; by /= bl; bz /= bl;
+        const nx = by * tz - bz * ty;
+        const ny = bz * tx - bx * tz;
+        const nz = bx * ty - by * tx;
+        prevN = [nx, ny, nz];
+        const r = p[3];
+        for (let j = 0; j <= radialSegs; j++) {
+          const th = (j / radialSegs) * Math.PI * 2;
+          const ca = Math.cos(th), sa = Math.sin(th);
+          verts.push([
+            p[0] + (nx * ca + bx * sa) * r,
+            p[1] + (ny * ca + by * sa) * r,
+            p[2] + (nz * ca + bz * sa) * r
+          ]);
+        }
+      }
+      const stride = radialSegs + 1;
+      for (let i = 0; i < n - 1; i++) {
+        for (let j = 0; j < radialSegs; j++) {
+          const a = i * stride + j;
+          const b = (i + 1) * stride + j;
+          const c = (i + 1) * stride + j + 1;
+          const d = i * stride + j + 1;
+          // Verify winding: (b-a)=T, (d-a)=d/dth = -N sin + B cos; T x (-N sin + B cos) = -B sin - N cos = INWARD
+          // So flip to (a, d, c), (a, c, b) -> OUTWARD!
+          tris.push([a, d, c], [a, c, b]);
+        }
+      }
+      if (opts.capEnds !== false) {
+        const sIdx = verts.length;
+        verts.push([points[0][0], points[0][1], points[0][2]]);
+        for (let j = 0; j < radialSegs; j++) tris.push([sIdx, j, j + 1]);
+        const eIdx = verts.length;
+        const last = (n - 1) * stride;
+        verts.push([points[n - 1][0], points[n - 1][1], points[n - 1][2]]);
+        for (let j = 0; j < radialSegs; j++) tris.push([eIdx, last + j + 1, last + j]);
+      }
+      return this.appendRaw(verts, tris, colorFn, mat, opts);
+    }
+
+    // Torus ring (in XZ plane)
+    addTorus(R, r, segU, segV, colorFn, mat, opts = {}) {
+      const verts = [];
+      const tris = [];
+      for (let i = 0; i <= segU; i++) {
+        const u = (i / segU) * Math.PI * 2;
+        const cu = Math.cos(u), su = Math.sin(u);
+        for (let j = 0; j <= segV; j++) {
+          const v = (j / segV) * Math.PI * 2;
+          const cv = Math.cos(v), sv = Math.sin(v);
+          const rr = R + r * cv;
+          verts.push([rr * cu, r * sv, rr * su]);
+        }
+      }
+      const stride = segV + 1;
+      for (let i = 0; i < segU; i++) {
+        for (let j = 0; j < segV; j++) {
+          const a = i * stride + j;
+          const b = (i + 1) * stride + j;
+          const c = (i + 1) * stride + j + 1;
+          const d = i * stride + j + 1;
+          tris.push([a, d, c], [a, c, b]);
+        }
+      }
+      return this.appendRaw(verts, tris, colorFn, mat, opts);
+    }
+
+    // Pointed Crystal Shard
+    addCrystal(r, h, sides, colorFn, mat, opts = {}) {
+      const tipH = h * 0.28;
+      const bodyH = h * 0.72;
+      const profile = [
+        [0.001, 0],
+        [r * 0.78, 0.02],
+        [r * 1.0, bodyH * 0.45],
+        [r * 0.88, bodyH],
+        [0.001, h]
+      ];
+      return this.addLathe(profile, sides, colorFn, mat, { ...opts, flat: true });
+    }
+
+    build() {
+      return {
+        positions: new Float32Array(this.pos),
+        normals: new Float32Array(this.norm),
+        colors: new Float32Array(this.col),
+        materials: new Float32Array(this.mat),
+        indices: new Uint32Array(this.idx),
+        vertCount: this.pos.length / 3,
+        triCount: this.idx.length / 3
+      };
+    }
+  }
+
+  /* ============================================================================
+     4. SCENE GRAPH & DIORAMA SCULPTING ("云端星语浮空岛")
+  ============================================================================ */
+  class SceneNode {
+    constructor(name, meshData = null, opts = {}) {
+      this.name = name;
+      this.meshData = meshData;
+      this.pos = opts.pos ? [...opts.pos] : [0, 0, 0];
+      this.rot = opts.rot ? [...opts.rot] : [0, 0, 0];
+      this.scl = opts.scl ? [...opts.scl] : [1, 1, 1];
+      this.parent = null;
+      this.children = [];
+      this.localMatrix = Mat4.create();
+      this.worldMatrix = Mat4.create();
+      this.castShadow = opts.castShadow !== false;
+      this.waterFlag = opts.waterFlag || 0; // 1 = pond ripple, 2 = waterfall scroll
+      this.translucent = !!opts.translucent;
+      this.alpha = opts.alpha !== undefined ? opts.alpha : 1.0;
+      this.gpu = null;
+      this.exportable = opts.exportable !== false;
+    }
+    add(child) {
+      child.parent = this;
+      this.children.push(child);
+      return child;
+    }
+    updateMatrices() {
+      Mat4.fromTRS(this.localMatrix, this.pos, this.rot, this.scl);
+      if (this.parent) {
+        Mat4.multiply(this.worldMatrix, this.parent.worldMatrix, this.localMatrix);
+      } else {
+        this.worldMatrix.set(this.localMatrix);
+      }
+      for (const ch of this.children) ch.updateMatrices();
+    }
+  }
+
+  // Palette (Cohesive Pixar / Designer Vinyl Toy Warm-Pastel Harmony)
+  const PAL = {
+    grassTop:    hex('#7ec87b'),
+    grassBright: hex('#a6dc7f'),
+    grassDeep:   hex('#4f9468'),
+    soilWarm:    hex('#9e6f52'),
+    soilDark:    hex('#6f4a3b'),
+    rockMid:     hex('#7c7689'),
+    rockWarm:    hex('#9b867d'),
+    rockDeep:    hex('#4c4a61'),
+    stucco:      hex('#f6ede0'),
+    stuccoShade: hex('#e5d5c2'),
+    timber:      hex('#7a4e37'),
+    timberDark:  hex('#573526'),
+    timberLight: hex('#b57c52'),
+    stone:       hex('#c8bfb4'),
+    stoneDark:   hex('#8d8684'),
+    roofMain:    hex('#db654b'),
+    roofLight:   hex('#ec8162'),
+    roofShade:   hex('#b34636'),
+    copper:      hex('#5ca39a'),
+    copperLight: hex('#7ec4ba'),
+    brass:       hex('#eab95d'),
+    windowGlow:  hex('#ffda85'),
+    lanternGlow: hex('#ffe499'),
+    crystalMain: hex('#5cf0e8'),
+    crystalDeep: hex('#26a8c4'),
+    waterPond:   hex('#56c8cf'),
+    waterDeep:   hex('#2c8ea4'),
+    waterFoam:   hex('#e9fbff'),
+    blossom1:    hex('#f7a4b4'),
+    blossom2:    hex('#fbd0d6'),
+    blossom3:    hex('#e07990'),
+    pine1:       hex('#43876e'),
+    pine2:       hex('#5ea67d'),
+    pine3:       hex('#2f6659'),
+    cloud:       hex('#fffaf4'),
+    cloudShade:  hex('#e8e2ee'),
+    mushRed:     hex('#e2524c'),
+    mushCream:   hex('#f9eedc'),
+    catWhite:    hex('#fcfaf7'),
+    catScarf:    hex('#eb6b56'),
+  };
+
+  function islandRadiusAt(theta) {
+    // Organic sculpted plateau silhouette with subtle notch near waterfall (theta ~ 0.56 rad)
+    let r = 3.25
+      + 0.24 * Math.cos(2 * theta - 0.5)
+      + 0.17 * Math.sin(3 * theta + 0.9)
+      + 0.08 * Math.cos(5 * theta + 0.2);
+    // Subtle waterfall bay indent at theta ~ 0.56
+    const diff = Math.atan2(Math.sin(theta - 0.56), Math.cos(theta - 0.56));
+    r -= 0.28 * Math.exp(-(diff * diff) / 0.14);
+    return r;
+  }
+
+  function buildFloatingIslandScene() {
+    const root = new SceneNode('CloudspireDiorama');
+    const animRefs = {
+      islandGroup: null,
+      windmill: null,
+      telescope: null,
+      islets: [],
+      clouds: [],
+      smokePuffs: [],
+      petals: [],
+      fireflies: [],
+      mistSpheres: [],
+      boat: null,
+    };
+
+    const islandGroup = new SceneNode('MainFloatingIsland');
+    root.add(islandGroup);
+    animRefs.islandGroup = islandGroup;
+
+    /* ------------------------------------------------------------------------
+       A. SCULPTED FLOATING ISLAND BASE (Rock Spire + Cliff Rim + Dual Terraces)
+    ------------------------------------------------------------------------ */
+    {
+      const mb = new MeshBuilder();
+
+      // 1) Underside Faceted Rock Cone (flat-shaded geological strata)
+      const rockProfile = [
+        [0.01, -3.72],
+        [0.42, -3.28],
+        [0.98, -2.68],
+        [1.56, -2.02],
+        [2.28, -1.35],
+        [2.85, -0.78],
+        [3.16, -0.34],
+        [3.10, -0.14],
+      ];
+      mb.addLathe(rockProfile, 26, (x, y, z, nx, ny, nz) => {
+        const h = Math.max(0, Math.min(1, (y + 3.72) / 3.6));
+        const n = fbm(x * 0.95, y * 1.1, z * 0.95);
+        let c = mixCol(PAL.rockDeep, PAL.rockMid, h * 0.8 + n * 0.35);
+        if (y > -1.0) c = mixCol(c, PAL.rockWarm, (y + 1.0) * 0.72);
+        // Subtle cyan bounce tint near underside crystals
+        const distC = Math.hypot(x - 0.1, y + 2.15, z - 0.15);
+        if (distC < 1.35) c = mixCol(c, PAL.crystalDeep, (1.35 - distC) * 0.25);
+        return c;
+      }, (x, y, z, nx, ny, nz) => {
+        const ao = 0.58 + 0.42 * Math.max(0, Math.min(1, (y + 3.6) / 3.5));
+        return [0.88, 0.02, 0.0, ao];
+      }, {
+        flat: true,
+        radFn: (th, t, pr, py) => {
+          const baseScale = islandRadiusAt(th) / 3.25;
+          const jag = 1.0 + (fbm(Math.cos(th) * 2.4, py * 1.35, Math.sin(th) * 2.4) - 0.5) * (0.46 * (1 - t * 0.45));
+          return pr * baseScale * jag;
+        }
+      });
+
+      // Extra protruding sculpted rock buttresses for dynamic silhouette
+      const rockLumps = [
+        { pos: [-1.45, -1.55, 1.05], scl: [0.68, 0.95, 0.58], rot: [0.15, 0.4, 0.25] },
+        { pos: [1.35, -1.68, -0.95], scl: [0.62, 0.88, 0.55], rot: [-0.2, -0.5, -0.2] },
+        { pos: [0.45, -2.35, 0.88],  scl: [0.54, 0.86, 0.50], rot: [0.22, 0.2, -0.15] },
+        { pos: [-0.65, -2.55, -0.68],scl: [0.48, 0.82, 0.48], rot: [-0.15, 1.1, 0.2] },
+        { pos: [1.72, -0.95, 1.25],  scl: [0.55, 0.62, 0.48], rot: [0.1, 0.8, -0.15] },
+      ];
+      for (const rl of rockLumps) {
+        mb.addSphere(1, 1, 1, 7, 5, (x, y, z) => {
+          const h = Math.max(0, Math.min(1, (y + 3.2) / 3.0));
+          return mixCol(PAL.rockDeep, PAL.rockWarm, h * 0.85);
+        }, [0.88, 0.02, 0.0, 0.84], {
+          ...rl, flat: true,
+          deform: (x, y, z) => {
+            const s = 0.85 + 0.32 * smoothNoise(x * 2.3 + 4, y * 2.3, z * 2.3);
+            return [x * s, y * s, z * s];
+          }
+        });
+      }
+
+      // 2) Warm Chunky Soil Overhang Rim + Plush Lower Grass Cap
+      const capProfile = [
+        [3.12, -0.36],
+        [3.28, -0.24],
+        [3.32, -0.07],
+        [3.25,  0.03],
+        [2.95,  0.07],
+        [1.80,  0.05],
+        [0.01,  0.04],
+      ];
+      mb.addLathe(capProfile, 48, (x, y, z, nx, ny, nz) => {
+        if (y < -0.05) {
+          return mixCol(PAL.soilDark, PAL.soilWarm, (y + 0.36) / 0.32);
+        }
+        const n = fbm(x * 0.85 + 3.1, 0.4, z * 0.85 - 1.7);
+        let g = mixCol(PAL.grassTop, PAL.grassBright, n);
+        // Subtle darker moss rim near edges & under upper terrace
+        const edge = Math.hypot(x, z);
+        if (edge > 2.6) g = mixCol(g, PAL.grassDeep, (edge - 2.6) * 0.35);
+        return g;
+      }, (x, y, z, nx, ny, nz) => {
+        const ao = y < -0.1 ? 0.82 : 0.96;
+        return [0.84, 0.0, 0.0, ao];
+      }, {
+        radFn: (th, t, pr, py) => {
+          const baseScale = islandRadiusAt(th) / 3.25;
+          // Slightly overhanging lip at grass border
+          const lip = (py > -0.1 && py < 0.04) ? 1.03 : 1.0;
+          return pr * baseScale * lip;
+        }
+      });
+
+      // 3) Upper Terrace Plateau (Back-left cozy garden hill for cottage & sakura tree)
+      const upProfile = [
+        [2.24, -0.02],
+        [2.20,  0.18],
+        [2.16,  0.38],
+        [2.22,  0.46],
+        [2.05,  0.51],
+        [1.20,  0.50],
+        [0.01,  0.49],
+      ];
+      mb.addLathe(upProfile, 42, (x, y, z, nx, ny, nz) => {
+        if (y < 0.38) {
+          // Terraced warm stone-clay retaining wall
+          const band = Math.sin(Math.atan2(z, x) * 14 + y * 12) * 0.5 + 0.5;
+          return mixCol(PAL.stoneDark, PAL.stone, 0.45 + band * 0.4);
+        }
+        const n = fbm(x * 1.1, 1.2, z * 1.1);
+        return mixCol(PAL.grassTop, PAL.grassBright, 0.25 + n * 0.75);
+      }, (x, y, z) => {
+        const ao = y < 0.12 ? 0.76 : 0.97;
+        return [0.84, 0.0, 0.0, ao];
+      }, {
+        pos: [-0.52, 0.0, -0.58],
+        radFn: (th, t, pr) => pr * (1.0 + 0.07 * Math.cos(2 * th + 0.5) + 0.05 * Math.sin(3 * th - 0.3))
+      });
+
+      // Small stone stair risers connecting upper terrace to lower terrace
+      for (let s = 0; s < 3; s++) {
+        mb.addRoundedBox(0.74 - s * 0.04, 0.14, 0.34, 0.04, 2, PAL.stone, [0.85, 0, 0, 0.92], {
+          pos: [-0.15 + s * 0.12, 0.38 - s * 0.13, 1.38 + s * 0.26],
+          rot: [0, 0.32, 0]
+        });
+      }
+
+      // Hanging lush emerald vines & tiny blossoms draping over the island cliff rim!
+      const vineAngles = [0.12, 1.08, 1.85, 2.75, 3.85, 4.95, 5.72];
+      for (let vi = 0; vi < vineAngles.length; vi++) {
+        const th = vineAngles[vi];
+        const rEdge = islandRadiusAt(th) * 0.99;
+        const vx = Math.cos(th) * rEdge, vz = Math.sin(th) * rEdge;
+        const len = 0.65 + hash3(vi, 7, 2) * 0.72;
+        const pts = [];
+        for (let s = 0; s <= 5; s++) {
+          const u = s / 5;
+          const sway = Math.sin(u * 4.5 + vi) * 0.06;
+          pts.push([
+            vx + Math.cos(th) * (0.04 - u * 0.14) - Math.sin(th) * sway,
+            0.02 - u * len,
+            vz + Math.sin(th) * (0.04 - u * 0.14) + Math.cos(th) * sway,
+            0.032 * (1 - u * 0.45)
+          ]);
+        }
+        mb.addTube(pts, 6, PAL.grassDeep, [0.80, 0, 0, 0.92]);
+        for (let lf = 1; lf <= 4; lf++) {
+          const p = pts[lf];
+          mb.addSphere(0.075, 0.055, 0.075, 7, 5, (lf % 2 === 0) ? PAL.grassTop : PAL.grassBright, [0.76, 0, 0, 0.95], {
+            pos: [p[0] + Math.cos(th) * 0.04, p[1], p[2] + Math.sin(th) * 0.04]
+          });
+          if (lf === 3 && vi % 2 === 0) {
+            mb.addSphere(0.042, 0.042, 0.042, 6, 5, PAL.blossom1, [0.6, 0, 0.08, 1.0], {
+              pos: [p[0] + Math.cos(th) * 0.08, p[1] + 0.02, p[2] + Math.sin(th) * 0.08]
+            });
+          }
+        }
+      }
+
+      islandGroup.add(new SceneNode('FloatingIslandBase', mb.build()));
+    }
+
+    /* ------------------------------------------------------------------------
+       B. ARCANE UNDERSIDE GLOWING CRYSTALS (Dramatic Silhouette Clusters)
+    ------------------------------------------------------------------------ */
+    {
+      const mb = new MeshBuilder();
+      const crystals = [
+        { pos: [ 0.12, -2.45,  0.18], rot: [ 2.94,  0.3,  0.16], r: 0.34, h: 1.65 },
+        { pos: [-0.45, -2.18,  0.58], rot: [ 2.56,  1.1, -0.38], r: 0.24, h: 1.25 },
+        { pos: [ 0.72, -2.02, -0.15], rot: [ 2.66, -0.7,  0.46], r: 0.26, h: 1.32 },
+        { pos: [-0.62, -1.85, -0.52], rot: [-2.48,  0.5, -0.34], r: 0.22, h: 1.08 },
+        { pos: [ 0.04, -2.72, -0.38], rot: [-2.92,  0.1,  0.18], r: 0.25, h: 1.28 },
+        { pos: [ 1.35, -1.42,  0.72], rot: [ 2.22,  0.5,  0.62], r: 0.20, h: 0.98 },
+        { pos: [-1.28, -1.45,  0.42], rot: [ 2.30, -0.6, -0.64], r: 0.19, h: 0.92 },
+        { pos: [ 0.42, -1.68,  1.15], rot: [ 2.28,  0.2,  0.24], r: 0.18, h: 0.88 },
+      ];
+      for (const cr of crystals) {
+        mb.addCrystal(cr.r, cr.h, 6, (x, y, z) => {
+          const tipMix = Math.max(0, Math.min(1, (-y - 1.6) / 2.2));
+          return mixCol(PAL.crystalDeep, PAL.crystalMain, 0.38 + tipMix * 0.62);
+        }, [0.14, 0.15, 0.78, 1.0], { pos: cr.pos, rot: cr.rot });
+      }
+      islandGroup.add(new SceneNode('ArcaneCrystals', mb.build(), { castShadow: false }));
+    }
+
+    /* ------------------------------------------------------------------------
+       C. HERO OBSERVATORY COTTAGE + SWEEPING TERRACOTTA ROOF + TURRET + WINDMILL
+    ------------------------------------------------------------------------ */
+    const cottageGroup = new SceneNode('ObservatoryCottage', null, {
+      pos: [-0.48, 0.50, -0.56],
+      rot: [0, 0.20, 0]
+    });
+    islandGroup.add(cottageGroup);
+    animRefs.cottageGroup = cottageGroup;
+
+    {
+      const mb = new MeshBuilder();
+
+      // 1) Cobblestone plinth base (wide along X so full sweeping tiled roof faces +Z camera!)
+      mb.addRoundedBox(2.22, 0.30, 1.66, 0.07, 2, (x, y, z) => {
+        const n = smoothNoise(x * 5, y * 5, z * 5);
+        return mixCol(PAL.stoneDark, PAL.stone, 0.35 + n * 0.55);
+      }, [0.88, 0, 0, 0.88], { pos: [0, 0.15, 0] });
+
+      for (const sx of [-1, 1]) {
+        for (const sz of [-1, 1]) {
+          mb.addRoundedBox(0.32, 0.24, 0.28, 0.05, 2, PAL.stone, [0.86, 0, 0, 0.90], {
+            pos: [sx * 1.02, 0.14, sz * 0.74]
+          });
+        }
+      }
+
+      // 2) Main warm cream stucco cottage body
+      mb.addRoundedBox(2.04, 1.14, 1.50, 0.08, 2, (x, y, z) => {
+        const h = Math.max(0, Math.min(1, (y - 0.28) / 1.15));
+        return mixCol(PAL.stuccoShade, PAL.stucco, 0.38 + h * 0.62);
+      }, [0.78, 0, 0, 0.96], { pos: [0, 0.84, 0] });
+
+      // Half-timber corner pillars & horizontal beams
+      for (const px of [-1.00, 1.00]) {
+        for (const pz of [-0.73, 0.73]) {
+          mb.addRoundedBox(0.14, 1.16, 0.14, 0.03, 2, PAL.timber, [0.76, 0, 0, 0.92], { pos: [px, 0.84, pz] });
+        }
+      }
+      for (const by of [0.33, 1.38]) {
+        mb.addRoundedBox(2.14, 0.10, 1.58, 0.025, 2, PAL.timberDark, [0.78, 0, 0, 0.90], { pos: [0, by, 0] });
+      }
+
+      // Left (-X) & Right (+X) triangular gable walls (with verified outward CCW winding!)
+      {
+        const gableVerts = [
+          [ 1.00, 1.38,  0.74], [ 1.00, 1.38, -0.74], [ 1.00, 2.38, 0.0], // +X right gable
+          [-1.00, 1.38, -0.74], [-1.00, 1.38,  0.74], [-1.00, 2.38, 0.0], // -X left gable
+        ];
+        const gableTris = [[0, 1, 2], [3, 4, 5]];
+        mb.appendRaw(gableVerts, gableTris, PAL.stucco, [0.80, 0, 0, 0.95], { flat: true });
+      }
+      // Gable timber fascia accents on both ends
+      for (const sx of [-1, 1]) {
+        mb.addRoundedBox(0.08, 0.88, 0.09, 0.02, 1, PAL.timber, [0.76, 0, 0, 0.92], { pos: [sx * 1.01, 1.84, 0] });
+        mb.addRoundedBox(0.08, 0.08, 1.16, 0.02, 1, PAL.timber, [0.76, 0, 0, 0.92], { pos: [sx * 1.01, 1.68, 0] });
+      }
+
+      // 3) SWEEPING CURVED GHIBLI TERRACOTTA ROOF (Ridge along X -> Full dramatic tile slope faces +Z camera!)
+      {
+        const segS = 14, segL = 16;
+        const halfX = 1.28; // cozy overhang along X
+        const thick = 0.12;
+        for (const side of [-1, 1]) { // side = +1 is front +Z slope, side = -1 is rear -Z slope
+          const verts = [];
+          const tris = [];
+          for (let i = 0; i <= segS; i++) {
+            const u = i / segS; // 0 = ridge (z=0), 1 = eave (z = side * 1.12)
+            const rz = side * (u * 1.12);
+            const ry = 2.48 - 1.14 * Math.pow(u, 0.84) + 0.16 * Math.pow(u, 2.7);
+            const scallop = Math.sin(u * Math.PI * 10) * 0.018;
+            for (let j = 0; j <= segL; j++) {
+              const v = j / segL;
+              const rx = -halfX + v * halfX * 2;
+              const tileWave = Math.sin(v * Math.PI * 18) * 0.014;
+              verts.push([rx, ry + scallop + tileWave, rz]);
+            }
+          }
+          const topCount = verts.length;
+          for (let i = 0; i < topCount; i++) {
+            verts.push([verts[i][0], verts[i][1] - thick, verts[i][2]]);
+          }
+          const stride = segL + 1;
+          // Verify winding:
+          // d - a = (+dx, 0, 0). b - a = (0, -dy, +dz) for side=+1.
+          // (b - a) x (d - a) = (0, -dy, +dz) x (+dx, 0, 0) = (0, +dz*dx, +dy*dx) -> UP & +Z OUTWARD!
+          // So for side > 0: [a, b, c] and [a, c, d] are OUTWARD UP!
+          for (let i = 0; i < segS; i++) {
+            for (let j = 0; j < segL; j++) {
+              const a = i * stride + j;
+              const b = (i + 1) * stride + j;
+              const c = (i + 1) * stride + j + 1;
+              const d = i * stride + j + 1;
+              if (side > 0) {
+                tris.push([a, b, c], [a, c, d]);
+                tris.push([topCount + a, topCount + c, topCount + b], [topCount + a, topCount + d, topCount + c]);
+              } else {
+                tris.push([a, c, b], [a, d, c]);
+                tris.push([topCount + a, topCount + b, topCount + c], [topCount + a, topCount + c, topCount + d]);
+              }
+            }
+          }
+          // Stitch right (+X) and left (-X) gable fascia rims
+          for (let i = 0; i < segS; i++) {
+            // Right edge j = segL
+            const a = i * stride + segL, b = (i + 1) * stride + segL;
+            const at = topCount + a, bt = topCount + b;
+            if (side > 0) tris.push([a, bt, b], [a, at, bt]);
+            else tris.push([a, b, bt], [a, bt, at]);
+            // Left edge j = 0
+            const c = i * stride, d = (i + 1) * stride;
+            const ct = topCount + c, dt = topCount + d;
+            if (side > 0) tris.push([c, d, dt], [c, dt, ct]);
+            else tris.push([c, dt, d], [c, ct, dt]);
+          }
+          // Stitch front/rear eave fascia (i = segS)
+          for (let j = 0; j < segL; j++) {
+            const a = segS * stride + j, b = segS * stride + j + 1;
+            const at = topCount + a, bt = topCount + b;
+            if (side > 0) tris.push([a, at, bt], [a, bt, b]);
+            else tris.push([a, bt, at], [a, b, bt]);
+          }
+
+          mb.appendRaw(verts, tris, (x, y, z, nx, ny, nz) => {
+            if (ny < -0.25) return PAL.timberDark;
+            const rowBand = Math.sin(Math.abs(z) * 19.0) * 0.5 + 0.5;
+            const colTile = Math.sin(x * 14.0) * 0.5 + 0.5;
+            const noise = smoothNoise(x * 4, y * 4, z * 4);
+            let col = mixCol(PAL.roofShade, PAL.roofMain, 0.30 + rowBand * 0.42 + colTile * 0.14 + noise * 0.14);
+            if (y > 2.15) col = mixCol(col, PAL.roofLight, 0.35);
+            return col;
+          }, [0.58, 0.02, 0, 0.96]);
+        }
+
+        // Chunky timber roof ridge beam along X + brass finials
+        mb.addRoundedBox(2.66, 0.16, 0.18, 0.05, 2, PAL.timberDark, [0.74, 0, 0, 0.94], { pos: [0, 2.50, 0] });
+        mb.addSphere(0.11, 0.13, 0.11, 10, 8, PAL.brass, [0.25, 0.86, 0, 1.0], { pos: [-1.34, 2.56, 0] });
+        mb.addSphere(0.11, 0.13, 0.11, 10, 8, PAL.brass, [0.25, 0.86, 0, 1.0], { pos: [ 1.34, 2.56, 0] });
+      }
+
+      // 4) Charming Front Roof Dormer Popping Out of +Z Terracotta Roof Slope!
+      mb.addRoundedBox(0.60, 0.52, 0.64, 0.05, 2, PAL.stucco, [0.80, 0, 0, 0.94], { pos: [-0.46, 1.90, 0.48] });
+      // Dormer mini gable roof
+      mb.addRoundedBox(0.48, 0.085, 0.78, 0.025, 2, PAL.roofLight, [0.60, 0, 0, 0.96], { pos: [-0.64, 2.20, 0.52], rot: [0, 0, 0.52] });
+      mb.addRoundedBox(0.48, 0.085, 0.78, 0.025, 2, PAL.roofMain,  [0.60, 0, 0, 0.96], { pos: [-0.28, 2.20, 0.52], rot: [0, 0, -0.52] });
+      mb.addRoundedBox(0.11, 0.10, 0.82, 0.03, 1, PAL.timberDark, [0.75, 0, 0, 0.95], { pos: [-0.46, 2.31, 0.52] });
+      // Dormer round glowing attic porthole window facing +Z!
+      mb.addTorus(0.16, 0.036, 18, 8, PAL.timberDark, [0.75, 0, 0, 0.95], { pos: [-0.46, 1.92, 0.81], rot: [Math.PI / 2, 0, 0] });
+      mb.addCylinder(0.15, 0.15, 0.04, 16, PAL.windowGlow, [0.16, 0.05, 0.96, 1.0], { pos: [-0.46, 1.92, 0.80], rot: [Math.PI / 2, 0, 0] });
+
+      // 5) Front Arched Oak Door + Cozy Porch Awning + Steps + Warm Hanging Lantern (+Z right side x=+0.44)
+      mb.addRoundedBox(0.56, 0.76, 0.10, 0.03, 2, PAL.timberDark, [0.76, 0, 0, 0.90], { pos: [0.44, 0.68, 0.75] });
+      mb.addCylinder(0.27, 0.27, 0.10, 16, PAL.timberDark, [0.76, 0, 0, 0.90], { pos: [0.44, 1.04, 0.75], rot: [Math.PI / 2, 0, 0] });
+      mb.addRoundedBox(0.44, 0.70, 0.08, 0.025, 2, PAL.timberLight, [0.72, 0, 0, 0.94], { pos: [0.44, 0.66, 0.77] });
+      mb.addCylinder(0.21, 0.21, 0.08, 16, PAL.timberLight, [0.72, 0, 0, 0.94], { pos: [0.44, 1.01, 0.77], rot: [Math.PI / 2, 0, 0] });
+      mb.addCylinder(0.08, 0.08, 0.04, 12, PAL.windowGlow, [0.2, 0.05, 0.94, 1.0], { pos: [0.44, 0.95, 0.81], rot: [Math.PI / 2, 0, 0] });
+      mb.addSphere(0.036, 0.036, 0.036, 8, 6, PAL.brass, [0.22, 0.88, 0, 1.0], { pos: [0.58, 0.66, 0.83] });
+      // Porch wooden step deck & 2 posts + sloped awning roof
+      mb.addRoundedBox(0.90, 0.18, 0.56, 0.04, 2, PAL.stone, [0.85, 0, 0, 0.90], { pos: [0.44, 0.12, 1.04] });
+      mb.addRoundedBox(0.74, 0.10, 0.28, 0.03, 2, PAL.stoneDark, [0.86, 0, 0, 0.90], { pos: [0.44, 0.06, 1.38] });
+      for (const px of [0.06, 0.82]) {
+        mb.addRoundedBox(0.085, 1.04, 0.085, 0.02, 1, PAL.timber, [0.76, 0, 0, 0.92], { pos: [px, 0.71, 1.24] });
+      }
+      mb.addRoundedBox(0.96, 0.09, 0.68, 0.03, 2, PAL.roofLight, [0.60, 0, 0, 0.96], { pos: [0.44, 1.28, 1.04], rot: [0.26, 0, 0] });
+      // Hanging warm porch lantern (glass bulb + brass cap) at local [0.06, 0.96, 1.36]
+      mb.addCylinder(0.015, 0.015, 0.18, 6, PAL.timberDark, [0.5, 0.6, 0, 1], { pos: [0.06, 1.15, 1.36] });
+      mb.addCylinder(0.09, 0.03, 0.07, 8, PAL.brass, [0.28, 0.85, 0, 1], { pos: [0.06, 1.05, 1.36] });
+      mb.addSphere(0.075, 0.095, 0.075, 10, 8, PAL.lanternGlow, [0.15, 0.0, 1.0, 1.0], { pos: [0.06, 0.96, 1.36] });
+      mb.addCylinder(0.06, 0.04, 0.04, 8, PAL.brass, [0.28, 0.85, 0, 1], { pos: [0.06, 0.87, 1.36] });
+
+      // 6) Front-Left Cozy Glowing Window + Teal Shutters + Flower Window Box (cleanly spaced at x=-0.56!)
+      mb.addRoundedBox(0.54, 0.54, 0.10, 0.03, 2, PAL.timberDark, [0.76, 0, 0, 0.90], { pos: [-0.56, 0.88, 0.75] });
+      mb.addBox(0.42, 0.42, 0.05, PAL.windowGlow, [0.16, 0.05, 0.96, 1.0], { pos: [-0.56, 0.88, 0.78] });
+      mb.addBox(0.44, 0.045, 0.07, PAL.timberDark, [0.76, 0, 0, 0.92], { pos: [-0.56, 0.88, 0.80] });
+      mb.addBox(0.045, 0.44, 0.07, PAL.timberDark, [0.76, 0, 0, 0.92], { pos: [-0.56, 0.88, 0.80] });
+      mb.addRoundedBox(0.17, 0.50, 0.05, 0.02, 1, PAL.copper, [0.68, 0.05, 0, 0.95], { pos: [-0.90, 0.88, 0.78], rot: [0, 0.18, 0] });
+      mb.addRoundedBox(0.17, 0.50, 0.05, 0.02, 1, PAL.copper, [0.68, 0.05, 0, 0.95], { pos: [-0.22, 0.88, 0.78], rot: [0, -0.18, 0] });
+      mb.addRoundedBox(0.60, 0.14, 0.18, 0.03, 2, PAL.timber, [0.78, 0, 0, 0.90], { pos: [-0.56, 0.56, 0.86] });
+      const flowerCols = [PAL.blossom1, hex('#ffe07a'), PAL.blossom2, hex('#ff9c7a'), hex('#d9b3ff')];
+      for (let f = 0; f < 5; f++) {
+        mb.addSphere(0.068, 0.058, 0.068, 7, 6, PAL.grassTop, [0.85, 0, 0, 0.95], { pos: [-0.76 + f * 0.10, 0.65, 0.86] });
+        mb.addSphere(0.045, 0.045, 0.045, 7, 5, flowerCols[f], [0.65, 0, 0, 1.0], { pos: [-0.76 + f * 0.10, 0.70, 0.88] });
+      }
+
+      // Back & Left Side glowing windows
+      mb.addRoundedBox(0.52, 0.52, 0.10, 0.03, 2, PAL.timberDark, [0.76, 0, 0, 0.90], { pos: [-0.20, 0.88, -0.75] });
+      mb.addBox(0.40, 0.40, 0.05, PAL.windowGlow, [0.16, 0.05, 0.95, 1.0], { pos: [-0.20, 0.88, -0.78] });
+      mb.addRoundedBox(0.10, 0.50, 0.50, 0.03, 2, PAL.timberDark, [0.76, 0, 0, 0.90], { pos: [-1.02, 0.86, 0.0] });
+      mb.addBox(0.05, 0.38, 0.38, PAL.windowGlow, [0.16, 0.05, 0.95, 1.0], { pos: [-1.05, 0.86, 0.0] });
+
+      // 7) ATTACHED ROUND OBSERVATORY TURRET (Back-Right corner x=+1.08, z=-0.28)
+      const tx = 1.08, tz = -0.28;
+      mb.addCylinder(0.54, 0.60, 0.62, 22, (x, y, z) => {
+        const n = smoothNoise(x * 5, y * 5, z * 5);
+        return mixCol(PAL.stoneDark, PAL.stone, 0.4 + n * 0.5);
+      }, [0.86, 0, 0, 0.90], { pos: [tx, 0.30, tz] });
+      mb.addCylinder(0.49, 0.53, 1.56, 24, (x, y, z) => {
+        return mixCol(PAL.stuccoShade, PAL.stucco, 0.4 + (y - 0.6) * 0.4);
+      }, [0.78, 0, 0, 0.95], { pos: [tx, 1.36, tz] });
+      mb.addRoundedBox(0.28, 0.42, 0.14, 0.05, 2, PAL.timberDark, [0.76, 0, 0, 0.92], { pos: [tx + 0.34, 1.32, tz + 0.34], rot: [0, 0.78, 0] });
+      mb.addBox(0.20, 0.32, 0.08, PAL.windowGlow, [0.16, 0.05, 0.96, 1.0], { pos: [tx + 0.37, 1.32, tz + 0.37], rot: [0, 0.78, 0] });
+      mb.addCylinder(0.62, 0.56, 0.12, 24, PAL.timber, [0.76, 0, 0, 0.92], { pos: [tx, 2.10, tz] });
+      mb.addTorus(0.58, 0.032, 24, 8, PAL.timberLight, [0.72, 0, 0, 0.95], { pos: [tx, 2.34, tz] });
+      for (let bp = 0; bp < 12; bp++) {
+        const a = (bp / 12) * Math.PI * 2;
+        mb.addCylinder(0.025, 0.025, 0.22, 6, PAL.timberDark, [0.76, 0, 0, 0.92], {
+          pos: [tx + Math.cos(a) * 0.58, 2.23, tz + Math.sin(a) * 0.58]
+        });
+      }
+      const domeProfile = [];
+      for (let d = 0; d <= 10; d++) {
+        const a = (d / 10) * (Math.PI * 0.5);
+        domeProfile.push([Math.max(0.005, Math.cos(a) * 0.54), Math.sin(a) * 0.58]);
+      }
+      mb.addLathe(domeProfile, 26, (x, y, z) => {
+        const h = Math.max(0, Math.min(1, (y - 2.16) / 0.58));
+        return mixCol(PAL.copper, PAL.copperLight, h * 0.75);
+      }, [0.38, 0.48, 0, 0.98], { pos: [tx, 2.16, tz] });
+      mb.addTorus(0.54, 0.035, 24, 8, PAL.brass, [0.25, 0.86, 0, 1.0], { pos: [tx, 2.17, tz] });
+      for (let rib = 0; rib < 6; rib++) {
+        const a = (rib / 6) * Math.PI;
+        mb.addTorus(0.545, 0.018, 20, 6, PAL.brass, [0.25, 0.86, 0, 1.0], {
+          pos: [tx, 2.17, tz],
+          rot: [Math.PI / 2, a, 0]
+        });
+      }
+      mb.addCylinder(0.016, 0.04, 0.34, 10, PAL.brass, [0.22, 0.88, 0, 1.0], { pos: [tx, 2.88, tz] });
+      mb.addSphere(0.065, 0.065, 0.065, 10, 8, PAL.brass, [0.20, 0.90, 0, 1.0], { pos: [tx, 3.03, tz] });
+
+      // 8) Cozy Stone Chimney rising through rear-left roof slope
+      mb.addRoundedBox(0.38, 1.48, 0.38, 0.05, 2, (x, y, z) => {
+        const n = smoothNoise(x * 6, y * 6, z * 6);
+        return mixCol(PAL.stoneDark, PAL.stone, 0.3 + n * 0.55);
+      }, [0.88, 0, 0, 0.90], { pos: [-0.64, 2.08, -0.44] });
+      mb.addRoundedBox(0.48, 0.14, 0.48, 0.04, 2, PAL.stone, [0.85, 0, 0, 0.94], { pos: [-0.64, 2.84, -0.44] });
+      mb.addCylinder(0.11, 0.13, 0.16, 12, PAL.roofShade, [0.75, 0, 0, 0.85], { pos: [-0.64, 2.96, -0.44] });
+
+      // 9) Cute oak barrel next to porch
+      mb.addCylinder(0.16, 0.15, 0.34, 14, PAL.timberLight, [0.76, 0, 0, 0.90], {
+        pos: [1.14, 0.18, 0.48],
+        radFn: (th, t, r) => r * (1.0 + 0.14 * Math.sin(t * Math.PI))
+      });
+      mb.addTorus(0.165, 0.016, 14, 6, PAL.timberDark, [0.45, 0.65, 0, 0.95], { pos: [1.14, 0.10, 0.48] });
+      mb.addTorus(0.165, 0.016, 14, 6, PAL.timberDark, [0.45, 0.65, 0, 0.95], { pos: [1.14, 0.26, 0.48] });
+
+      cottageGroup.add(new SceneNode('CottageArchitecture', mb.build()));
+
+      // Animated Brass Telescope peeking out of observatory dome!
+      const teleMb = new MeshBuilder();
+      teleMb.addCylinder(0.065, 0.095, 0.52, 14, PAL.brass, [0.24, 0.88, 0, 1.0], { pos: [0, 0, 0.38], rot: [Math.PI / 2, 0, 0] });
+      teleMb.addCylinder(0.088, 0.088, 0.14, 14, PAL.copper, [0.35, 0.55, 0, 1.0], { pos: [0, 0, 0.66], rot: [Math.PI / 2, 0, 0] });
+      teleMb.addTorus(0.090, 0.018, 14, 6, PAL.brass, [0.20, 0.90, 0, 1.0], { pos: [0, 0, 0.72], rot: [Math.PI / 2, 0, 0] });
+      teleMb.addCylinder(0.072, 0.072, 0.02, 14, hex('#a6f4ff'), [0.08, 0.1, 0.45, 1.0], { pos: [0, 0, 0.72], rot: [Math.PI / 2, 0, 0] });
+      const telescopeNode = new SceneNode('BrassTelescope', teleMb.build(), {
+        pos: [tx, 2.42, tz],
+        rot: [-0.36, 0.58, 0]
+      });
+      cottageGroup.add(telescopeNode);
+      animRefs.telescope = telescopeNode;
+
+      // Animated Stylized Windmill Mounted on High Left Gable (clean clearance outside roof overhang!)
+      const wmMountMb = new MeshBuilder();
+      wmMountMb.addCylinder(0.10, 0.13, 0.46, 12, PAL.timberDark, [0.74, 0, 0, 0.92], { pos: [-1.22, 1.72, 0.0], rot: [0, 0, Math.PI / 2] });
+      cottageGroup.add(new SceneNode('WindmillBracket', wmMountMb.build()));
+
+      const wmMb = new MeshBuilder();
+      wmMb.addSphere(0.12, 0.12, 0.12, 12, 10, PAL.brass, [0.25, 0.86, 0, 1.0]);
+      const sailCream = hex('#fcf3df');
+      const sailTrim = hex('#e5a35d');
+      for (let b = 0; b < 4; b++) {
+        const ang = (b / 4) * Math.PI * 2;
+        const cosA = Math.cos(ang), sinA = Math.sin(ang);
+        wmMb.addRoundedBox(0.045, 0.96, 0.045, 0.012, 1, PAL.timber, [0.76, 0, 0, 0.94], {
+          pos: [0, cosA * 0.50, sinA * 0.50],
+          rot: [ang, 0, 0]
+        });
+        wmMb.addRoundedBox(0.022, 0.72, 0.26, 0.008, 1, sailCream, [0.78, 0, 0, 0.98], {
+          pos: [-0.03, cosA * 0.58 - sinA * 0.13, sinA * 0.58 + cosA * 0.13],
+          rot: [ang, 0.24, 0]
+        });
+        wmMb.addRoundedBox(0.030, 0.72, 0.032, 0.006, 1, sailTrim, [0.68, 0.1, 0, 0.95], {
+          pos: [-0.04, cosA * 0.58 - sinA * 0.26, sinA * 0.58 + cosA * 0.26],
+          rot: [ang, 0.24, 0]
+        });
+      }
+      const windmillNode = new SceneNode('WindmillSails', wmMb.build(), {
+        pos: [-1.45, 1.72, 0.0]
+      });
+      cottageGroup.add(windmillNode);
+      animRefs.windmill = windmillNode;
+
+      // Rising Cozy Chimney Smoke Puffs
+      const puffMb = new MeshBuilder();
+      puffMb.addSphere(0.14, 0.12, 0.14, 12, 10, PAL.cloud, [0.85, 0, 0, 0.98]);
+      const puffMesh = puffMb.build();
+      for (let i = 0; i < 6; i++) {
+        const puff = new SceneNode(`ChimneySmoke_${i}`, puffMesh, {
+          pos: [-0.64, 3.12 + i * 0.28, -0.44],
+          castShadow: false,
+          translucent: true,
+          alpha: 0.78,
+          exportable: false
+        });
+        puff.userData = { phase: i / 6, basePos: [-0.64, 3.04, -0.44] };
+        cottageGroup.add(puff);
+        animRefs.smokePuffs.push(puff);
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       D. CRYSTAL POND, ANIMATED WATERFALL & WOODEN PIER WITH CUTE WHITE CAT
+    ------------------------------------------------------------------------ */
+    {
+      // 1) Pond Pebble Border, Lily Pads & Lotus
+      const mb = new MeshBuilder();
+      const px = 1.48, pz = 0.88;
+      // Sunken teal pond floor
+      mb.addCylinder(0.86, 0.76, 0.08, 24, PAL.waterDeep, [0.55, 0, 0, 0.82], { pos: [px, 0.01, pz], scl: [1.14, 1, 0.88] });
+      // Ring of cute smooth rounded pebbles around pond (leaving waterfall exit gap toward +X/+Z)
+      for (let i = 0; i < 20; i++) {
+        const th = (i / 20) * Math.PI * 2;
+        if (th > 0.25 && th < 0.95) continue; // outlet notch
+        const rx = Math.cos(th) * 1.02;
+        const rz = Math.sin(th) * 0.80;
+        const pr = 0.11 + hash3(i, 1, 2) * 0.09;
+        mb.addSphere(pr * 1.2, pr * 0.68, pr, 10, 8, (x, y, z) => {
+          return mixCol(PAL.stoneDark, PAL.stone, 0.35 + hash3(i, 3, 4) * 0.55);
+        }, [0.80, 0, 0, 0.92], { pos: [px + rx, 0.08, pz + rz], rot: [0, th, 0] });
+      }
+      // 2 Cute Lily Pads + Tiny Pink Lotus Flower
+      mb.addCylinder(0.17, 0.17, 0.024, 14, hex('#5cb86b'), [0.65, 0, 0, 0.96], { pos: [px - 0.32, 0.095, pz + 0.14] });
+      mb.addCylinder(0.13, 0.13, 0.024, 14, hex('#6ec976'), [0.65, 0, 0, 0.96], { pos: [px + 0.18, 0.095, pz - 0.22] });
+      for (let lp = 0; lp < 6; lp++) {
+        const a = (lp / 6) * Math.PI * 2;
+        mb.addSphere(0.036, 0.055, 0.022, 8, 6, PAL.blossom1, [0.55, 0, 0, 1.0], {
+          pos: [px - 0.32 + Math.cos(a) * 0.045, 0.13, pz + 0.14 + Math.sin(a) * 0.045],
+          rot: [0.35, -a, 0]
+        });
+      }
+      mb.addSphere(0.03, 0.03, 0.03, 8, 6, hex('#ffd86b'), [0.5, 0, 0.2, 1.0], { pos: [px - 0.32, 0.135, pz + 0.14] });
+
+      // Stone Garden Lantern beside pond
+      const lx = 0.58, lz = 1.56;
+      mb.addCylinder(0.14, 0.19, 0.12, 6, PAL.stoneDark, [0.85, 0, 0, 0.88], { pos: [lx, 0.08, lz] });
+      mb.addCylinder(0.07, 0.09, 0.30, 6, PAL.stone, [0.85, 0, 0, 0.92], { pos: [lx, 0.28, lz] });
+      mb.addCylinder(0.14, 0.12, 0.06, 6, PAL.stone, [0.85, 0, 0, 0.94], { pos: [lx, 0.44, lz] });
+      mb.addCylinder(0.09, 0.09, 0.15, 6, PAL.lanternGlow, [0.15, 0, 1.0, 1.0], { pos: [lx, 0.54, lz] });
+      // Stone lantern curved cap
+      mb.addCylinder(0.03, 0.23, 0.14, 6, PAL.stoneDark, [0.84, 0, 0, 0.94], { pos: [lx, 0.67, lz] });
+      mb.addSphere(0.04, 0.04, 0.04, 8, 6, PAL.stone, [0.84, 0, 0, 0.96], { pos: [lx, 0.76, lz] });
+
+      islandGroup.add(new SceneNode('PondDetailsAndLantern', mb.build()));
+
+      // 2) Shimmering Pond Water Surface + Flowing Waterfall Ribbon (waterFlag = 1 & 2)
+      const pondMb = new MeshBuilder();
+      pondMb.addCylinder(0.95, 0.90, 0.05, 28, (x, y, z) => {
+        const d = Math.hypot(x - px, z - pz);
+        return mixCol(PAL.waterDeep, PAL.waterPond, Math.min(1, 0.45 + d * 0.55));
+      }, [0.14, 0.15, 0.10, 1.0], { pos: [px, 0.072, pz], scl: [1.16, 1, 0.90] });
+      // Smooth stream channel feeding seamlessly to waterfall lip
+      pondMb.addRoundedBox(1.28, 0.06, 0.56, 0.025, 2, PAL.waterPond, [0.14, 0.15, 0.12, 1.0], {
+        pos: [2.18, 0.070, 1.34],
+        rot: [0, -0.56, 0]
+      });
+      islandGroup.add(new SceneNode('PondWater', pondMb.build(), {
+        castShadow: false, waterFlag: 1, translucent: true, alpha: 0.88
+      }));
+
+      // Cascading Waterfall Ribbon plunging down into the clouds (verified outward +dir winding!)
+      const wfMb = new MeshBuilder();
+      const dirX = Math.cos(0.56), dirZ = Math.sin(0.56);
+      const perpX = -dirZ, perpZ = dirX;
+      const startX = 2.40, startZ = 1.49;
+      const wfSegV = 22, wfSegU = 8;
+      const wfVerts = [], wfTris = [];
+      const wfThick = 0.09;
+      for (let i = 0; i <= wfSegV; i++) {
+        const t = i / wfSegV;
+        const outward = t < 0.24 ? (t / 0.24) * 0.50 : 0.50 + Math.sin(t * 4) * 0.03;
+        const y = t < 0.24 ? 0.08 - Math.pow(t / 0.24, 2.0) * 0.36 : -0.28 - ((t - 0.24) / 0.76) * 3.15;
+        const halfW = 0.27 * (1.0 - t * 0.22);
+        for (let j = 0; j <= wfSegU; j++) {
+          const u = (j / wfSegU) * 2 - 1;
+          const wave = Math.sin(u * Math.PI * 2 + t * 8) * 0.016;
+          wfVerts.push([
+            startX + dirX * (outward + wave) + perpX * (u * halfW),
+            y,
+            startZ + dirZ * (outward + wave) + perpZ * (u * halfW)
+          ]);
+        }
+      }
+      const wfFrontCount = wfVerts.length;
+      for (let i = 0; i < wfFrontCount; i++) {
+        wfVerts.push([wfVerts[i][0] - dirX * wfThick, wfVerts[i][1], wfVerts[i][2] - dirZ * wfThick]);
+      }
+      const wfStride = wfSegU + 1;
+      for (let i = 0; i < wfSegV; i++) {
+        for (let j = 0; j < wfSegU; j++) {
+          const a = i * wfStride + j, b = (i + 1) * wfStride + j;
+          const c = (i + 1) * wfStride + j + 1, d = i * wfStride + j + 1;
+          // Outward +dir normal on front surface:
+          wfTris.push([a, c, b], [a, d, c]);
+          wfTris.push([wfFrontCount + a, wfFrontCount + b, wfFrontCount + c], [wfFrontCount + a, wfFrontCount + c, wfFrontCount + d]);
+        }
+      }
+      wfMb.appendRaw(wfVerts, wfTris, (x, y, z) => {
+        const foam = (y > -0.15 || y < -2.9) ? 0.65 : 0.0;
+        const streak = Math.sin((x - z) * 24) * 0.5 + 0.5;
+        return mixCol(PAL.waterPond, PAL.waterFoam, Math.min(1, foam + streak * 0.35));
+      }, [0.18, 0.05, 0.22, 1.0]);
+      islandGroup.add(new SceneNode('WaterfallCascade', wfMb.build(), {
+        castShadow: false, waterFlag: 2, translucent: true, alpha: 0.86
+      }));
+
+      // Animated Waterfall Foam Mist Spheres at top lip & bottom plunge
+      const mistMb = new MeshBuilder();
+      mistMb.addSphere(0.14, 0.12, 0.14, 10, 8, PAL.waterFoam, [0.75, 0, 0.22, 1.0]);
+      const mistMesh = mistMb.build();
+      for (let m = 0; m < 8; m++) {
+        const isTop = m < 3;
+        const basePos = isTop
+          ? [startX + dirX * 0.18 + perpX * ((m - 1) * 0.16), 0.04, startZ + dirZ * 0.18 + perpZ * ((m - 1) * 0.16)]
+          : [startX + dirX * 0.48 + perpX * ((m - 5) * 0.14), -3.35, startZ + dirZ * 0.48 + perpZ * ((m - 5) * 0.14)];
+        const mistNode = new SceneNode(`WaterfallMist_${m}`, mistMesh, {
+          pos: basePos, castShadow: false, translucent: true, alpha: 0.72, exportable: false
+        });
+        mistNode.userData = { basePos, phase: m * 0.85, isTop };
+        islandGroup.add(mistNode);
+        animRefs.mistSpheres.push(mistNode);
+      }
+
+      // 3) Wooden Overlook Pier + Angled Cliff Braces + Hanging Dock Lantern + Cute Little White Cat!
+      const pierGroup = new SceneNode('WoodenOverlookPier', null, { pos: [-0.72, 0.08, 2.55], rot: [0, -0.18, 0] });
+      islandGroup.add(pierGroup);
+      animRefs.pierGroup = pierGroup;
+      const pMb = new MeshBuilder();
+      // Support beams & diagonal cantilever braces anchored solidly backward into cliff rock
+      for (const sx of [-0.32, 0.32]) {
+        pMb.addRoundedBox(0.08, 0.08, 1.24, 0.02, 1, PAL.timberDark, [0.80, 0, 0, 0.86], { pos: [sx, -0.05, 0.34] });
+        pMb.addRoundedBox(0.07, 0.94, 0.07, 0.018, 1, PAL.timberDark, [0.82, 0, 0, 0.85], { pos: [sx, -0.35, 0.44], rot: [0.68, 0, 0] });
+      }
+      for (let pl = 0; pl < 7; pl++) {
+        const shade = (pl % 2 === 0) ? PAL.timberLight : mixCol(PAL.timberLight, PAL.timber, 0.4);
+        pMb.addRoundedBox(0.86, 0.055, 0.145, 0.015, 1, shade, [0.76, 0, 0, 0.94], { pos: [0, 0.02, -0.16 + pl * 0.175] });
+      }
+      // Corner bollards + tall curved lantern pole on right corner
+      pMb.addCylinder(0.055, 0.06, 0.34, 8, PAL.timber, [0.78, 0, 0, 0.92], { pos: [-0.36, 0.18, 0.86] });
+      pMb.addCylinder(0.045, 0.055, 1.02, 8, PAL.timberDark, [0.78, 0, 0, 0.92], { pos: [0.36, 0.52, 0.86] });
+      pMb.addRoundedBox(0.28, 0.045, 0.045, 0.012, 1, PAL.timberDark, [0.78, 0, 0, 0.92], { pos: [0.24, 0.98, 0.86] });
+      // Glowing Dock Lantern
+      pMb.addCylinder(0.012, 0.012, 0.16, 6, PAL.timberDark, [0.5, 0.6, 0, 1], { pos: [0.13, 0.89, 0.86] });
+      pMb.addCylinder(0.08, 0.03, 0.06, 8, PAL.brass, [0.25, 0.85, 0, 1], { pos: [0.13, 0.80, 0.86] });
+      pMb.addSphere(0.065, 0.085, 0.065, 10, 8, PAL.lanternGlow, [0.15, 0, 1.0, 1.0], { pos: [0.13, 0.72, 0.86] });
+
+      // CUTE STYLIZED WHITE CAT FIGURINE sitting on the pier looking out at the clouds!
+      const cx = -0.08, cz = 0.68;
+      // Plump seated body
+      pMb.addSphere(0.13, 0.15, 0.14, 14, 10, PAL.catWhite, [0.68, 0, 0, 0.98], { pos: [cx, 0.17, cz] });
+      // Cozy red-coral neck scarf!
+      pMb.addTorus(0.105, 0.034, 14, 8, PAL.catScarf, [0.75, 0, 0, 0.96], { pos: [cx, 0.28, cz] });
+      pMb.addRoundedBox(0.055, 0.11, 0.035, 0.015, 1, PAL.catScarf, [0.75, 0, 0, 0.96], { pos: [cx + 0.06, 0.24, cz - 0.09], rot: [0.28, 0.2, -0.25] });
+      // Big adorable chibi cat head
+      pMb.addSphere(0.145, 0.125, 0.135, 14, 12, PAL.catWhite, [0.66, 0, 0, 0.98], { pos: [cx, 0.39, cz + 0.02] });
+      // Pointy cute cat ears + pink inner tint
+      for (const side of [-1, 1]) {
+        pMb.addCylinder(0.006, 0.055, 0.11, 6, PAL.catWhite, [0.68, 0, 0, 0.98], {
+          pos: [cx + side * 0.085, 0.50, cz + 0.01],
+          rot: [0.12, 0, -side * 0.24]
+        });
+        // Glossy dark button eyes
+        pMb.addSphere(0.022, 0.024, 0.018, 8, 6, hex('#24202b'), [0.15, 0.1, 0, 1.0], {
+          pos: [cx + side * 0.058, 0.40, cz + 0.145]
+        });
+        // Little paws in front
+        pMb.addSphere(0.042, 0.035, 0.052, 8, 6, PAL.catWhite, [0.68, 0, 0, 0.98], {
+          pos: [cx + side * 0.06, 0.075, cz + 0.12]
+        });
+      }
+      // Tiny pink nose & curved tail
+      pMb.addSphere(0.016, 0.012, 0.012, 6, 5, PAL.blossom1, [0.55, 0, 0, 1.0], { pos: [cx, 0.375, cz + 0.155] });
+      pMb.addTube([
+        [cx, 0.10, cz - 0.10, 0.032],
+        [cx - 0.09, 0.12, cz - 0.19, 0.030],
+        [cx - 0.16, 0.21, cz - 0.16, 0.028],
+        [cx - 0.15, 0.31, cz - 0.10, 0.024],
+      ], 8, PAL.catWhite, [0.68, 0, 0, 0.98]);
+
+      pierGroup.add(new SceneNode('PierAndCatFigurine', pMb.build()));
+    }
+
+    /* ------------------------------------------------------------------------
+       E. HERO CHERRY-BLOSSOM TREE, LAYERED PINES, GARDEN PROPS & MUSHROOMS
+    ------------------------------------------------------------------------ */
+    {
+      const mb = new MeshBuilder();
+
+      // 1) HERO TWISTED CHERRY-BLOSSOM TREE (Back-left curving gracefully over cottage!)
+      const tx = -2.02, ty = 0.47, tz = -1.25;
+      mb.addTube([
+        [tx, ty - 0.06, tz, 0.24],
+        [tx + 0.08, ty + 0.48, tz + 0.06, 0.18],
+        [tx + 0.24, ty + 1.05, tz + 0.12, 0.14],
+        [tx + 0.56, ty + 1.56, tz + 0.18, 0.10],
+        [tx + 0.92, ty + 1.88, tz + 0.22, 0.06],
+      ], 10, (x, y, z) => mixCol(PAL.timberDark, PAL.timber, 0.4 + (y - ty) * 0.25), [0.86, 0, 0, 0.92]);
+      // Secondary sweeping branch outward-left
+      mb.addTube([
+        [tx + 0.20, ty + 0.92, tz + 0.10, 0.11],
+        [tx - 0.22, ty + 1.38, tz + 0.22, 0.08],
+        [tx - 0.52, ty + 1.66, tz + 0.26, 0.05],
+      ], 8, PAL.timber, [0.86, 0, 0, 0.92]);
+      // Third rear branch
+      mb.addTube([
+        [tx + 0.28, ty + 1.12, tz + 0.12, 0.10],
+        [tx + 0.16, ty + 1.58, tz - 0.28, 0.06],
+      ], 8, PAL.timber, [0.86, 0, 0, 0.92]);
+
+      // Plush Designer-Toy Blossom Canopy Clusters (15 overlapping sculpted soft puffs!)
+      const blossomPuffs = [
+        [tx + 0.85, ty + 2.02, tz + 0.24, 0.64, PAL.blossom1],
+        [tx + 0.35, ty + 2.24, tz + 0.05, 0.72, PAL.blossom2],
+        [tx - 0.12, ty + 1.98, tz + 0.25, 0.62, PAL.blossom1],
+        [tx - 0.56, ty + 1.76, tz + 0.24, 0.54, PAL.blossom3],
+        [tx + 0.18, ty + 1.80, tz - 0.36, 0.58, PAL.blossom3],
+        [tx + 0.72, ty + 2.34, tz - 0.12, 0.52, PAL.blossom2],
+        [tx + 1.24, ty + 1.88, tz + 0.32, 0.44, PAL.blossom2],
+        [tx - 0.35, ty + 2.18, tz - 0.18, 0.50, PAL.blossom1],
+        [tx + 0.48, ty + 1.74, tz + 0.52, 0.46, PAL.blossom1],
+        [tx - 0.10, ty + 1.62, tz + 0.58, 0.38, PAL.blossom2],
+        [tx + 0.25, ty + 2.52, tz + 0.12, 0.44, PAL.blossom2],
+      ];
+      for (let i = 0; i < blossomPuffs.length; i++) {
+        const [bx, by, bz, br, bcol] = blossomPuffs[i];
+        mb.addSphere(br * 1.12, br * 0.84, br * 1.05, 14, 10, (x, y, z, nx, ny, nz) => {
+          const topLight = Math.max(0, ny) * 0.45 + 0.25;
+          return mixCol(PAL.blossom3, mixCol(bcol, hex('#fff0f3'), 0.35), topLight);
+        }, [0.76, 0, 0, 0.96], {
+          pos: [bx, by, bz],
+          deform: (x, y, z) => {
+            const k = 0.90 + 0.22 * smoothNoise(x * 3.1 + i * 2, y * 3.1, z * 3.1);
+            return [x * k, y * k, z * k];
+          }
+        });
+      }
+
+      // 2) Stylized Layered Pine Trees (Back-right framing observatory)
+      function addStylizedPine(px, py, pz, scale) {
+        mb.addCylinder(0.09 * scale, 0.14 * scale, 0.72 * scale, 10, PAL.timberDark, [0.85, 0, 0, 0.88], {
+          pos: [px, py + 0.32 * scale, pz]
+        });
+        const tiers = [
+          { y: 0.72, r: 0.62, h: 0.66, c: PAL.pine3 },
+          { y: 1.18, r: 0.48, h: 0.60, c: PAL.pine1 },
+          { y: 1.58, r: 0.33, h: 0.52, c: PAL.pine2 },
+        ];
+        for (const t of tiers) {
+          const prof = [
+            [0.01, 0],
+            [t.r * scale, 0.08 * scale],
+            [t.r * 0.94 * scale, 0.18 * scale],
+            [t.r * 0.42 * scale, t.h * 0.68 * scale],
+            [0.01, t.h * scale]
+          ];
+          mb.addLathe(prof, 16, (x, y, z, nx, ny, nz) => {
+            return mixCol(PAL.pine3, t.c, 0.45 + Math.max(0, ny) * 0.55);
+          }, [0.78, 0, 0, 0.94], {
+            pos: [px, py + t.y * scale, pz],
+            radFn: (th, u, pr) => pr * (1.0 + 0.08 * Math.cos(th * 6))
+          });
+        }
+      }
+      addStylizedPine(1.48, 0.44, -1.52, 1.15);
+      addStylizedPine(2.16, 0.04, -0.78, 0.88);
+      addStylizedPine(0.62, 0.45, -2.18, 0.76);
+
+      // 3) Cozy Rounded Storybook Bush-Tree on Front-Left Edge
+      {
+        const bx = -2.28, by = 0.04, bz = 0.92;
+        mb.addTube([
+          [bx, by - 0.04, bz, 0.14],
+          [bx - 0.06, by + 0.45, bz + 0.04, 0.10],
+          [bx - 0.10, by + 0.95, bz + 0.06, 0.06],
+        ], 8, PAL.timber, [0.85, 0, 0, 0.92]);
+        const foliage = [
+          [bx - 0.12, by + 1.18, bz + 0.06, 0.48, PAL.grassTop],
+          [bx + 0.16, by + 1.02, bz + 0.18, 0.34, PAL.grassBright],
+          [bx - 0.34, by + 0.96, bz - 0.08, 0.34, PAL.grassDeep],
+        ];
+        for (const [fx, fy, fz, fr, fc] of foliage) {
+          mb.addSphere(fr, fr * 0.88, fr, 12, 10, (x, y, z, nx, ny, nz) => mixCol(PAL.grassDeep, fc, 0.45 + Math.max(0, ny) * 0.55), [0.78, 0, 0, 0.96], { pos: [fx, fy, fz] });
+        }
+      }
+
+      // 4) Winding Cobblestone Stepping Path (Terrace -> Pier & Pond)
+      const stones = [
+        [-0.08, 0.07, 1.88, 0.24, 0.18, 0.2],
+        [-0.38, 0.07, 2.08, 0.22, 0.17, -0.1],
+        [-0.58, 0.07, 2.30, 0.23, 0.16, 0.3],
+        [ 0.26, 0.07, 1.66, 0.20, 0.16, 0.4],
+        [ 0.54, 0.07, 1.32, 0.19, 0.15, -0.3],
+      ];
+      for (const [sx, sy, sz, rx, rz, rot] of stones) {
+        mb.addCylinder(rx, rx * 1.05, 0.06, 10, PAL.stone, [0.85, 0, 0, 0.92], { pos: [sx, sy, sz], rot: [0, rot, 0], scl: [1, 1, rz / rx] });
+      }
+
+      // 5) Wooden Picket Fence curving along front-left edge
+      for (let i = 0; i < 6; i++) {
+        const th = 2.08 + i * 0.15;
+        const r = 2.75;
+        const fx = Math.cos(th) * r, fz = Math.sin(th) * r;
+        mb.addRoundedBox(0.06, 0.36, 0.06, 0.015, 1, PAL.timberLight, [0.78, 0, 0, 0.92], { pos: [fx, 0.22, fz], rot: [0, -th, 0] });
+        if (i < 5) {
+          const th2 = th + 0.075;
+          mb.addRoundedBox(0.035, 0.055, 0.44, 0.01, 1, PAL.timber, [0.78, 0, 0, 0.92], { pos: [Math.cos(th2) * r, 0.28, Math.sin(th2) * r], rot: [0, -th2, 0] });
+          mb.addRoundedBox(0.035, 0.055, 0.44, 0.01, 1, PAL.timber, [0.78, 0, 0, 0.92], { pos: [Math.cos(th2) * r, 0.15, Math.sin(th2) * r], rot: [0, -th2, 0] });
+        }
+      }
+
+      // 6) Cozy Wooden Garden Bench overlooking the pond
+      {
+        const bx = 0.42, bz = 0.62, brot = 0.62;
+        mb.addRoundedBox(0.56, 0.05, 0.22, 0.015, 1, PAL.timberLight, [0.74, 0, 0, 0.94], { pos: [bx, 0.22, bz], rot: [0, brot, 0] });
+        mb.addRoundedBox(0.56, 0.06, 0.05, 0.012, 1, PAL.timberLight, [0.74, 0, 0, 0.94], { pos: [bx - Math.sin(brot) * 0.11, 0.38, bz - Math.cos(brot) * 0.11], rot: [-0.15, brot, 0] });
+        for (const s of [-0.20, 0.20]) {
+          const dx = Math.cos(brot) * s, dz = -Math.sin(brot) * s;
+          mb.addRoundedBox(0.05, 0.20, 0.18, 0.01, 1, PAL.timberDark, [0.78, 0, 0, 0.90], { pos: [bx + dx, 0.12, bz + dz], rot: [0, brot, 0] });
+        }
+      }
+
+      // 7) Cute Red-Capped Toadstool Mushrooms & Tiny Wildflowers!
+      const mushrooms = [
+        [-1.88, 0.05, 1.38, 1.15],
+        [-1.68, 0.05, 1.50, 0.78],
+        [-2.35, 0.49, -0.58, 0.95],
+        [ 1.85, 0.05, -0.25, 0.85],
+        [ 2.02, 0.05, -0.15, 0.60],
+      ];
+      for (const [mx, my, mz, ms] of mushrooms) {
+        mb.addCylinder(0.032 * ms, 0.045 * ms, 0.14 * ms, 8, PAL.mushCream, [0.76, 0, 0, 0.92], { pos: [mx, my + 0.07 * ms, mz] });
+        mb.addSphere(0.105 * ms, 0.075 * ms, 0.105 * ms, 12, 8, PAL.mushRed, [0.55, 0, 0, 0.98], { pos: [mx, my + 0.15 * ms, mz] });
+        // Cute cream spots on mushroom cap
+        for (let sp = 0; sp < 4; sp++) {
+          const a = sp * 1.57 + 0.4;
+          mb.addSphere(0.022 * ms, 0.015 * ms, 0.022 * ms, 6, 5, PAL.mushCream, [0.7, 0, 0, 1.0], {
+            pos: [mx + Math.cos(a) * 0.068 * ms, my + 0.185 * ms, mz + Math.sin(a) * 0.068 * ms]
+          });
+        }
+      }
+
+      // Tiny pastel wildflower tufts & grass bushes
+      const flowerSpots = [
+        [-1.18, 0.06, 1.75, hex('#ffe076')],
+        [-1.02, 0.06, 1.92, PAL.blossom1],
+        [ 0.95, 0.06, 1.92, hex('#ffd875')],
+        [ 1.12, 0.06, 1.78, hex('#c7b2ff')],
+        [-1.68, 0.50, 0.35, hex('#ffe076')],
+        [ 1.18, 0.49, -0.82, PAL.blossom2],
+        [ 2.38, 0.06, 0.15, hex('#ffb48c')],
+        [-0.35, 0.06, 1.62, hex('#c7b2ff')],
+      ];
+      for (const [fx, fy, fz, fc] of flowerSpots) {
+        mb.addSphere(0.11, 0.07, 0.11, 8, 6, PAL.grassDeep, [0.84, 0, 0, 0.94], { pos: [fx, fy + 0.02, fz] });
+        for (let k = 0; k < 3; k++) {
+          const a = k * 2.1;
+          mb.addSphere(0.036, 0.036, 0.036, 7, 5, fc, [0.62, 0, 0.08, 1.0], {
+            pos: [fx + Math.cos(a) * 0.06, fy + 0.09, fz + Math.sin(a) * 0.06]
+          });
+        }
+      }
+
+      // Wooden Direction Signpost near front-left garden
+      mb.addCylinder(0.035, 0.04, 0.62, 8, PAL.timberDark, [0.80, 0, 0, 0.92], { pos: [-1.42, 0.34, 1.56] });
+      mb.addRoundedBox(0.42, 0.11, 0.04, 0.015, 1, PAL.timberLight, [0.76, 0, 0, 0.94], { pos: [-1.36, 0.52, 1.56], rot: [0, 0.38, 0.06] });
+      mb.addRoundedBox(0.36, 0.10, 0.04, 0.015, 1, PAL.timber, [0.76, 0, 0, 0.94], { pos: [-1.48, 0.39, 1.56], rot: [0, -0.45, -0.05] });
+
+      islandGroup.add(new SceneNode('TreesAndGardenProps', mb.build()));
+    }
+
+    /* ------------------------------------------------------------------------
+       F. ORBITING FLOATING MINI-ISLETS & FLUFFY VINYL CLOUDS
+    ------------------------------------------------------------------------ */
+    {
+      const isletConfigs = [
+        { pos: [ 4.15,  0.42, -1.65], r: 0.68, prop: 'pine',    phase: 0.0 },
+        { pos: [-4.25, -0.35,  1.25], r: 0.62, prop: 'crystal', phase: 1.7 },
+        { pos: [ 3.45, -1.45,  2.55], r: 0.52, prop: 'lantern', phase: 3.1 },
+        { pos: [-3.35,  0.92, -2.85], r: 0.55, prop: 'mush',    phase: 4.5 },
+      ];
+      for (let idx = 0; idx < isletConfigs.length; idx++) {
+        const ic = isletConfigs[idx];
+        const mb = new MeshBuilder();
+        const r = ic.r;
+        // Faceted mini rock cone
+        mb.addLathe([[0.01, -r * 1.45], [r * 0.55, -r * 0.72], [r * 0.95, -r * 0.18], [r * 0.90, 0]], 12,
+          (x, y, z) => mixCol(PAL.rockDeep, PAL.rockWarm, Math.max(0, (y + r * 1.4) / (r * 1.4))),
+          [0.88, 0.02, 0, 0.88], { flat: true });
+        // Mini lush grass cap
+        mb.addLathe([[r * 0.95, -0.08], [r * 1.02, 0.02], [r * 0.85, 0.10], [0.01, 0.11]], 14,
+          (x, y, z) => y < -0.01 ? PAL.soilWarm : PAL.grassBright, [0.82, 0, 0, 0.96]);
+
+        if (ic.prop === 'pine') {
+          mb.addCylinder(0.05, 0.07, 0.34, 8, PAL.timberDark, [0.84, 0, 0, 0.9], { pos: [0, 0.24, 0] });
+          mb.addCylinder(0.01, 0.34, 0.48, 12, PAL.pine1, [0.78, 0, 0, 0.95], { pos: [0, 0.56, 0] });
+          mb.addCylinder(0.01, 0.24, 0.38, 12, PAL.pine2, [0.78, 0, 0, 0.96], { pos: [0, 0.84, 0] });
+        } else if (ic.prop === 'crystal') {
+          mb.addCrystal(0.14, 0.62, 6, PAL.crystalMain, [0.16, 0.15, 0.78, 1.0], { pos: [0.04, 0.08, 0], rot: [0.15, 0.4, -0.12] });
+          mb.addCrystal(0.09, 0.38, 6, PAL.crystalDeep, [0.16, 0.15, 0.68, 1.0], { pos: [-0.14, 0.06, 0.12], rot: [-0.25, 0.2, 0.32] });
+        } else if (ic.prop === 'lantern') {
+          mb.addCylinder(0.03, 0.035, 0.48, 8, PAL.timberDark, [0.78, 0, 0, 0.9], { pos: [0, 0.30, 0] });
+          mb.addSphere(0.08, 0.10, 0.08, 10, 8, PAL.lanternGlow, [0.15, 0, 1.0, 1.0], { pos: [0, 0.60, 0] });
+          mb.addCylinder(0.02, 0.12, 0.08, 8, PAL.brass, [0.25, 0.85, 0, 1], { pos: [0, 0.71, 0] });
+        } else {
+          mb.addCylinder(0.04, 0.05, 0.18, 8, PAL.mushCream, [0.76, 0, 0, 0.95], { pos: [0, 0.18, 0] });
+          mb.addSphere(0.15, 0.10, 0.15, 10, 8, PAL.mushRed, [0.55, 0, 0, 0.98], { pos: [0, 0.28, 0] });
+        }
+
+        const node = new SceneNode(`FloatingMiniIslet_${idx + 1}`, mb.build(), { pos: ic.pos });
+        node.userData = { basePos: [...ic.pos], phase: ic.phase };
+        root.add(node);
+        animRefs.islets.push(node);
+      }
+
+      // 4 Sculpted Fluffy Vinyl-Toy Clouds Orbiting Softly!
+      const cloudDefs = [
+        { radius: 4.85, angle: 0.45, y: -1.42, scl: 1.05, speed: 0.055 },
+        { radius: 5.35, angle: 2.35, y:  1.15, scl: 0.92, speed: 0.042 },
+        { radius: 4.65, angle: 4.05, y: -0.78, scl: 0.86, speed: 0.062 },
+        { radius: 5.55, angle: 5.45, y:  1.88, scl: 0.78, speed: 0.038 },
+      ];
+      for (let i = 0; i < cloudDefs.length; i++) {
+        const cd = cloudDefs[i];
+        const mb = new MeshBuilder();
+        const puffs = [
+          [ 0.00,  0.14,  0.00, 0.44, 0.34, 0.38],
+          [-0.42,  0.02,  0.04, 0.32, 0.25, 0.30],
+          [ 0.44,  0.03, -0.02, 0.34, 0.26, 0.30],
+          [-0.18, -0.04,  0.22, 0.26, 0.20, 0.25],
+          [ 0.20, -0.04, -0.18, 0.26, 0.20, 0.24],
+        ];
+        for (const [cx, cy, cz, rx, ry, rz] of puffs) {
+          mb.addSphere(rx, ry, rz, 14, 10, (x, y, z, nx, ny, nz) => {
+            return mixCol(PAL.cloudShade, PAL.cloud, 0.42 + Math.max(0, ny) * 0.58);
+          }, [0.84, 0, 0.03, 0.98], { pos: [cx, cy, cz] });
+        }
+        const cNode = new SceneNode(`StylizedCloud_${i + 1}`, mb.build(), {
+          pos: [Math.cos(cd.angle) * cd.radius, cd.y, Math.sin(cd.angle) * cd.radius],
+          scl: [cd.scl, cd.scl, cd.scl],
+          castShadow: false
+        });
+        cNode.userData = { ...cd };
+        root.add(cNode);
+        animRefs.clouds.push(cNode);
+      }
+
+      // Drifting Cherry Blossom Petals & Golden Fireflies (small solid meshes/emissive motes)
+      const petalMb = new MeshBuilder();
+      petalMb.addSphere(0.048, 0.012, 0.032, 6, 4, PAL.blossom2, [0.65, 0, 0.12, 1.0]);
+      const petalMesh = petalMb.build();
+      for (let p = 0; p < 16; p++) {
+        const pNode = new SceneNode(`BlossomPetal_${p}`, petalMesh, {
+          castShadow: false, exportable: false
+        });
+        pNode.userData = {
+          seed: p * 1.37,
+          rx: 0.7 + hash3(p, 1, 9) * 1.9,
+          rz: 0.7 + hash3(p, 2, 8) * 1.9,
+          yStart: 2.8 + hash3(p, 3, 7) * 0.8
+        };
+        islandGroup.add(pNode);
+        animRefs.petals.push(pNode);
+      }
+
+      const ffMb = new MeshBuilder();
+      ffMb.addSphere(0.036, 0.036, 0.036, 8, 6, hex('#ffea9e'), [0.1, 0, 1.0, 1.0]);
+      const ffMesh = ffMb.build();
+      for (let f = 0; f < 18; f++) {
+        const isCyan = f >= 12;
+        const fNode = new SceneNode(`Firefly_${f}`, ffMesh, {
+          castShadow: false, exportable: false
+        });
+        fNode.userData = {
+          seed: f * 2.13,
+          radius: isCyan ? (1.1 + hash3(f, 4, 2) * 1.3) : (2.0 + hash3(f, 5, 3) * 2.2),
+          yBase: isCyan ? (-2.2 + hash3(f, 6, 1) * 1.0) : (0.5 + hash3(f, 6, 1) * 2.4),
+          isCyan
+        };
+        root.add(fNode);
+        animRefs.fireflies.push(fNode);
+      }
+    }
+
+    root.updateMatrices();
+    return { root, animRefs };
+  }
+
+  /* ============================================================================
+     5. WEBGL2 STUDIO PBR + 9-TAP SOFT PCF SHADOW RENDERER
+  ============================================================================ */
+  const canvas = document.getElementById('viewport');
+  const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, preserveDrawingBuffer: false });
+  if (!gl) {
+    document.body.innerHTML = '<div style="padding:40px;text-align:center;font-size:16px;">当前浏览器不支持 WebGL2，请使用最新版 Chrome / Edge / Safari 打开。</div>';
+    return;
+  }
+
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.error('Shader error:', gl.getShaderInfoLog(sh));
+      throw new Error(gl.getShaderInfoLog(sh));
+    }
+    return sh;
+  }
+  function createProgram(vsSrc, fsSrc) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      console.error('Program link error:', gl.getProgramInfoLog(p));
+      throw new Error(gl.getProgramInfoLog(p));
+    }
+    return p;
+  }
+
+  // --- A) Backdrop Studio Sky Gradient + Stars Shader ---
+  const bgProg = createProgram(
+    `#version 300 es
+    const vec2 P[3] = vec2[](vec2(-1.0,-1.0), vec2(3.0,-1.0), vec2(-1.0,3.0));
+    out vec2 vUv;
+    void main() {
+      gl_Position = vec4(P[gl_VertexID], 0.9999, 1.0);
+      vUv = P[gl_VertexID] * 0.5 + 0.5;
+    }`,
+    `#version 300 es
+    precision highp float;
+    in vec2 vUv;
+    uniform vec3 uSkyTop;
+    uniform vec3 uSkyMid;
+    uniform vec3 uSkyBot;
+    uniform float uStarAmount;
+    uniform float uTime;
+    uniform vec2 uRes;
+    out vec4 outColor;
+
+    float hash21(vec2 p) {
+      p = fract(p * vec2(234.34, 435.345));
+      p += dot(p, p + 34.23);
+      return fract(p.x * p.y);
+    }
+
+    void main() {
+      float y = clamp(vUv.y, 0.0, 1.0);
+      vec3 col = mix(uSkyBot, uSkyMid, smoothstep(0.0, 0.48, y));
+      col = mix(col, uSkyTop, smoothstep(0.42, 1.0, y));
+
+      // Soft studio cyclorama radial glow behind diorama center
+      vec2 asp = vec2(uRes.x / max(uRes.y, 1.0), 1.0);
+      float dist = length((vUv - vec2(0.5, 0.52)) * asp);
+      float halo = exp(-dist * dist * 2.4);
+      col += mix(uSkyMid, vec3(1.0, 0.96, 0.90), 0.35) * halo * (0.16 - uStarAmount * 0.08);
+
+      // Gentle vignette
+      col *= 1.0 - smoothstep(0.65, 1.55, dist) * 0.16;
+
+      // Subtle twinkling starfield in Night / Sunset moods
+      if (uStarAmount > 0.01) {
+        vec2 grid = floor(vUv * vec2(120.0, 72.0));
+        vec2 f = fract(vUv * vec2(120.0, 72.0)) - 0.5;
+        float h = hash21(grid);
+        if (h > 0.965) {
+          float tw = 0.55 + 0.45 * sin(uTime * (2.2 + h * 4.0) + h * 62.8);
+          float star = smoothstep(0.24, 0.02, length(f)) * tw * uStarAmount * smoothstep(0.15, 0.65, y);
+          col += vec3(0.95, 0.97, 1.0) * star * 1.15;
+        }
+      }
+      outColor = vec4(col, 1.0);
+    }`
+  );
+
+  // --- B) Directional Depth Shadow Map Shader ---
+  const shadowProg = createProgram(
+    `#version 300 es
+    layout(location=0) in vec3 aPos;
+    uniform mat4 uLightVP;
+    uniform mat4 uModel;
+    void main() {
+      gl_Position = uLightVP * uModel * vec4(aPos, 1.0);
+    }`,
+    `#version 300 es
+    precision highp float;
+    void main() {}`
+  );
+
+  // --- C) Main Stylized Designer-Toy PBR + Soft PCF Shadow Shader ---
+  const mainProg = createProgram(
+    `#version 300 es
+    layout(location=0) in vec3 aPos;
+    layout(location=1) in vec3 aNorm;
+    layout(location=2) in vec3 aCol;
+    layout(location=3) in vec4 aMat; // roughness, metallic, emissive, ao
+
+    uniform mat4 uViewProj;
+    uniform mat4 uModel;
+    uniform mat3 uNormalMat;
+    uniform mat4 uLightVP;
+
+    out vec3 vWorldPos;
+    out vec3 vNormal;
+    out vec3 vColor;
+    out vec4 vMat;
+    out vec4 vShadowCoord;
+
+    void main() {
+      vec4 wp = uModel * vec4(aPos, 1.0);
+      vWorldPos = wp.xyz;
+      vNormal = normalize(uNormalMat * aNorm);
+      vColor = aCol;
+      vMat = aMat;
+      vShadowCoord = uLightVP * wp;
+      gl_Position = uViewProj * wp;
+    }`,
+    `#version 300 es
+    precision highp float;
+
+    in vec3 vWorldPos;
+    in vec3 vNormal;
+    in vec3 vColor;
+    in vec4 vMat;
+    in vec4 vShadowCoord;
+
+    uniform vec3 uCamPos;
+    uniform vec3 uSunDir;
+    uniform vec3 uSunCol;
+    uniform float uSunInt;
+    uniform vec3 uSkyAmb;
+    uniform vec3 uGndAmb;
+    uniform float uAmbInt;
+    uniform vec3 uRimCol;
+    uniform float uRimInt;
+    uniform vec3 uFogCol;
+    uniform float uEmissiveBoost;
+    uniform float uTime;
+    uniform int uWaterFlag;
+    uniform float uAlpha;
+    uniform int uClayMode;
+    uniform int uWireOverlay;
+
+    // 3 Dynamic Point Lights: 0=Porch/Cottage, 1=Pond/Dock Lantern, 2=Underside Arcane Crystal
+    uniform vec3 uPtPos[3];
+    uniform vec3 uPtCol[3];
+    uniform float uPtInt[3];
+
+    uniform sampler2D uShadowMap;
+    out vec4 outColor;
+
+    vec3 toLinear(vec3 c) { return pow(max(c, vec3(0.0)), vec3(2.2)); }
+    vec3 acesToneMap(vec3 x) {
+      const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+      return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+    }
+
+    float calcSoftShadow(vec4 sc, vec3 N, vec3 L) {
+      vec3 proj = sc.xyz / sc.w * 0.5 + 0.5;
+      if (proj.x < 0.0 || proj.x > 1.0 || proj.y < 0.0 || proj.y > 1.0 || proj.z > 1.0) return 1.0;
+      float ndl = max(dot(N, L), 0.0);
+      float bias = 0.0012 + 0.0026 * (1.0 - ndl);
+      vec2 texel = 1.0 / vec2(textureSize(uShadowMap, 0));
+      float sum = 0.0;
+      // 9-tap soft PCF filter
+      for (int x = -1; x <= 1; x++) {
+        for (int y = -1; y <= 1; y++) {
+          float d = texture(uShadowMap, proj.xy + vec2(float(x), float(y)) * texel * 1.65).r;
+          sum += (proj.z - bias <= d) ? 1.0 : 0.0;
+        }
+      }
+      return sum / 9.0;
+    }
+
+    void main() {
+      if (uWireOverlay == 1) {
+        outColor = vec4(0.12, 0.88, 0.92, 0.42);
+        return;
+      }
+
+      vec3 N = normalize(vNormal);
+      if (!gl_FrontFacing) N = -N;
+      vec3 V = normalize(uCamPos - vWorldPos);
+      vec3 L = normalize(uSunDir);
+
+      // Animated subtle water ripples / waterfall flow foam
+      vec3 baseCol = vColor;
+      float rough = clamp(vMat.x, 0.08, 0.98);
+      float metal = clamp(vMat.y, 0.0, 1.0);
+      float emis  = vMat.z;
+      float ao    = clamp(vMat.w, 0.35, 1.0);
+
+      if (uWaterFlag == 1) {
+        float w1 = sin(vWorldPos.x * 9.5 + uTime * 2.6) * cos(vWorldPos.z * 8.5 - uTime * 2.1);
+        N = normalize(N + vec3(w1 * 0.07, 0.0, -w1 * 0.07));
+        baseCol = mix(baseCol, vec3(0.88, 0.99, 1.0), smoothstep(0.55, 0.98, w1) * 0.25);
+      } else if (uWaterFlag == 2) {
+        float flow = sin(vWorldPos.y * 11.0 + uTime * 8.5 + sin(vWorldPos.x * 16.0) * 1.4);
+        float foamStreak = smoothstep(0.38, 0.95, flow);
+        baseCol = mix(baseCol, vec3(0.95, 0.99, 1.0), foamStreak * 0.48);
+        N = normalize(N + vec3(0.0, flow * 0.08, 0.0));
+      }
+
+      // Clay sculpture inspect mode
+      if (uClayMode == 1) {
+        baseCol = vec3(0.91, 0.88, 0.84);
+        rough = 0.68;
+        metal = 0.0;
+        emis = 0.0;
+      }
+
+      vec3 albedo = toLinear(baseCol);
+
+      // Soft studio micro-grain tactile clay modulation
+      float micro = sin(vWorldPos.x * 28.0) * sin(vWorldPos.y * 28.0) * sin(vWorldPos.z * 28.0);
+      albedo *= (1.0 + micro * 0.015);
+
+      // 1) Key Directional Light (Wrapped soft Pixar/clay diffuse + GGX Specular + 9-tap PCF shadow)
+      float shadow = calcSoftShadow(vShadowCoord, N, L);
+      float NdotL = dot(N, L);
+      // Soft wrapped diffuse gives clay/vinyl toys warm, non-harsh shadow transitions
+      float wrapDiff = clamp((NdotL + 0.24) / 1.24, 0.0, 1.0);
+      float shadowMix = mix(0.28, 1.0, shadow);
+
+      vec3 H = normalize(L + V);
+      float NdotH = max(dot(N, H), 0.0);
+      float NdotV = max(dot(N, V), 0.001);
+      float a2 = pow(rough, 4.0);
+      float denom = (NdotH * NdotH * (a2 - 1.0) + 1.0);
+      float D = a2 / (3.14159265 * denom * denom + 0.0001);
+      vec3 F0 = mix(vec3(0.04), albedo, metal);
+      vec3 F = F0 + (1.0 - F0) * pow(1.0 - max(dot(H, V), 0.0), 5.0);
+      float k = (rough + 1.0) * (rough + 1.0) / 8.0;
+      float G = (NdotV / (NdotV * (1.0 - k) + k)) * (max(NdotL, 0.0) / (max(NdotL, 0.0) * (1.0 - k) + k));
+      vec3 spec = (D * G * F) / (4.0 * NdotV * max(NdotL, 0.001) + 0.05);
+
+      vec3 kd = (1.0 - F) * (1.0 - metal);
+      vec3 direct = (kd * albedo * wrapDiff + spec * max(NdotL, 0.0) * 0.85) * uSunCol * uSunInt * shadowMix;
+
+      // 2) Hemisphere Studio Ambient + Soft Sky Reflection for Metals/Water
+      float hemi = N.y * 0.5 + 0.5;
+      vec3 ambLight = mix(uGndAmb, uSkyAmb, hemi) * uAmbInt;
+      vec3 ambient = albedo * ambLight * ao;
+      // Fake crisp studio softbox reflection for brass & water
+      vec3 R = reflect(-V, N);
+      float envBox = smoothstep(0.25, 0.85, R.y) * 0.65 + smoothstep(0.6, 0.95, dot(R, normalize(vec3(-0.6, 0.6, 0.5)))) * 0.55;
+      ambient += F * mix(uSkyAmb, vec3(1.0, 0.98, 0.94), 0.5) * envBox * (1.0 - rough) * 0.85;
+
+      // 3) Studio Rim Backlight (Sculptural silhouette separation)
+      float fresnel = pow(1.0 - NdotV, 3.2);
+      float rimMask = smoothstep(-0.35, 0.7, N.y + 0.35);
+      vec3 rim = uRimCol * uRimInt * fresnel * rimMask * (0.4 + 0.6 * ao);
+
+      // 4) Dynamic Warm/Arcane Point Lights
+      vec3 ptSum = vec3(0.0);
+      for (int i = 0; i < 3; i++) {
+        vec3 toL = uPtPos[i] - vWorldPos;
+        float dist = length(toL);
+        vec3 pL = toL / max(dist, 0.001);
+        float atten = 1.0 / (1.0 + 0.24 * dist + 0.16 * dist * dist);
+        float pDiff = clamp((dot(N, pL) + 0.30) / 1.30, 0.0, 1.0);
+        ptSum += albedo * uPtCol[i] * uPtInt[i] * atten * pDiff;
+      }
+
+      // 5) Emissive Windows, Lanterns & Arcane Crystals
+      vec3 emissive = albedo * emis * uEmissiveBoost;
+
+      vec3 color = direct + ambient + rim + ptSum + emissive;
+
+      // Subtle atmospheric depth harmony
+      float camDist = length(uCamPos - vWorldPos);
+      float fog = smoothstep(14.0, 32.0, camDist) * 0.28;
+      color = mix(color, toLinear(uFogCol), fog);
+
+      // ACES Filmic Tone Mapping + Gamma
+      color = acesToneMap(color);
+      color = pow(color, vec3(1.0 / 2.2));
+      outColor = vec4(color, uAlpha);
+    }`
+  );
+
+  // --- D) Additive Glow Billboard Shader (Lantern Halos, Crystal Aura, Firefly Sparkles) ---
+  const glowProg = createProgram(
+    `#version 300 es
+    const vec2 Q[6] = vec2[](
+      vec2(-1.0,-1.0), vec2(1.0,-1.0), vec2(1.0,1.0),
+      vec2(-1.0,-1.0), vec2(1.0,1.0), vec2(-1.0,1.0)
+    );
+    uniform mat4 uView;
+    uniform mat4 uProj;
+    uniform vec3 uCenter;
+    uniform float uSize;
+    out vec2 vUv;
+    void main() {
+      vec2 q = Q[gl_VertexID];
+      vUv = q;
+      vec4 viewPos = uView * vec4(uCenter, 1.0);
+      viewPos.xy += q * uSize;
+      gl_Position = uProj * viewPos;
+    }`,
+    `#version 300 es
+    precision highp float;
+    in vec2 vUv;
+    uniform vec3 uColor;
+    uniform float uIntensity;
+    out vec4 outColor;
+    void main() {
+      float d = length(vUv);
+      float falloff = exp(-d * d * 4.2) * smoothstep(1.0, 0.15, d);
+      outColor = vec4(uColor * falloff * uIntensity, falloff * uIntensity);
+    }`
+  );
+
+  // Cache uniform locations
+  const bgLoc = {
+    skyTop: gl.getUniformLocation(bgProg, 'uSkyTop'),
+    skyMid: gl.getUniformLocation(bgProg, 'uSkyMid'),
+    skyBot: gl.getUniformLocation(bgProg, 'uSkyBot'),
+    starAmt: gl.getUniformLocation(bgProg, 'uStarAmount'),
+    time: gl.getUniformLocation(bgProg, 'uTime'),
+    res: gl.getUniformLocation(bgProg, 'uRes'),
+  };
+  const shLoc = {
+    lightVP: gl.getUniformLocation(shadowProg, 'uLightVP'),
+    model: gl.getUniformLocation(shadowProg, 'uModel'),
+  };
+  const mLoc = {
+    viewProj: gl.getUniformLocation(mainProg, 'uViewProj'),
+    model: gl.getUniformLocation(mainProg, 'uModel'),
+    normalMat: gl.getUniformLocation(mainProg, 'uNormalMat'),
+    lightVP: gl.getUniformLocation(mainProg, 'uLightVP'),
+    camPos: gl.getUniformLocation(mainProg, 'uCamPos'),
+    sunDir: gl.getUniformLocation(mainProg, 'uSunDir'),
+    sunCol: gl.getUniformLocation(mainProg, 'uSunCol'),
+    sunInt: gl.getUniformLocation(mainProg, 'uSunInt'),
+    skyAmb: gl.getUniformLocation(mainProg, 'uSkyAmb'),
+    gndAmb: gl.getUniformLocation(mainProg, 'uGndAmb'),
+    ambInt: gl.getUniformLocation(mainProg, 'uAmbInt'),
+    rimCol: gl.getUniformLocation(mainProg, 'uRimCol'),
+    rimInt: gl.getUniformLocation(mainProg, 'uRimInt'),
+    fogCol: gl.getUniformLocation(mainProg, 'uFogCol'),
+    emisBoost: gl.getUniformLocation(mainProg, 'uEmissiveBoost'),
+    time: gl.getUniformLocation(mainProg, 'uTime'),
+    waterFlag: gl.getUniformLocation(mainProg, 'uWaterFlag'),
+    alpha: gl.getUniformLocation(mainProg, 'uAlpha'),
+    clayMode: gl.getUniformLocation(mainProg, 'uClayMode'),
+    wireOverlay: gl.getUniformLocation(mainProg, 'uWireOverlay'),
+    ptPos: gl.getUniformLocation(mainProg, 'uPtPos[0]') || gl.getUniformLocation(mainProg, 'uPtPos'),
+    ptCol: gl.getUniformLocation(mainProg, 'uPtCol[0]') || gl.getUniformLocation(mainProg, 'uPtCol'),
+    ptInt: gl.getUniformLocation(mainProg, 'uPtInt[0]') || gl.getUniformLocation(mainProg, 'uPtInt'),
+    shadowMap: gl.getUniformLocation(mainProg, 'uShadowMap'),
+  };
+  const glLoc = {
+    view: gl.getUniformLocation(glowProg, 'uView'),
+    proj: gl.getUniformLocation(glowProg, 'uProj'),
+    center: gl.getUniformLocation(glowProg, 'uCenter'),
+    size: gl.getUniformLocation(glowProg, 'uSize'),
+    color: gl.getUniformLocation(glowProg, 'uColor'),
+    intensity: gl.getUniformLocation(glowProg, 'uIntensity'),
+  };
+
+  // Setup 2048x2048 Shadow Map FBO
+  const SHADOW_RES = 2048;
+  const shadowTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, SHADOW_RES, SHADOW_RES, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const shadowFbo = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowTex, 0);
+  gl.drawBuffers([gl.NONE]);
+  gl.readBuffer(gl.NONE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+  const emptyVao = gl.createVertexArray();
+
+  // Build Scene & Upload GPU Buffers
+  const { root: sceneRoot, animRefs } = buildFloatingIslandScene();
+  const renderList = [];
+  let totalVerts = 0, totalTris = 0, totalParts = 0;
+
+  function uploadMesh(meshData) {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const makeBuf = (loc, data, size) => {
+      const b = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+    };
+    makeBuf(0, meshData.positions, 3);
+    makeBuf(1, meshData.normals, 3);
+    makeBuf(2, meshData.colors, 3);
+    makeBuf(3, meshData.materials, 4);
+
+    const ibo = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, meshData.indices, gl.STATIC_DRAW);
+
+    // Wireframe edge indices
+    const edgeIdx = new Uint32Array(meshData.indices.length * 2);
+    for (let i = 0; i < meshData.indices.length; i += 3) {
+      const a = meshData.indices[i], b = meshData.indices[i + 1], c = meshData.indices[i + 2];
+      const o = i * 2;
+      edgeIdx[o] = a; edgeIdx[o + 1] = b;
+      edgeIdx[o + 2] = b; edgeIdx[o + 3] = c;
+      edgeIdx[o + 4] = c; edgeIdx[o + 5] = a;
+    }
+    const wireIbo = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, wireIbo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, edgeIdx, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+    gl.bindVertexArray(null);
+    return { vao, ibo, wireIbo, count: meshData.indices.length, wireCount: edgeIdx.length };
+  }
+
+  function collectNodes(node) {
+    if (node.meshData) {
+      node.gpu = uploadMesh(node.meshData);
+      renderList.push(node);
+      if (node.exportable) {
+        totalVerts += node.meshData.vertCount;
+        totalTris += node.meshData.triCount;
+        totalParts++;
+      }
+    }
+    for (const ch of node.children) collectNodes(ch);
+  }
+  collectNodes(sceneRoot);
+
+  document.getElementById('statTris').textContent = totalTris.toLocaleString();
+  document.getElementById('statVerts').textContent = totalVerts.toLocaleString();
+  document.getElementById('statParts').textContent = totalParts;
+
+  /* ============================================================================
+     6. LIGHTING MOODS, CAMERA PRESETS & INTERACTIVE CONTROLS
+  ============================================================================ */
+  const MOODS = {
+    studio: {
+      label: '棚拍柔光',
+      lightHud: true,
+      skyTop: hex('#d9e5f0'), skyMid: hex('#f6ebe0'), skyBot: hex('#e8d9cb'),
+      sunDir: [0.64, 0.72, 0.56], sunCol: [1.0, 0.94, 0.85], sunInt: 1.55,
+      skyAmb: [0.85, 0.91, 1.0], gndAmb: [0.88, 0.76, 0.68], ambInt: 0.68,
+      rimCol: [1.0, 0.94, 0.84], rimInt: 0.48,
+      fogCol: hex('#efe3d7'), starAmt: 0.0, emisBoost: 0.95,
+      ptInt: [0.55, 0.45, 0.65], glowScale: 0.52
+    },
+    sunset: {
+      label: '落日琥珀',
+      lightHud: false,
+      skyTop: hex('#2e2a54'), skyMid: hex('#c76b63'), skyBot: hex('#f2b679'),
+      sunDir: [-0.82, 0.34, 0.48], sunCol: [1.0, 0.64, 0.36], sunInt: 1.85,
+      skyAmb: [0.68, 0.52, 0.78], gndAmb: [0.76, 0.46, 0.35], ambInt: 0.56,
+      rimCol: [1.0, 0.72, 0.44], rimInt: 0.88,
+      fogCol: hex('#d98d6c'), starAmt: 0.35, emisBoost: 2.15,
+      ptInt: [1.75, 1.45, 1.10], glowScale: 0.95
+    },
+    night: {
+      label: '星夜微光',
+      lightHud: false,
+      skyTop: hex('#0b1026'), skyMid: hex('#182447'), skyBot: hex('#263259'),
+      sunDir: [-0.52, 0.75, -0.45], sunCol: [0.64, 0.78, 1.0], sunInt: 0.78,
+      skyAmb: [0.28, 0.40, 0.68], gndAmb: [0.16, 0.24, 0.36], ambInt: 0.50,
+      rimCol: [0.56, 0.82, 1.0], rimInt: 0.78,
+      fogCol: hex('#192444'), starAmt: 1.0, emisBoost: 3.10,
+      ptInt: [2.85, 2.35, 2.25], glowScale: 1.35
+    },
+    morning: {
+      label: '清晨薄雾',
+      lightHud: true,
+      skyTop: hex('#9bcfe8'), skyMid: hex('#ddf0f5'), skyBot: hex('#f8f1e5'),
+      sunDir: [0.75, 0.58, 0.38], sunCol: [1.0, 0.97, 0.90], sunInt: 1.65,
+      skyAmb: [0.78, 0.93, 1.0], gndAmb: [0.80, 0.85, 0.78], ambInt: 0.72,
+      rimCol: [0.95, 0.98, 1.0], rimInt: 0.55,
+      fogCol: hex('#e5f1f2'), starAmt: 0.0, emisBoost: 0.75,
+      ptInt: [0.35, 0.30, 0.55], glowScale: 0.42
+    }
+  };
+
+  const CAMS = {
+    hero:      { yaw: 0.58, pitch: 0.34, dist: 11.4, target: [0.05, 0.38, 0.0] },
+    cottage:   { yaw: 0.42, pitch: 0.24, dist: 5.8,  target: [-0.20, 1.48, -0.35] },
+    waterfall: { yaw: 0.88, pitch: 0.26, dist: 6.8,  target: [0.85, 0.05, 1.55] },
+    crystal:   { yaw: 0.35, pitch: -0.34, dist: 7.4, target: [0.10, -1.75, 0.15] },
+    top:       { yaw: 0.45, pitch: 1.18, dist: 10.6, target: [0.0, 0.2, 0.0] },
+  };
+
+  // Smoothly interpolated mood & camera state
+  let currentMoodKey = 'studio';
+  let moodCur = JSON.parse(JSON.stringify(MOODS.studio));
+  let moodTgt = MOODS.studio;
+
+  const cam = {
+    yaw: CAMS.hero.yaw, pitch: CAMS.hero.pitch, dist: CAMS.hero.dist, target: [...CAMS.hero.target],
+    tYaw: CAMS.hero.yaw, tPitch: CAMS.hero.pitch, tDist: CAMS.hero.dist, tTarget: [...CAMS.hero.target]
+  };
+
+  let renderMode = 'pbr'; // 'pbr' | 'clay' | 'wire'
+  let autoRotate = true;
+  let animPlaying = true;
+  let simTime = 0;
+
+  // Pointer Orbit / Pan / Zoom
+  let dragging = false, dragBtn = 0, lastX = 0, lastY = 0;
+  let pointers = new Map();
+  let lastPinchDist = 0;
+
+  const hintPill = document.getElementById('hintPill');
+  let hintHidden = false;
+  function hideHint() {
+    if (!hintHidden) {
+      hintHidden = true;
+      hintPill.style.opacity = '0';
+    }
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    hideHint();
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      dragging = true;
+      dragBtn = (e.button === 2 || e.shiftKey) ? 2 : 0;
+      lastX = e.clientX; lastY = e.clientY;
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const delta = (lastPinchDist - d) * 0.03;
+      cam.tDist = Math.max(3.6, Math.min(20.0, cam.tDist + delta));
+      lastPinchDist = d;
+      return;
+    }
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    if (dragBtn === 0) {
+      cam.tYaw -= dx * 0.0075;
+      cam.tPitch = Math.max(-0.75, Math.min(1.38, cam.tPitch + dy * 0.0068));
+    } else {
+      const panScale = cam.dist * 0.0014;
+      const rightX = Math.cos(cam.yaw), rightZ = -Math.sin(cam.yaw);
+      cam.tTarget[0] -= rightX * dx * panScale;
+      cam.tTarget[2] -= rightZ * dx * panScale;
+      cam.tTarget[1] += dy * panScale;
+    }
+  });
+  function endPointer(e) {
+    pointers.delete(e.pointerId);
+    if (pointers.size === 0) dragging = false;
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    hideHint();
+    cam.tDist = Math.max(3.6, Math.min(20.0, cam.tDist * (1 + Math.sign(e.deltaY) * 0.09)));
+  }, { passive: false });
+  canvas.addEventListener('dblclick', () => setCameraPreset('hero'));
+
+  // UI Bindings
+  function setCameraPreset(key) {
+    const p = CAMS[key];
+    if (!p) return;
+    cam.tYaw = p.yaw;
+    cam.tPitch = p.pitch;
+    cam.tDist = p.dist;
+    cam.tTarget = [...p.target];
+    document.querySelectorAll('#camBtns button').forEach(b => b.classList.toggle('active', b.dataset.cam === key));
+  }
+  document.getElementById('camBtns').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-cam]');
+    if (btn) setCameraPreset(btn.dataset.cam);
+  });
+
+  document.getElementById('moodBtns').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-mood]');
+    if (!btn) return;
+    currentMoodKey = btn.dataset.mood;
+    moodTgt = MOODS[currentMoodKey];
+    document.getElementById('moodTag').textContent = moodTgt.label;
+    document.body.classList.toggle('light-hud', moodTgt.lightHud);
+    document.querySelectorAll('#moodBtns button').forEach(b => b.classList.toggle('active', b === btn));
+  });
+
+  document.getElementById('renderModeBtns').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-mode]');
+    if (!btn) return;
+    renderMode = btn.dataset.mode;
+    document.querySelectorAll('#renderModeBtns button').forEach(b => b.classList.toggle('active', b === btn));
+  });
+
+  document.getElementById('btnAutoRotate').addEventListener('click', e => {
+    autoRotate = !autoRotate;
+    e.currentTarget.classList.toggle('active', autoRotate);
+  });
+  document.getElementById('btnAnim').addEventListener('click', e => {
+    animPlaying = !animPlaying;
+    e.currentTarget.classList.toggle('active', animPlaying);
+  });
+
+  const rightPanel = document.getElementById('rightPanel');
+  document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+    rightPanel.classList.toggle('mobile-hidden');
+  });
+
+  function togglePureHud() {
+    document.body.classList.toggle('hud-hidden');
+  }
+  document.getElementById('btnPureHud').addEventListener('click', togglePureHud);
+  document.getElementById('btnRestoreHud').addEventListener('click', togglePureHud);
+  document.addEventListener('keydown', e => {
+    if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select')) return;
+    if ((e.key === 'h' || e.key === 'H') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      togglePureHud();
+    }
+  });
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._tid);
+    showToast._tid = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  /* ============================================================================
+     7. REAL 3D FILE EXPORTERS (.GLB / .OBJ / .STL)
+  ============================================================================ */
+  function collectExportGeometry() {
+    sceneRoot.updateMatrices();
+    const groups = [];
+    for (const node of renderList) {
+      if (!node.exportable || !node.meshData) continue;
+      const m = node.worldMatrix;
+      const nm = Mat4.normalMat3(m);
+      const md = node.meshData;
+      const pos = new Float32Array(md.positions.length);
+      const norm = new Float32Array(md.normals.length);
+      const col = new Float32Array(md.colors.length);
+      for (let i = 0; i < md.vertCount; i++) {
+        const o = i * 3;
+        const p = Mat4.transformPoint(m, md.positions[o], md.positions[o + 1], md.positions[o + 2]);
+        const n = Mat4.transformNormal(nm, md.normals[o], md.normals[o + 1], md.normals[o + 2]);
+        pos[o] = p[0]; pos[o + 1] = p[1]; pos[o + 2] = p[2];
+        norm[o] = n[0]; norm[o + 1] = n[1]; norm[o + 2] = n[2];
+        // Convert sRGB vertex color -> linear RGB per glTF 2.0 specification
+        col[o] = Math.pow(md.colors[o], 2.2);
+        col[o + 1] = Math.pow(md.colors[o + 1], 2.2);
+        col[o + 2] = Math.pow(md.colors[o + 2], 2.2);
+      }
+      groups.push({ name: node.name, pos, norm, col, idx: md.indices, vertCount: md.vertCount });
+    }
+    return groups;
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // Export valid Binary glTF 2.0 (.glb) with Positions, Normals & Vertex Colors!
+  function exportGLB() {
+    const groups = collectExportGeometry();
+    let totalV = 0, totalI = 0;
+    for (const g of groups) { totalV += g.vertCount; totalI += g.idx.length; }
+
+    const posAll = new Float32Array(totalV * 3);
+    const normAll = new Float32Array(totalV * 3);
+    const colAll = new Float32Array(totalV * 3);
+    const idxAll = new Uint32Array(totalI);
+
+    let minP = [Infinity, Infinity, Infinity], maxP = [-Infinity, -Infinity, -Infinity];
+    let vOff = 0, iOff = 0;
+    for (const g of groups) {
+      posAll.set(g.pos, vOff * 3);
+      normAll.set(g.norm, vOff * 3);
+      colAll.set(g.col, vOff * 3);
+      for (let k = 0; k < g.vertCount; k++) {
+        const o = k * 3;
+        for (let a = 0; a < 3; a++) {
+          if (g.pos[o + a] < minP[a]) minP[a] = g.pos[o + a];
+          if (g.pos[o + a] > maxP[a]) maxP[a] = g.pos[o + a];
+        }
+      }
+      for (let k = 0; k < g.idx.length; k++) idxAll[iOff + k] = g.idx[k] + vOff;
+      vOff += g.vertCount;
+      iOff += g.idx.length;
+    }
+
+    const posBytes = new Uint8Array(posAll.buffer);
+    const normBytes = new Uint8Array(normAll.buffer);
+    const colBytes = new Uint8Array(colAll.buffer);
+    const idxBytes = new Uint8Array(idxAll.buffer);
+
+    const oPos = 0;
+    const oNorm = oPos + posBytes.byteLength;
+    const oCol = oNorm + normBytes.byteLength;
+    const oIdx = oCol + colBytes.byteLength;
+    const rawBinLen = oIdx + idxBytes.byteLength;
+    const padBinLen = (rawBinLen + 3) & ~3;
+
+    const gltf = {
+      asset: { version: '2.0', generator: 'Cloudspire Procedural 3D Diorama Exporter' },
+      scene: 0,
+      scenes: [{ nodes: [0] }],
+      nodes: [{ mesh: 0, name: 'CloudspireFloatingIsland' }],
+      materials: [{
+        name: 'StylizedDioramaClay',
+        pbrMetallicRoughness: { baseColorFactor: [1, 1, 1, 1], metallicFactor: 0.08, roughnessFactor: 0.68 },
+        doubleSided: true
+      }],
+      meshes: [{
+        name: 'FloatingIslandMesh',
+        primitives: [{
+          attributes: { POSITION: 0, NORMAL: 1, COLOR_0: 2 },
+          indices: 3,
+          material: 0
+        }]
+      }],
+      buffers: [{ byteLength: padBinLen }],
+      bufferViews: [
+        { buffer: 0, byteOffset: oPos,  byteLength: posBytes.byteLength,  target: 34962 },
+        { buffer: 0, byteOffset: oNorm, byteLength: normBytes.byteLength, target: 34962 },
+        { buffer: 0, byteOffset: oCol,  byteLength: colBytes.byteLength,  target: 34962 },
+        { buffer: 0, byteOffset: oIdx,  byteLength: idxBytes.byteLength,  target: 34963 },
+      ],
+      accessors: [
+        { bufferView: 0, componentType: 5126, count: totalV, type: 'VEC3', min: minP, max: maxP },
+        { bufferView: 1, componentType: 5126, count: totalV, type: 'VEC3' },
+        { bufferView: 2, componentType: 5126, count: totalV, type: 'VEC3' },
+        { bufferView: 3, componentType: 5125, count: totalI, type: 'SCALAR' },
+      ]
+    };
+
+    const jsonBytes = new TextEncoder().encode(JSON.stringify(gltf));
+    const padJsonLen = (jsonBytes.byteLength + 3) & ~3;
+    const totalLen = 12 + 8 + padJsonLen + 8 + padBinLen;
+
+    const out = new ArrayBuffer(totalLen);
+    const dv = new DataView(out);
+    const u8 = new Uint8Array(out);
+
+    // Header
+    dv.setUint32(0, 0x46546C67, true); // 'glTF'
+    dv.setUint32(4, 2, true);
+    dv.setUint32(8, totalLen, true);
+
+    // JSON Chunk
+    dv.setUint32(12, padJsonLen, true);
+    dv.setUint32(16, 0x4E4F534A, true); // 'JSON'
+    u8.set(jsonBytes, 20);
+    for (let i = jsonBytes.byteLength; i < padJsonLen; i++) u8[20 + i] = 0x20;
+
+    // BIN Chunk
+    const binHdr = 20 + padJsonLen;
+    dv.setUint32(binHdr, padBinLen, true);
+    dv.setUint32(binHdr + 4, 0x004E4942, true); // 'BIN\0'
+    const binStart = binHdr + 8;
+    u8.set(posBytes,  binStart + oPos);
+    u8.set(normBytes, binStart + oNorm);
+    u8.set(colBytes,  binStart + oCol);
+    u8.set(idxBytes,  binStart + oIdx);
+
+    downloadBlob(new Blob([out], { type: 'model/gltf-binary' }), 'cloudspire_floating_island.glb');
+    showToast('已导出 cloudspire_floating_island.glb（含顶点色与法线）');
+  }
+
+  // Export Wavefront OBJ (.obj)
+  function exportOBJ() {
+    const groups = collectExportGeometry();
+    const lines = ['# Cloudspire Floating Island 3D Diorama', '# Exported from Procedural WebGL2 Studio'];
+    let vBase = 1;
+    for (const g of groups) {
+      lines.push(`o ${g.name}`);
+      for (let i = 0; i < g.vertCount; i++) {
+        const o = i * 3;
+        lines.push(`v ${g.pos[o].toFixed(4)} ${g.pos[o + 1].toFixed(4)} ${g.pos[o + 2].toFixed(4)}`);
+      }
+      for (let i = 0; i < g.vertCount; i++) {
+        const o = i * 3;
+        lines.push(`vn ${g.norm[o].toFixed(4)} ${g.norm[o + 1].toFixed(4)} ${g.norm[o + 2].toFixed(4)}`);
+      }
+      for (let i = 0; i < g.idx.length; i += 3) {
+        const a = g.idx[i] + vBase, b = g.idx[i + 1] + vBase, c = g.idx[i + 2] + vBase;
+        lines.push(`f ${a}//${a} ${b}//${b} ${c}//${c}`);
+      }
+      vBase += g.vertCount;
+    }
+    downloadBlob(new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' }), 'cloudspire_floating_island.obj');
+    showToast('已导出 cloudspire_floating_island.obj（按部件分组）');
+  }
+
+  // Export Binary STL (.stl) for 3D Printing
+  function exportSTL() {
+    const groups = collectExportGeometry();
+    let triCount = 0;
+    for (const g of groups) triCount += g.idx.length / 3;
+    const buf = new ArrayBuffer(84 + triCount * 50);
+    const dv = new DataView(buf);
+    const hdr = 'Cloudspire Floating Island Diorama Binary STL';
+    for (let i = 0; i < hdr.length; i++) dv.setUint8(i, hdr.charCodeAt(i));
+    dv.setUint32(80, triCount, true);
+    let off = 84;
+    for (const g of groups) {
+      for (let i = 0; i < g.idx.length; i += 3) {
+        const i0 = g.idx[i] * 3, i1 = g.idx[i + 1] * 3, i2 = g.idx[i + 2] * 3;
+        const ax = g.pos[i0], ay = g.pos[i0 + 1], az = g.pos[i0 + 2];
+        const bx = g.pos[i1], by = g.pos[i1 + 1], bz = g.pos[i1 + 2];
+        const cx = g.pos[i2], cy = g.pos[i2 + 1], cz = g.pos[i2 + 2];
+        const e1x = bx - ax, e1y = by - ay, e1z = bz - az;
+        const e2x = cx - ax, e2y = cy - ay, e2z = cz - az;
+        let nx = e1y * e2z - e1z * e2y, ny = e1z * e2x - e1x * e2z, nz = e1x * e2y - e1y * e2x;
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        dv.setFloat32(off, nx / nl, true); dv.setFloat32(off + 4, ny / nl, true); dv.setFloat32(off + 8, nz / nl, true);
+        dv.setFloat32(off + 12, ax, true); dv.setFloat32(off + 16, ay, true); dv.setFloat32(off + 20, az, true);
+        dv.setFloat32(off + 24, bx, true); dv.setFloat32(off + 28, by, true); dv.setFloat32(off + 32, bz, true);
+        dv.setFloat32(off + 36, cx, true); dv.setFloat32(off + 40, cy, true); dv.setFloat32(off + 44, cz, true);
+        dv.setUint16(off + 48, 0, true);
+        off += 50;
+      }
+    }
+    downloadBlob(new Blob([buf], { type: 'application/octet-stream' }), 'cloudspire_floating_island.stl');
+    showToast('已导出 cloudspire_floating_island.stl（3D 打印就绪）');
+  }
+
+  document.getElementById('expGlb').addEventListener('click', exportGLB);
+  document.getElementById('expObj').addEventListener('click', exportOBJ);
+  document.getElementById('expStl').addEventListener('click', exportSTL);
+
+  /* ============================================================================
+     8. ANIMATION & RENDER LOOP
+  ============================================================================ */
+  function lerpNum(a, b, t) { return a + (b - a) * t; }
+  function lerpVec(a, b, t) { for (let i = 0; i < a.length; i++) a[i] += (b[i] - a[i]) * t; }
+
+  function updateSceneAnimations(t) {
+    // Gentle levitation of main floating island
+    animRefs.islandGroup.pos[1] = Math.sin(t * 0.95) * 0.14;
+    animRefs.islandGroup.rot[2] = Math.sin(t * 0.55) * 0.014;
+
+    // Turning windmill sails
+    if (animRefs.windmill) animRefs.windmill.rot[0] = t * 1.15;
+
+    // Observatory brass telescope slowly scanning the sky
+    if (animRefs.telescope) {
+      animRefs.telescope.rot[1] = 0.62 + Math.sin(t * 0.42) * 0.34;
+      animRefs.telescope.rot[0] = -0.36 + Math.cos(t * 0.31) * 0.10;
+    }
+
+    // Bobbing mini floating islets
+    for (const isl of animRefs.islets) {
+      const { basePos, phase } = isl.userData;
+      isl.pos[1] = basePos[1] + Math.sin(t * 1.25 + phase) * 0.18;
+      isl.rot[1] = Math.sin(t * 0.35 + phase) * 0.12;
+    }
+
+    // Orbiting plush vinyl clouds
+    for (const cl of animRefs.clouds) {
+      const d = cl.userData;
+      const a = d.angle + t * d.speed;
+      cl.pos[0] = Math.cos(a) * d.radius;
+      cl.pos[2] = Math.sin(a) * d.radius;
+      cl.pos[1] = d.y + Math.sin(t * 0.8 + d.angle) * 0.12;
+      cl.rot[1] = -a + Math.PI / 2;
+    }
+
+    // Rising chimney smoke puffs
+    for (const pf of animRefs.smokePuffs) {
+      const u = (t * 0.24 + pf.userData.phase) % 1.0;
+      const bp = pf.userData.basePos;
+      pf.pos[0] = bp[0] - Math.sin(u * 3.0) * 0.12 - u * 0.28;
+      pf.pos[1] = bp[1] + u * 1.65;
+      pf.pos[2] = bp[2] + Math.cos(u * 2.5) * 0.08 - u * 0.16;
+      const sc = 0.55 + Math.sin(u * Math.PI) * 1.15;
+      pf.scl[0] = pf.scl[1] = pf.scl[2] = sc;
+      pf.alpha = Math.sin(u * Math.PI) * 0.68;
+    }
+
+    // Waterfall mist bubbles
+    for (const ms of animRefs.mistSpheres) {
+      const d = ms.userData;
+      const u = (t * 0.85 + d.phase) % 1.0;
+      ms.pos[0] = d.basePos[0] + Math.sin(t * 1.8 + d.phase) * 0.09;
+      ms.pos[1] = d.basePos[1] + (d.isTop ? Math.sin(u * Math.PI) * 0.06 : u * 0.55);
+      ms.pos[2] = d.basePos[2] + Math.cos(t * 1.5 + d.phase) * 0.09;
+      const sc = d.isTop ? (0.7 + 0.3 * Math.sin(t * 3 + d.phase)) : (0.55 + Math.sin(u * Math.PI) * 1.25);
+      ms.scl[0] = ms.scl[1] = ms.scl[2] = sc;
+      ms.alpha = d.isTop ? 0.65 : Math.sin(u * Math.PI) * 0.62;
+    }
+
+    // Gently drifting cherry blossom petals
+    for (const pt of animRefs.petals) {
+      const d = pt.userData;
+      const u = (t * 0.14 + d.seed * 0.17) % 1.0;
+      pt.pos[0] = -1.7 + u * 2.9 + Math.sin(t * 1.6 + d.seed) * 0.35;
+      pt.pos[1] = d.yStart * (1 - u) + 0.15;
+      pt.pos[2] = -1.0 + u * 2.2 + Math.cos(t * 1.3 + d.seed) * 0.35;
+      pt.rot[0] = t * 1.8 + d.seed;
+      pt.rot[1] = t * 1.2;
+      pt.rot[2] = Math.sin(t * 2 + d.seed);
+      const sc = Math.sin(u * Math.PI) * 1.05;
+      pt.scl[0] = pt.scl[1] = pt.scl[2] = sc;
+    }
+
+    // Orbiting fireflies / arcane motes
+    for (const ff of animRefs.fireflies) {
+      const d = ff.userData;
+      const a = t * (d.isCyan ? -0.45 : 0.35) + d.seed;
+      ff.pos[0] = Math.cos(a) * d.radius + Math.sin(t * 1.2 + d.seed) * 0.25;
+      ff.pos[2] = Math.sin(a) * d.radius + Math.cos(t * 1.1 + d.seed) * 0.25;
+      ff.pos[1] = d.yBase + Math.sin(t * 1.6 + d.seed * 2) * 0.35;
+      const pulse = (0.55 + 0.45 * Math.sin(t * 3.5 + d.seed)) * (moodCur.glowScale * 0.85);
+      ff.scl[0] = ff.scl[1] = ff.scl[2] = pulse;
+    }
+
+    sceneRoot.updateMatrices();
+  }
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.floor(window.innerWidth * dpr));
+    const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w; canvas.height = h;
+    }
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  const viewMat = Mat4.create();
+  const projMat = Mat4.create();
+  const viewProjMat = Mat4.create();
+  const lightView = Mat4.create();
+  const lightProj = Mat4.create();
+  const lightVP = Mat4.create();
+
+  let prevMs = performance.now();
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - prevMs) / 1000);
+    prevMs = now;
+
+    if (animPlaying) simTime += dt;
+    if (autoRotate && !dragging) cam.tYaw += dt * 0.16;
+
+    // Smoothly interpolate camera & lighting mood
+    const camEase = 1 - Math.exp(-dt * 8.5);
+    cam.yaw = lerpNum(cam.yaw, cam.tYaw, camEase);
+    cam.pitch = lerpNum(cam.pitch, cam.tPitch, camEase);
+    cam.dist = lerpNum(cam.dist, cam.tDist, camEase);
+    lerpVec(cam.target, cam.tTarget, camEase);
+
+    const moodEase = 1 - Math.exp(-dt * 4.5);
+    lerpVec(moodCur.skyTop, moodTgt.skyTop, moodEase);
+    lerpVec(moodCur.skyMid, moodTgt.skyMid, moodEase);
+    lerpVec(moodCur.skyBot, moodTgt.skyBot, moodEase);
+    lerpVec(moodCur.sunDir, moodTgt.sunDir, moodEase);
+    lerpVec(moodCur.sunCol, moodTgt.sunCol, moodEase);
+    moodCur.sunInt = lerpNum(moodCur.sunInt, moodTgt.sunInt, moodEase);
+    lerpVec(moodCur.skyAmb, moodTgt.skyAmb, moodEase);
+    lerpVec(moodCur.gndAmb, moodTgt.gndAmb, moodEase);
+    moodCur.ambInt = lerpNum(moodCur.ambInt, moodTgt.ambInt, moodEase);
+    lerpVec(moodCur.rimCol, moodTgt.rimCol, moodEase);
+    moodCur.rimInt = lerpNum(moodCur.rimInt, moodTgt.rimInt, moodEase);
+    lerpVec(moodCur.fogCol, moodTgt.fogCol, moodEase);
+    moodCur.starAmt = lerpNum(moodCur.starAmt, moodTgt.starAmt, moodEase);
+    moodCur.emisBoost = lerpNum(moodCur.emisBoost, moodTgt.emisBoost, moodEase);
+    lerpVec(moodCur.ptInt, moodTgt.ptInt, moodEase);
+    moodCur.glowScale = lerpNum(moodCur.glowScale, moodTgt.glowScale, moodEase);
+
+    updateSceneAnimations(simTime);
+
+    const w = canvas.width, h = canvas.height;
+    const eye = [
+      cam.target[0] + Math.cos(cam.pitch) * Math.sin(cam.yaw) * cam.dist,
+      cam.target[1] + Math.sin(cam.pitch) * cam.dist,
+      cam.target[2] + Math.cos(cam.pitch) * Math.cos(cam.yaw) * cam.dist
+    ];
+    Mat4.lookAt(viewMat, eye, cam.target, [0, 1, 0]);
+    Mat4.perspective(projMat, 38 * Math.PI / 180, w / h, 0.2, 65.0);
+    Mat4.multiply(viewProjMat, projMat, viewMat);
+
+    // Light VP for 2048x2048 Soft Shadow Map
+    const sd = moodCur.sunDir;
+    const sdl = Math.hypot(sd[0], sd[1], sd[2]) || 1;
+    const sn = [sd[0] / sdl, sd[1] / sdl, sd[2] / sdl];
+    Mat4.lookAt(lightView, [sn[0] * 13.5, sn[1] * 13.5 + 0.2, sn[2] * 13.5], [0, -0.15, 0], [0, 1, 0]);
+    Mat4.ortho(lightProj, -6.6, 6.6, -5.8, 6.2, 1.0, 27.0);
+    Mat4.multiply(lightVP, lightProj, lightView);
+
+    /* ---------- PASS 1: SHADOW MAP ---------- */
+    gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFbo);
+    gl.viewport(0, 0, SHADOW_RES, SHADOW_RES);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+    gl.enable(gl.POLYGON_OFFSET_FILL);
+    gl.polygonOffset(1.8, 2.5);
+    gl.useProgram(shadowProg);
+    gl.uniformMatrix4fv(shLoc.lightVP, false, lightVP);
+
+    for (const node of renderList) {
+      if (!node.castShadow || !node.gpu) continue;
+      gl.uniformMatrix4fv(shLoc.model, false, node.worldMatrix);
+      gl.bindVertexArray(node.gpu.vao);
+      gl.drawElements(gl.TRIANGLES, node.gpu.count, gl.UNSIGNED_INT, 0);
+    }
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+    /* ---------- PASS 2: STUDIO SKY BACKDROP ---------- */
+    gl.viewport(0, 0, w, h);
+    gl.clearDepth(1.0);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.disable(gl.DEPTH_TEST);
+    gl.depthMask(false);
+    gl.useProgram(bgProg);
+    gl.uniform3fv(bgLoc.skyTop, moodCur.skyTop);
+    gl.uniform3fv(bgLoc.skyMid, moodCur.skyMid);
+    gl.uniform3fv(bgLoc.skyBot, moodCur.skyBot);
+    gl.uniform1f(bgLoc.starAmt, moodCur.starAmt);
+    gl.uniform1f(bgLoc.time, simTime);
+    gl.uniform2f(bgLoc.res, w, h);
+    gl.bindVertexArray(emptyVao);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    /* ---------- PASS 3: OPAQUE & TRANSLUCENT PBR GEOMETRY ---------- */
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthMask(true);
+    gl.useProgram(mainProg);
+
+    gl.uniformMatrix4fv(mLoc.viewProj, false, viewProjMat);
+    gl.uniformMatrix4fv(mLoc.lightVP, false, lightVP);
+    gl.uniform3fv(mLoc.camPos, eye);
+    gl.uniform3fv(mLoc.sunDir, sn);
+    gl.uniform3fv(mLoc.sunCol, moodCur.sunCol);
+    gl.uniform1f(mLoc.sunInt, moodCur.sunInt);
+    gl.uniform3fv(mLoc.skyAmb, moodCur.skyAmb);
+    gl.uniform3fv(mLoc.gndAmb, moodCur.gndAmb);
+    gl.uniform1f(mLoc.ambInt, moodCur.ambInt);
+    gl.uniform3fv(mLoc.rimCol, moodCur.rimCol);
+    gl.uniform1f(mLoc.rimInt, moodCur.rimInt);
+    gl.uniform3fv(mLoc.fogCol, moodCur.fogCol);
+    gl.uniform1f(mLoc.emisBoost, moodCur.emisBoost);
+    gl.uniform1f(mLoc.time, simTime);
+    gl.uniform1i(mLoc.clayMode, renderMode === 'clay' ? 1 : 0);
+    gl.uniform1i(mLoc.wireOverlay, 0);
+
+    const porchLanternWorld = Mat4.transformPoint(animRefs.cottageGroup.worldMatrix, 0.06, 0.96, 1.36);
+    const pierLanternWorld  = Mat4.transformPoint(animRefs.pierGroup.worldMatrix, 0.13, 0.72, 0.86);
+    const gardenLanternWorld = Mat4.transformPoint(animRefs.islandGroup.worldMatrix, 0.58, 0.54, 1.56);
+    const crystalHeartWorld = Mat4.transformPoint(animRefs.islandGroup.worldMatrix, 0.12, -2.55, 0.18);
+
+    gl.uniform3fv(mLoc.ptPos, new Float32Array([
+      porchLanternWorld[0], porchLanternWorld[1] + 0.1, porchLanternWorld[2],
+      pierLanternWorld[0],  pierLanternWorld[1] + 0.08, pierLanternWorld[2],
+      crystalHeartWorld[0], crystalHeartWorld[1],       crystalHeartWorld[2]
+    ]));
+    gl.uniform3fv(mLoc.ptCol, new Float32Array([
+      1.0, 0.74, 0.38,
+      1.0, 0.78, 0.42,
+      0.24, 0.92, 0.94
+    ]));
+    gl.uniform1fv(mLoc.ptInt, new Float32Array(moodCur.ptInt));
+
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+    gl.uniform1i(mLoc.shadowMap, 0);
+
+    // Draw opaque meshes first
+    for (const node of renderList) {
+      if (node.translucent || !node.gpu) continue;
+      gl.uniformMatrix4fv(mLoc.model, false, node.worldMatrix);
+      gl.uniformMatrix3fv(mLoc.normalMat, false, Mat4.normalMat3(node.worldMatrix));
+      gl.uniform1i(mLoc.waterFlag, node.waterFlag);
+      gl.uniform1f(mLoc.alpha, 1.0);
+      gl.bindVertexArray(node.gpu.vao);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, node.gpu.ibo);
+      gl.drawElements(gl.TRIANGLES, node.gpu.count, gl.UNSIGNED_INT, 0);
+
+      if (renderMode === 'wire') {
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.uniform1i(mLoc.wireOverlay, 1);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, node.gpu.wireIbo);
+        gl.drawElements(gl.LINES, node.gpu.wireCount, gl.UNSIGNED_INT, 0);
+        gl.uniform1i(mLoc.wireOverlay, 0);
+        gl.disable(gl.BLEND);
+      }
+    }
+
+    // Draw translucent meshes (water, waterfall, smoke, mist)
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    for (const node of renderList) {
+      if (!node.translucent || !node.gpu || node.alpha <= 0.02) continue;
+      gl.uniformMatrix4fv(mLoc.model, false, node.worldMatrix);
+      gl.uniformMatrix3fv(mLoc.normalMat, false, Mat4.normalMat3(node.worldMatrix));
+      gl.uniform1i(mLoc.waterFlag, node.waterFlag);
+      gl.uniform1f(mLoc.alpha, node.alpha);
+      gl.bindVertexArray(node.gpu.vao);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, node.gpu.ibo);
+      gl.drawElements(gl.TRIANGLES, node.gpu.count, gl.UNSIGNED_INT, 0);
+    }
+
+    /* ---------- PASS 4: SOFT ADDITIVE LANTERN & CRYSTAL HALOS ---------- */
+    if (renderMode !== 'clay') {
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      gl.useProgram(glowProg);
+      gl.uniformMatrix4fv(glLoc.view, false, viewMat);
+      gl.uniformMatrix4fv(glLoc.proj, false, projMat);
+      gl.bindVertexArray(emptyVao);
+
+      const gs = moodCur.glowScale;
+      const pulse = 0.92 + 0.08 * Math.sin(simTime * 3.8);
+      const glows = [
+        { pos: porchLanternWorld,  size: 0.75 * gs, col: [1.0, 0.78, 0.40], int: 0.42 * gs * pulse },
+        { pos: pierLanternWorld,   size: 0.72 * gs, col: [1.0, 0.80, 0.42], int: 0.45 * gs * pulse },
+        { pos: gardenLanternWorld, size: 0.65 * gs, col: [1.0, 0.76, 0.36], int: 0.38 * gs * pulse },
+        { pos: crystalHeartWorld,  size: 1.85 * gs, col: [0.22, 0.96, 0.94], int: 0.38 * gs * (0.88 + 0.12 * Math.sin(simTime * 2.4)) },
+        { pos: [animRefs.islets[2].pos[0], animRefs.islets[2].pos[1] + 0.60, animRefs.islets[2].pos[2]], size: 0.58 * gs, col: [1.0, 0.80, 0.44], int: 0.40 * gs },
+        { pos: [animRefs.islets[1].pos[0], animRefs.islets[1].pos[1] + 0.36, animRefs.islets[1].pos[2]], size: 0.68 * gs, col: [0.25, 0.95, 0.94], int: 0.34 * gs },
+      ];
+      for (const g of glows) {
+        gl.uniform3fv(glLoc.center, g.pos);
+        gl.uniform1f(glLoc.size, g.size);
+        gl.uniform3fv(glLoc.color, g.col);
+        gl.uniform1f(glLoc.intensity, g.int);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      }
+      // Subtle firefly halos
+      for (const ff of animRefs.fireflies) {
+        const isC = ff.userData.isCyan;
+        gl.uniform3fv(glLoc.center, ff.pos);
+        gl.uniform1f(glLoc.size, 0.24 * ff.scl[0]);
+        gl.uniform3fv(glLoc.color, isC ? [0.35, 0.96, 0.96] : [1.0, 0.88, 0.46]);
+        gl.uniform1f(glLoc.intensity, 0.45 * gs);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      }
+    }
+
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+  }
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
