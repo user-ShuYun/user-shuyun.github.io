@@ -2,7 +2,9 @@
 
 [ORBITA 引力漫游](https://user-shuyun.github.io/) 从地球出发，穿过深空，抵达舒韫的互动实验室。滚轮和触屏滑动控制镜头，左右方向键切换章节，右上角的目录可直接选择天体或作品。
 
-[作品星系](https://user-shuyun.github.io/#projects) · [影像](https://user-shuyun.github.io/#videos) · [演示](https://user-shuyun.github.io/#decks) · [认识舒韫](https://user-shuyun.github.io/#about) · [独立行星馆](https://user-shuyun.github.io/orbita/)
+[作品星系](https://user-shuyun.github.io/#works) · [影像](https://user-shuyun.github.io/#videos) · [演示](https://user-shuyun.github.io/#decks) · [认识舒韫](https://user-shuyun.github.io/#about) · [独立行星馆](https://user-shuyun.github.io/orbita/)
+
+首页和旧书签 `/#projects` 打开时都从地球出发。需要从独立作品返回作品星系时，请使用 `/#works`。
 
 ## 本地预览
 

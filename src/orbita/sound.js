@@ -1,19 +1,24 @@
 (() => {
   'use strict';
 
-  // A shared D–A–E voicing. Each planet brings two different notes into focus.
-  const colors = [
-    [69, 76], // Mercury
-    [66, 73], // Venus
-    [61, 66], // Earth
-    [65, 72], // Mars
-    [62, 67], // Jupiter
-    [66, 71], // Saturn
-    [64, 69], // Uranus
-    [59, 67]  // Neptune
+  // Eight slow phrases in D major. The melody and fly-by accents share
+  // the same five notes so the listener can scroll in either direction.
+  const beat = 0.8;
+  const phrases = [
+    // Sustained voices, then [beat, MIDI note, touch].
+    [[50,57,66], [[0,62,1], [1.5,69,.64], [2.5,76,.5], [3.25,74,.78], [6,69,.39]]],
+    [[55,62,71], [[.5,66,.82], [2,69,.47], [3,71,.69], [5.5,62,.51]]],
+    [[54,62,69], [[0,64,.61], [1.5,66,.8], [3,69,.62], [4,76,.46], [5,74,.64]]],
+    [[57,64,69], [[0,71,.63], [1.5,69,.55], [4,64,.74]]],
+    [[50,57,66], [[0,62,.96], [1.5,69,.56], [2.5,74,.75], [3.5,78,.43], [5,76,.6], [6.25,74,.5]]],
+    [[55,59,62], [[.5,71,.72], [2.5,69,.68], [4,66,.48], [5.5,64,.42]]],
+    [[57,62,66], [[0,69,.76], [1,74,.6], [3,76,.52], [4.5,71,.56]]],
+    [[57,64,71], [[.5,69,.68], [2,66,.5], [3.5,64,.66], [6.25,57,.35]]]
   ];
+  const colors = [[69,76],[66,74],[62,69],[64,71],[57,64],[66,71],[64,69],[59,66]];
   const hz = midi => 440 * 2 ** ((midi - 69) / 12);
-  let ctx, master, layers, suspendTimer;
+  let ctx, master, keys, padWave, suspendTimer, scoreTimer;
+  let nextPhrase = 0, phraseTime = 0, lastAccent = -Infinity;
   let selected = 5, revision = 0, enabled = false, focused = true, away = false;
 
   function fade(param, target, time) {
@@ -22,26 +27,62 @@
     param.setTargetAtTime(target, now, time);
   }
 
-  function tone(output, midi, cents, pan, volume, speed) {
-    const wave = ctx.createOscillator();
-    const level = ctx.createGain();
+  function spread(output, pan) {
     const stereo = ctx.createStereoPanner?.();
-    wave.frequency.value = hz(midi);
-    wave.detune.value = cents;
-    level.gain.value = volume;
-    wave.connect(level);
-    if (stereo) {
-      stereo.pan.value = pan;
-      level.connect(stereo).connect(output);
-    } else level.connect(output);
+    if (!stereo) return output;
+    stereo.pan.value = pan;
+    stereo.connect(output);
+    return stereo;
+  }
 
-    const breath = ctx.createOscillator();
-    const depth = ctx.createGain();
-    breath.frequency.value = speed;
-    depth.gain.value = volume * 0.65;
-    breath.connect(depth).connect(level.gain);
-    breath.start();
-    wave.start();
+  // Each voice ends on the audio clock. Higher partials fade first, like
+  // a soft hammer on a tine, leaving a rounded fundamental in the tail.
+  function voice(output, frequency, at, peak, attack, release, pad = false) {
+    const wave = ctx.createOscillator();
+    const env = ctx.createGain();
+    if (pad) wave.setPeriodicWave(padWave);
+    wave.frequency.value = frequency;
+    env.gain.setValueAtTime(0, at);
+    env.gain.linearRampToValueAtTime(peak, at + attack);
+    if (pad) {
+      env.gain.linearRampToValueAtTime(peak * .74, at + beat * 7.3);
+      env.gain.linearRampToValueAtTime(0, at + release);
+    } else {
+      env.gain.exponentialRampToValueAtTime(.00001, at + release);
+    }
+    wave.connect(env).connect(output);
+    wave.start(at);
+    wave.stop(at + release + .01);
+  }
+
+  function key(midi, at, touch, pan) {
+    const out = spread(keys, pan);
+    const f = hz(midi), gain = .31 * touch;
+    voice(out, f, at, gain, .022, 8.1);
+    voice(out, f * 2.002, at, gain * .36, .013, 3.7);
+    voice(out, f * 3.006, at, gain * .16, .009, 1.95);
+    voice(out, f * 4.016, at, gain * .085, .006, .85);
+  }
+
+  // Schedule whole phrases ahead of the WebGL render loop. Suspending
+  // the audio context also freezes the score, including outstanding notes.
+  function schedule() {
+    clearTimeout(scoreTimer);
+    const now = ctx.currentTime;
+    if (phraseTime < now + 1.5) {
+      const [chord, notes] = phrases[nextPhrase];
+      const start = Math.max(now + .08, phraseTime);
+      chord.forEach((midi, i) => {
+        const level = midi < 54 ? .046 : [.095, .083, .055][i];
+        voice(spread(master, [-.18,.36,-.39][i]), hz(midi), start, level, 1.65 + .29 * i, 8.4, true);
+      });
+      for (const [offset,midi,touch] of notes) {
+        key(midi, start + .28 + beat * offset, touch, (midi - 68) * .028);
+      }
+      nextPhrase = (nextPhrase + 1) % phrases.length;
+      phraseTime = start + beat * 8;
+    }
+    scoreTimer = setTimeout(schedule, Math.max(50, (phraseTime - now - 1.4) * 1000));
   }
 
   // Filtered air follows the guide's position and the camera's speed.
@@ -57,9 +98,11 @@
       const data=buffer.getChannelData(0);
       for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
       src.buffer=buffer;src.loop=true;
-      filter.type='lowpass';filter.Q.value=.68;
+      const highpass=ctx.createBiquadFilter();
+      highpass.type='highpass';highpass.frequency.value=480;highpass.Q.value=.55;
+      filter.type='lowpass';filter.Q.value=.56;
       level.gain.value=0;
-      src.connect(filter).connect(level);
+      src.connect(highpass).connect(filter).connect(level);
       if(stereo)level.connect(stereo).connect(master);
       else level.connect(master);
       src.start();
@@ -68,8 +111,8 @@
     if(!speed&&!breeze.speed||speed&&ctx.currentTime-breeze.time<.035)return;
     const {level,filter,stereo}=breeze;
     breeze.time=ctx.currentTime;breeze.speed=speed;
-    fade(level.gain,speed*(.68+.22*heat),speed?.046:.156);
-    fade(filter.frequency,135+speed**1.7*1660+heat*360,.094);
+    fade(level.gain,speed*(.075+.023*heat),speed?.085:.18);
+    fade(filter.frequency,570+speed**1.4*2250+heat*300,.094);
     if(stereo)fade(stereo.pan,Math.max(-1,Math.min(1,pan*.84)),.086);
   }
 
@@ -78,54 +121,61 @@
     master = ctx.createGain();
     master.gain.value = 0;
     master.connect(ctx.destination);
-    [50, 57, 64].forEach((midi, i) => {
-      const level = [0.16, 0.105, 0.065][i];
-      tone(master, midi, -1.4, -0.52, level, 0.031 + i * 0.013);
-      tone(master, midi, 1.4, 0.52, level, 0.047 + i * 0.011);
-    });
-    layers = colors.map(([a, b], i) => {
-      const layer = ctx.createGain();
-      layer.gain.value = i === selected ? 1 : 0;
-      layer.connect(master);
-      tone(layer, a, -0.7, 0.25, 0.095, 0.063);
-      tone(layer, b, 0.7, -0.35, 0.05, 0.085);
-      return layer;
-    });
+    padWave = ctx.createPeriodicWave(new Float32Array(4), new Float32Array([0,1,.115,.026]));
+    keys = ctx.createGain();
+    keys.connect(master);
+    // A faint, darker reflection on the dotted eighth, only on the keys.
+    const delay = ctx.createDelay();
+    const shade = ctx.createBiquadFilter();
+    const echo = ctx.createGain();
+    delay.delayTime.value = beat * .75;
+    shade.frequency.value = 1650;
+    echo.gain.value = .15;
+    keys.connect(delay).connect(shade).connect(echo);
+    echo.connect(delay);
+    echo.connect(master);
+    // A short stereo room, generated once on the first sound gesture.
+    const room = ctx.createConvolver();
+    const tail = ctx.createBuffer(2, ctx.sampleRate * 2.6, ctx.sampleRate);
+    for (let channel = 0; channel < 2; channel++) {
+      const data = tail.getChannelData(channel);
+      for (let i = 0; i < data.length; i++) {
+        const t = i / data.length;
+        data[i] = (Math.random() * 2 - 1) * Math.min(1, t * 52) * (1 - t) ** 3;
+      }
+    }
+    room.buffer = tail;
+    const wet = ctx.createGain();
+    wet.gain.value = .72;
+    keys.connect(room).connect(wet).connect(master);
+    nextPhrase = phraseTime = 0;
+    lastAccent = -Infinity;
   }
 
   function select(index) {
     if (!Number.isInteger(index) || !colors[index] || selected === index) return;
     selected = index;
-    if (!ctx || ctx.state === 'closed') return;
-    const audible = enabled && !away && focused && !document.hidden && ctx.state === 'running';
-    layers.forEach((layer, i) => fade(layer.gain, i === index ? 1 : 0, audible ? 0.48 : 0.01));
-    if (!audible) return;
-
-    // Feed the chime through the same layer so quick changes fade its tail.
-    colors[index].forEach((midi, i) => {
-      const start = ctx.currentTime + i * 0.18;
-      const wave = ctx.createOscillator();
-      const env = ctx.createGain();
-      wave.frequency.value = hz(midi + 12);
-      env.gain.setValueAtTime(0, start);
-      env.gain.linearRampToValueAtTime(i ? 0.06 : 0.105, start + 0.18);
-      env.gain.exponentialRampToValueAtTime(0.00001, start + 3.8);
-      wave.connect(env).connect(layers[index]);
-      wave.start(start);
-      wave.stop(start + 3.9);
-    });
+    if (!enabled || away || !focused || document.hidden || ctx?.state !== 'running') return;
+    const now = ctx.currentTime;
+    if (now - lastAccent < .85) return;
+    lastAccent = now;
+    const [a,b] = colors[index];
+    key(a, now + .015, .36, -.35);
+    key(b, now + .295, .24, .35);
   }
 
   function dispose() {
     clearTimeout(suspendTimer);
     if (ctx && ctx.state !== 'closed') ctx.close().catch(() => {});
-    ctx = master = layers = breeze = null;
+    clearTimeout(scoreTimer);
+    ctx = master = keys = padWave = breeze = null;
   }
 
   async function sync() {
     const token = ++revision;
     clearTimeout(suspendTimer);
     if (!enabled || away || !focused || document.hidden) {
+      clearTimeout(scoreTimer);
       if (ctx && ctx.state !== 'closed') {
         const suspend = () => {
           if (token === revision) ctx.suspend().catch(() => {});
@@ -151,7 +201,8 @@
       ]);
       if (token === revision) {
         if (ctx.state !== 'running') throw new Error('Audio unavailable');
-        fade(master.gain, 0.15, 0.38);
+        schedule();
+        fade(master.gain, .20, .24);
       }
     } catch {
       if (token === revision) {

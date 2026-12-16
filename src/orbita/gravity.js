@@ -22,6 +22,8 @@ import './motionblur.js'
 
 (() => {
   'use strict';
+  // The camera follows scrollY. Restoring an old offset would skip the opening shot.
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   const $ = selector => document.querySelector(selector);
   const all = selector => Array.from(document.querySelectorAll(selector));
   const clamp = (value, lo=0, hi=1) => Math.min(hi,Math.max(lo,value));
@@ -710,6 +712,10 @@ import './motionblur.js'
     if(pause){px=mx;py=my;pointer.live=false}
     request();
   }
+  function routeFromURL(){
+    const key=location.hash.slice(1);
+    route(key==='works'?'projects':key||'home',false,false);
+  }
   function bindings(){
     const primary=['home','studio','projects','videos','decks','about'];
     for(const [key,[,label]] of Object.entries(chapters)){
@@ -755,7 +761,7 @@ import './motionblur.js'
       request();
     },{passive:true});
     addEventListener('resize',resize);
-    addEventListener('hashchange',()=>route(location.hash.slice(1)||'home',false,false));
+    addEventListener('hashchange',routeFromURL);
     document.addEventListener('visibilitychange',()=>{last=0;request()});
     document.addEventListener('keydown',e=>{
       if(directory.open||e.altKey||e.ctrlKey||e.metaKey)return;
@@ -775,6 +781,10 @@ import './motionblur.js'
   resize();
   document.fonts.ready.then(()=>{prior=-1;request()});
   setMotion(!prefersStill.matches);
-  if(location.hash)route(location.hash.slice(1),false,false);
+  // Older homepage bookmarks included #projects. Only reset it on document load.
+  if(location.hash==='#projects'){
+    history.replaceState(history.state,'',location.pathname+location.search);
+  }
+  routeFromURL();
   init3D();
 })();
