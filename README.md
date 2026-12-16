@@ -1,49 +1,32 @@
 # SHUYUN LAB · 个人互动实验室
 
-用 Vite、TypeScript 和模块化 CSS 构建的个人作品库。构建时生成首页 HTML，浏览器端脚本负责筛选、主题、复制链接和 Canvas 背景。页面使用系统字体和内联 SVG。
+[ORBITA 引力漫游](https://user-shuyun.github.io/) 从地球出发，穿过深空，抵达舒韫的互动实验室。滚轮和触屏滑动控制镜头，左右方向键切换章节，右上角的目录可直接选择天体或作品。
+
+[作品星系](https://user-shuyun.github.io/#projects) · [影像](https://user-shuyun.github.io/#videos) · [演示](https://user-shuyun.github.io/#decks) · [认识舒韫](https://user-shuyun.github.io/#about) · [独立行星馆](https://user-shuyun.github.io/orbita/)
 
 ## 本地预览
 
-使用 Node.js 22.12 或更新版本。
+使用 Node.js 22.12 或更新版本。安装依赖后启动 Vite。
 
 ```powershell
 npm ci
 npm run dev
 ```
 
-`npx tsc --noEmit` 检查类型，`npm run build` 生成 `dist/`，`npm run preview` 预览生产产物。
+运行 `npm run build` 生成 `dist/`，再用 `npm run preview` 在浏览器预览发布版本。推送到 `main` 会触发已有的 GitHub Actions 工作流，把 `dist/` 发布到 GitHub Pages。
 
-## 10 秒加入新作品
+## 维护网站
 
-打开 `src/data/projects.ts`，复制一条现有记录，改好 `id`、标题、简介、分类、标签和链接。分类、站点作品总数、已上线数量会自动更新。
-
-- `status` 接受 `live`、`building` 和 `planned`。填好链接并设为 `live` 后，卡片显示打开与复制按钮。
-- `featured: true` 会将作品置顶并使用大卡片。通过 `accent` 配置强调色，`template` 可选 `race`、`vault`、`pulse`、`clip` 或 `generic`。
-- 在 `src/data/profile.ts` 修改站名、简介、站长昵称和社交链接。空白 URL 自动隐藏。二维码可保存到 `public/` 后填写 `./wechat-qr.png` 等相对链接。
-- LocalVault 的 GitHub Pages 路径为 `/LocalVault/`，迁移时可在对应记录里更新访问地址。
-
-## 项目结构
-
-| 路径 | 职责 |
+| 路径 | 内容 |
 | --- | --- |
-| `src/data/` | 站点资料、社交链接、作品目录 |
-| `src/ui/`、`src/styles/` | 页面组件、图标与响应式样式 |
-| `src/visuals/` | 轨道球和四套程序化 SVG 封面 |
-| `src/effects/`、`src/main.ts` | Canvas、悬停动效与页面交互 |
-| `vite.config.ts` | 构建时渲染首页、配置相对资源路径 |
-| `.github/workflows/deploy.yml` | 构建并部署 `dist/` |
+| `index.html` | 首页、个人介绍、访谈和媒体播放器 |
+| `src/orbita/gravity.js` | 漫游章节、作品目录、影像清单和导航 |
+| `src/orbita/worlds.js` | 各作品星球的材质与运动 |
+| `src/orbita/gravity.css`、`src/orbita/kinetics.css` | 响应式排版与交互动效 |
+| `orbita/index.html`、`src/orbita/main.js` | 独立行星馆 |
+| `public/orbita/assets/` | 天体贴图、字体、授权说明和无 WebGL 时的静态图 |
+| `public/` 下的其他目录 | 保留原网址的独立项目、影片和演示文件 |
+| `vite.config.ts` | 首页和行星馆共用的双入口构建配置 |
+| `.github/workflows/deploy.yml` | GitHub Pages 发布流程 |
 
-## 三步上线
-
-1. 在 GitHub 的 `user-shuyun` 账号下创建公开空仓库 `user-shuyun.github.io`。已有同名仓库时，先在其现有 `main` 上合入本站文件。
-2. 若是空仓库，在项目目录执行以下命令。
-
-   ```powershell
-   git init -b main
-   git add .
-   git commit -m "Launch SHUYUN LAB"
-   git remote add origin https://github.com/user-shuyun/user-shuyun.github.io.git
-   git push -u origin main
-   ```
-
-3. 在仓库打开 **Settings → Pages**，将 **Source** 设为 **GitHub Actions**。回到 **Actions**，如首次推送早于启用 Pages，就手动运行 **Deploy SHUYUN LAB to Pages**。工作流成功后打开 [SHUYUN LAB 首页](https://user-shuyun.github.io/)。今后推送 `main` 会自动部署。 [GitHub Pages 自定义工作流文档](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+作品的目录标识与对应的星球和备用图文件名保持一致，注意 `LocalVault` 的大小写。极线赛车和 LocalVault 分别链接到各自独立的 GitHub Pages 站点。旧版首页的 TypeScript 源码仍保留在仓库中，当前首页使用 `src/orbita/`。

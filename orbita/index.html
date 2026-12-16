@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#06080c">
+  <meta name="description" content="ORBITA 是一座可交互的 3D 行星馆。转动行星，从水星出发，到海王星去。">
+  <title>ORBITA · 行星漫游</title>
+  <link rel="icon" href="/orbita/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/orbita/style.css">
+  <link rel="preload" href="/orbita/assets/stills/5.webp" as="image">
+</head>
+<body>
+  <main id="app">
+    <div id="stars" aria-hidden="true"></div>
+    <div class="scenery" aria-hidden="true">
+      <div id="still"><img src="/orbita/assets/stills/5.webp" alt="" id="poster" fetchpriority="high"><img src="/orbita/assets/stills/8.webp" alt="" id="moon"></div>
+      <canvas id="space"></canvas>
+    </div>
+    <div id="orbit" aria-hidden="true"></div>
+    <header>
+      <button class="brand" type="button" aria-label="ORBITA 回到土星">
+        <img src="/orbita/mark.svg" width="44" height="44" alt="">
+        <span>ORBITA</span>
+      </button>
+      <nav aria-label="主导航">
+        <button id="home" aria-current="page">行星漫游</button>
+        <button data-open="atlas">星球图鉴</button>
+        <button data-open="about">关于</button>
+      </nav>
+      <div class="tools">
+        <button id="sound" aria-pressed="false" aria-label="环境音">
+          <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="audio-state">声音 关</span>
+        </button>
+        <span class="separator"></span>
+        <button class="icon" id="fullscreen" aria-label="全屏浏览" title="全屏浏览">
+          <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+        </button>
+        <button class="icon" id="menu" data-open="mobile-nav" aria-label="打开导航">
+          <svg viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></svg>
+        </button>
+      </div>
+    </header>
+    <section class="story" aria-label="行星介绍" aria-live="polite" aria-atomic="true">
+      <div class="eyebrow"><b id="name">土星</b><span id="family">气态巨行星</span></div>
+      <h1 lang="en" id="title">Saturn</h1>
+      <p class="verse"><span>光走了八十分钟，</span><span>在亿万颗冰晶之间，绕成一枚指环。</span></p>
+      <button class="explore" data-open="profile">
+        <span id="explore-label">探索土星</span>
+        <svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg>
+      </button>
+    </section>
+    <footer>
+      <div class="paging">
+        <div class="arrows">
+          <button id="prev" class="circle" aria-label="上一颗行星" aria-keyshortcuts="ArrowLeft"><svg viewBox="0 0 24 24"><path d="M21 12H3m8-8-8 8 8 8"/></svg></button>
+          <button id="next" class="circle" aria-label="下一颗行星" aria-keyshortcuts="ArrowRight"><svg viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></button>
+        </div>
+        <div class="count" aria-hidden="true"><b>06</b><span>/</span>08</div>
+      </div>
+      <div class="rail" role="group" aria-label="选取行星"></div>
+      <div class="control-end">
+        <button id="rotate" title="重置视角" aria-label="重置视角">
+          <svg viewBox="0 0 30 26"><path d="M23.4 9a8.6 8.6 0 0 0-16.8 0M7 17a8.55 8.55 0 0 0 16 0M26.3 10c1.7.7 2.7 1.5 2.7 2.4 0 2.3-6.3 4.1-14 4.1s-14-1.8-14-4.1c0-1.1 1.2-2.1 3.5-2.8M12 13l3.5 3.5L12 20"/></svg>
+          <span>拖动旋转</span>
+        </button>
+        <button class="icon" id="motion" aria-label="暂停动效" title="暂停动效">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>
+        </button>
+      </div>
+    </footer>
+    <div class="sr-only" role="status" id="status"></div>
+  </main>
+
+  <dialog id="sheet" aria-labelledby="sheet-title">
+    <div class="sheet-top">
+      <span class="micro" lang="en">ORBITA</span>
+      <button class="circle close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+    </div>
+    <div class="sheet-content">
+      <h2 id="sheet-title"></h2>
+      <section id="profile" hidden>
+        <p id="passage"></p>
+        <dl></dl>
+        <a id="read" href="https://science.nasa.gov/saturn/facts/" target="_blank" rel="noreferrer">阅读 NASA 行星资料 <span>↗</span></a>
+      </section>
+      <section id="atlas" hidden><div class="atlas-grid"></div></section>
+      <section id="about" hidden>
+        <p>从水星到海王星，八首写给太阳系的短诗。在这里，你可以转动一颗行星，也可以停下来，看晨昏线落在它的云层上。</p>
+        <p>拖动天体改变视角。点击下方的行星或按键盘左右方向键切换。打开声音，每颗行星都有自己的和弦。</p>
+        <p class="credit">本作采用艺术化的尺度、光照和运动速度。星空为程序生成，卫星使用月面纹理示意。行星资料取自
+          <a href="https://science.nasa.gov/solar-system/planets/" rel="noreferrer" target="_blank">NASA</a> 与
+          <a href="https://ssd.jpl.nasa.gov/planets/phys_par.html" rel="noreferrer" target="_blank">JPL</a>。天体贴图由
+          <a href="https://www.solarsystemscope.com/textures/" rel="noreferrer" target="_blank">Solar System Scope</a>
+          提供，按 <a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer" target="_blank">CC BY 4.0</a> 授权，渲染时调整色调并叠加光影。英文字体为
+          <a href="/orbita/assets/fonts/LICENSE.txt" rel="noreferrer" target="_blank">Inter</a>。</p>
+      </section>
+      <section id="mobile-nav" hidden>
+        <button id="continue">行星漫游</button><button data-open="atlas">星球图鉴</button><button data-open="about">关于</button>
+      </section>
+    </div>
+  </dialog>
+  <noscript>请开启 JavaScript 以浏览交互式行星馆。</noscript>
+<script type="module" src="/src/orbita/main.js"></script>
+</body>
+</html>

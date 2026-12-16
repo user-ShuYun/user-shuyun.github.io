@@ -1,23 +1,156 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="dark">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!--lab-metadata-->
-    <meta name="theme-color" content="#090c14">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23282f50'/%3E%3Cg fill='none' stroke='%23c6d2ff' stroke-width='1.6' transform='rotate(-40 16 16)'%3E%3Cellipse cx='16' cy='16' rx='12' ry='5'/%3E%3Cellipse cx='16' cy='16' rx='7.5' ry='9.5'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2' fill='%23c6d2ff'/%3E%3C/svg%3E">
-    <script>
-      try {
-        if (localStorage.getItem('shuyun-lab-theme') === 'light') {
-          document.documentElement.dataset.theme = 'light';
-          document.querySelector('meta[name="theme-color"]').content = '#f2f5fb';
-        }
-      } catch {}
-    </script>
-    <link rel="stylesheet" href="/src/style.css">
-    <script type="module" src="/src/main.ts"></script>
-  </head>
-  <body>
-    <!--lab-home-->
-  </body>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SHUYUN LAB · ORBITA 引力漫游</title>
+<link rel="canonical" href="https://user-shuyun.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://user-shuyun.github.io/">
+<meta property="og:title" content="SHUYUN LAB · ORBITA 引力漫游">
+<meta property="og:description" content="从地球出发，与海尔–波普彗星擦肩，穿过 WR 104 的尘埃风车和草帽星系，抵达舒韫的互动实验室。在旋转的星系中打开一件作品，也认识它的创作者。">
+<meta name="theme-color" content="#07090e">
+<meta name="description" content="从地球出发，与海尔–波普彗星擦肩，穿过 WR 104 的尘埃风车和草帽星系，抵达舒韫的互动实验室。在旋转的星系中打开一件作品，也认识它的创作者。">
+<link rel="icon" href="/orbita/mark.svg">
+<link rel="stylesheet" href="/src/orbita/gravity.css">
+<link rel="stylesheet" href="/src/orbita/kinetics.css">
+<link rel="preload" href="/orbita/assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+<main id="stage">
+  <div id="sky" class="layer" aria-hidden="true"></div>
+  <canvas id="dust" class="layer" aria-hidden="true"></canvas>
+  <section class="chapter" id="tour" aria-label="天体漫游">
+    <canvas class="layer" id="corona" aria-hidden="true"></canvas>
+    <div id="typeBack" class="display" aria-hidden="true"></div>
+    <div id="stills" class="layer"></div>
+    <canvas class="layer" id="planets" aria-hidden="true"></canvas>
+    <canvas class="layer" id="deep" aria-hidden="true"></canvas>
+    <div id="typeFace" class="display" aria-hidden="true"></div>
+    <div class="caption">
+      <h1 class="kicker" id="name"></h1>
+      <p id="verse"></p>
+    </div>
+    <canvas class="layer" id="traveler" aria-hidden="true"></canvas>
+    <canvas class="layer" id="belt" aria-hidden="true"></canvas>
+    <canvas class="layer" id="wake" aria-hidden="true"></canvas>
+  </section>
+  <section class="chapter" id="reveal" aria-label="舒韫的个人互动实验室">
+    <h2><span>SHU</span><span>YUN</span><span>LAB<i>.</i></span></h2>
+    <canvas id="sculpture" class="layer" aria-hidden="true"></canvas>
+    <div class="author-intro"><p>我是舒韫。<br>我把好奇心写进浏览器。</p>
+      <button id="meet" data-go="about">认识我<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+    </div>
+  </section>
+  <section class="chapter" id="gallery" aria-label="作品星系">
+    <div class="mist layer"></div>
+    <canvas id="galaxy" class="layer" aria-hidden="true"></canvas>
+    <div class="shade layer"></div>
+    <div class="galaxy-copy">
+      <div class="kicker">作品星系</div>
+      <h2>Gal<span>axy<i>.</i></span></h2>
+    </div>
+    <canvas id="worlds" class="layer" aria-hidden="true"></canvas>
+    <div class="layer" id="nodes"></div>
+    <button id="show-list" class="pill"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg>作品索引</button>
+    <div id="panel">
+      <button class="back"><svg viewBox="0 0 24 24"><path d="m12 4-8 8 8 8m-8-8h17"/></svg>返回星系</button>
+      <div class="kicker"></div>
+      <h2></h2><h3></h3>
+      <p></p>
+      <div class="launch"><a class="pill filled" target="_blank" rel="noopener">打开作品 <span>↗</span></a>
+      <button id="more" class="circle" title="下一件作品" aria-label="下一件作品"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></div>
+    </div>
+  </section>
+  <section class="chapter" id="videos" aria-label="视频作品">
+    <h2>Mo<span>tion<i>.</i></span></h2>
+    <div class="kicker">影像放映室</div>
+    <div class="reel"></div>
+  </section>
+  <section class="chapter" id="decks" aria-label="PPT 作品">
+    <div class="kicker">演示设计 / 11 页</div>
+    <h2>山河<br><span>入画<i>。</i></span></h2>
+    <div class="pages"></div>
+    <div class="launch">
+      <button class="pill filled" id="slides">在线放映 <span>↗</span></button>
+      <a class="under" href="./decks/shanhe-ruhua/shanhe-ruhua.pptx" target="_blank" rel="noopener">下载 PPTX ↓</a>
+    </div>
+  </section>
+  <section class="chapter" id="about" aria-label="认识舒韫">
+    <div class="profile">
+    <div class="portrait">
+      <div class="kicker"><svg class="orbit" aria-hidden="true" viewBox="0 0 108 108">
+        <circle cx="54" cy="54" r="43"/><circle cx="54" cy="54" r="28"/><circle class="center" cx="54" cy="54" r="11"/>
+        <g><circle class="satellite" cx="97" cy="54" r="9"/></g>
+      </svg><b>舒韫 SUTA</b><small>计算机科学与技术专业 · 大一</small></div>
+      <h2>舒卷自如，<br><span>韫藏光华<i>。</i></span></h2>
+      <div class="suta"><span><b>S</b>mart</span> <span><b>U</b>nique</span> <span><b>T</b>enacious</span> <span><b>A</b>rtistic</span></div>
+      <p>我想把科学做成能玩的游戏，<br>也想用 AI 做出让人愿意天天用的工具。</p>
+    </div>
+    <div class="interview">
+      <details name="shuyun" open>
+        <summary>你是个怎样的人？</summary>
+        <p>我好奇心很重，还有点儿较真。做这个网站时，星系都已经转起来了，我还盯着一颗小星球看，想弄明白它的光为什么一闪一闪。</p>
+        <p>遇到想不通的事，我会主动找人聊。有时听到不同的意见，我会改主意。有时话说到一半，我自己先想通了。</p>
+      </details>
+      <details name="shuyun">
+        <summary>最想做一款怎样的游戏？</summary>
+        <p>我想做一款关于演化的游戏，让你扮演一个物种。气候变了，食物变少了，族群里恰好出现一种新性状。下一步，你会往哪里走？</p>
+        <p>我想把偶然留给突变，把选择留给玩家。玩完一局，也许再看身边的一只鸟，你会好奇它的喙为什么长成这样。</p>
+      </details>
+      <details name="shuyun">
+        <summary>你想用 AI 做什么？</summary>
+        <p>我想从身边那些反复做、又特别花时间的事入手。比如做演示文稿，画面生成了，临上台却连一个字都改不了，那就很麻烦。</p>
+        <p>所以我在试着把图形转成 PowerPoint 里可以单独编辑的元素。这样，讲到哪儿、哪一步先出现，都能由讲的人自己决定。</p>
+      </details>
+      <details name="shuyun">
+        <summary>你向往怎样的生活？</summary>
+        <p>上大学以后，我开始能自己决定把时间花在哪里。我想靠做出来的东西养活自己，有底气挑喜欢的事做，也有底气说“不”。</p>
+        <p>我还想留点没排进计划的时间。去打飞盘，跟朋友聊聊以后，或者在校园里散步，停下来看一会儿猫。</p>
+      </details>
+    </div>
+    <div class="launch">
+      <button class="pill filled" data-go="projects">看我的作品</button>
+      <a class="under" href="https://github.com/user-shuyun" target="_blank" rel="noopener">GitHub</a>
+      <button class="under" id="credits">创作说明</button>
+      <button class="under" data-go="home">重返轨道</button>
+    </div>
+    </div>
+  </section>
+  <canvas id="comet" class="layer" aria-hidden="true"></canvas>
+  <header>
+    <button class="brand" data-go="home"><img src="/orbita/mark.svg" alt=""><b>ORBITA</b></button>
+    <div class="controls">
+      <button id="sound" title="环境音" aria-label="环境音" aria-pressed="false"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></button>
+      <button id="motion" title="暂停动效" aria-label="暂停动效"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+      <button id="menu" aria-label="打开目录"><svg viewBox="0 0 30 22"><path d="M1 6h28M1 16h28"/></svg></button>
+    </div>
+  </header>
+  <div role="status" class="status"></div>
+</main>
+<dialog id="directory" aria-label="目录">
+  <div class="bar"><b>SHUYUN LAB</b><button class="circle close" aria-label="关闭">×</button></div>
+  <div id="chapters"></div>
+  <details id="targets"><summary>选择天体</summary><div></div></details>
+  <div id="index" hidden><input type="search" id="search" placeholder="搜索作品或类型" aria-label="搜索作品或类型"><div id="results"></div></div>
+  <div id="info" hidden>
+    <h2>THE VOYAGE</h2>
+    <p>跟着橙色旅行者从地球出发，穿过土星环，落进黑洞。再次看见它的时候，你已经来到了舒韫的实验室。</p>
+    <p>从一颗行星，到一座藏着游戏、模型和故事的星系。十件作品围绕明亮的星核运行，每次来访，它们的星位都会改变。</p>
+    <p>天体的大小、距离与时间经过艺术化处理，吸积盘和脉冲束使用实时着色器模拟。作品星球是为各个项目设计的虚构世界。</p>
+    <p>行星贴图来自 <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a>，按 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> 授权，渲染中叠加了色彩、光照和阴影。英文字体为 <a href="/orbita/assets/fonts/LICENSE.txt" target="_blank" rel="noopener">Inter</a>。</p>
+    <a class="under" href="./#projects" target="_blank" rel="noopener">访问舒韫的作品库 ↗</a>
+  </div>
+</dialog>
+<dialog id="viewer" aria-label="放映">
+  <div class="bar"><b></b><button class="circle close" aria-label="关闭">×</button></div>
+  <span class="loading" role="status" hidden></span>
+  <video controls playsinline hidden></video>
+  <img alt="山河入画" hidden>
+  <div class="player"><button aria-label="上一页" class="circle">←</button><span></span><button aria-label="下一页" class="circle">→</button></div>
+  <a class="retry under" target="_blank" rel="noopener" hidden>打开原始文件 ↗</a>
+</dialog>
+<noscript>请打开 JavaScript 以体验这座星系。</noscript>
+<script type="module" src="/src/orbita/gravity.js"></script>
+</body>
 </html>
