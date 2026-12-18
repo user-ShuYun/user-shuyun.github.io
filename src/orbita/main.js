@@ -1,6 +1,7 @@
 import './stars.js'
 import './space.js'
 import './sound.js'
+import './cassini.js'
 
 (() => {
   'use strict';
@@ -62,6 +63,10 @@ import './sound.js'
   let renderer, rendered = -1, lastFrame = 0, queued = 0;
   let mouseX = 0, mouseY = 0, x = 0, y = 0, yaw = 0, pitch = 0, spin = 0, angle = 0;
   let selection = 0, hoverLetter = -1, selectedAt = 0;
+  const cassini = window.createCassini({
+    update, moving: () => moving, flyHome: () => select(2),
+    warmEarth: () => renderer?.prepare(2).catch(() => {})
+  });
 
   function initRail() {
     for (const [i,p] of planets.entries()) {
@@ -94,6 +99,7 @@ import './sound.js'
       return ch;
     }));
     $$('.verse span').forEach((line,i)=>line.textContent=p.poem[i]);
+    cassini.connect(active === 5, $('.verse span'));
     $('#explore-label').textContent='探索'+p.name;
     $('.count b').textContent=pad(active);
     $$('.stop,.atlas-grid button').forEach((b,i)=>{
@@ -162,27 +168,37 @@ import './sound.js'
   }
 
   function draw() {
+    if (cassini.covered) return;
     const sw = active === 5;
     const mx = mouseX*radius, my = mouseY*radius;
     const float = Math.sin(time*.38) * radius * .009;
-    const px = cx + mx*.056;
-    const py = cy + my*.049 + float;
+    let px = cx + mx*.056, py = cy + my*.049 + float;
     // The two small satellites run on different arc lengths and depth planes.
     const satScale = active === 2 ? .122 : .084;
     const ax = (tall?w*.144:cx-radius*1.31) + mx*.136 + radius*.036*Math.cos(.154*time);
     const ay = (tall?cy-radius*.91:cy-radius*(sw?.775:.65)) + my*.144 + radius*.065*Math.sin(.154*time);
     const bx = (tall?w*.884:cx+radius*1.15) - mx*.126 + radius*.068*Math.sin(.17*time);
     const by = cy + radius*.75 - my*.12 + radius*.05*Math.cos(.17*time);
-    const lean = .07*mouseY + angle;
-    const roll = .041*mouseX - .25*angle + (sw ? .038*Math.sin(6.28*spin) : 0);
-    if (renderer && rendered === active) {
+    let lean = .07*mouseY + angle;
+    let roll = .041*mouseX - .25*angle + (sw ? .038*Math.sin(6.28*spin) : 0);
+    let r = radius, phase = 0, satellites = 1;
+    const ready = renderer && rendered === active;
+    if (sw || cassini.landing) {
+      if (cassini.open) {
+        ({px,py,r,lean,roll,phase,satellites} = cassini.camera(px,py,r,lean,roll));
+      } else {
+        cassini.pin(px,py,r,ready ? lean : 0,ready ? roll : roll + spin);
+      }
+    }
+    if (ready) {
       renderer.start();
-      if(active >= 2) renderer.draw(8,ax*scale,ay*scale,radius*satScale*scale,.002*time+.19*(active-5),0,0,.13);
+      if(active >= 2 && satellites) renderer.draw(8,ax*scale,ay*scale,radius*satScale*scale,.002*time+.19*(active-5),0,0,.13,satellites);
       const speed = (active===1||active===6) ? .0025 : -.0035;
-      renderer.draw(active,px*scale,py*scale,radius*scale, spin + (time-selectedAt)*speed - mouseX*.02,lean,roll);
-      if(active >= 3 && !tall) renderer.draw(8,bx*scale,by*scale,radius*.045*scale,.46+.004*time,.15,.49,-.11);
+      renderer.draw(active,px*scale,py*scale,r*scale, spin + (time-selectedAt)*speed - mouseX*.02,lean,roll,phase);
+      if(active >= 3 && !tall && satellites) renderer.draw(8,bx*scale,by*scale,radius*.045*scale,.46+.004*time,.15,.49,-.11,satellites);
     } else {
-      poster.style.transform='translate('+px+'px,'+py+'px) rotate('+(-roll - spin)+ 'rad)';
+      poster.style.transform='translate('+px+'px,'+py+'px) rotate('+(-roll - spin)+ 'rad) scale('+(r/radius)+')';
+      moon.style.opacity = satellites;
       moon.style.transform='translate('+ax+'px,'+ay+'px)';
     }
     stars.update(time,mouseX,mouseY,moving);
@@ -195,7 +211,7 @@ import './sound.js'
     queued = 0;
     const dt = cap((stamp-lastFrame)/1000,0,.065);
     lastFrame=stamp;
-    if(moving && !sheet.open) time += dt;
+    if(moving && !sheet.open && !cassini.open) time += dt;
     const ease = moving ? 1 - Math.exp(-dt*(drag?20:6)) : 1;
     if (moving) {
       mouseX += (x-mouseX)*ease;
@@ -204,7 +220,7 @@ import './sound.js'
     spin += (yaw-spin)*ease;
     angle += (pitch-angle)*ease;
     draw();
-    if (moving && !sheet.open) update();
+    if (moving && !sheet.open && !cassini.open) update();
   }
   function reset() {
     yaw=pitch=0;
@@ -229,7 +245,7 @@ import './sound.js'
     prepare();
     window.OrbitaAudio.select(active);
     scene.getAnimations().forEach(a=>a.cancel());
-    if (moving) scene.animate([
+    if (moving && !cassini.open) scene.animate([
       {opacity:.15,transform:'scale(.85) translateX(3%)'},
       {opacity:1,transform:'none'}
     ],{duration:760,easing:'cubic-bezier(.18,.72,.15,1)'});
@@ -252,7 +268,7 @@ import './sound.js'
     ],{duration:620,easing:'cubic-bezier(.34,.08,.19,1)'});
   }
   window.addEventListener('pointermove',e=>{
-    if(!e.isPrimary || sheet.open) return;
+    if(!e.isPrimary || sheet.open || cassini.open) return;
     if (drag && drag.id===e.pointerId) {
       const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
       yaw=drag.yaw-dx/(radius*5);
@@ -277,7 +293,7 @@ import './sound.js'
   $('#home').onclick=()=>select(5);
   $('.brand').onclick=()=>select(5);
   document.addEventListener('keydown',e=>{
-    if (sheet.open || e.altKey || e.metaKey || e.ctrlKey) return;
+    if (sheet.open || cassini.open || e.altKey || e.metaKey || e.ctrlKey) return;
     if (e.key==='ArrowRight' || e.key==='ArrowLeft'){
       e.preventDefault();
       select(active+(e.key==='ArrowRight'?1:-1));
@@ -347,4 +363,5 @@ import './sound.js'
   resize();
   draw();
   init3D();
+  if (location.hash === '#cassini') cassini.start();
 })();

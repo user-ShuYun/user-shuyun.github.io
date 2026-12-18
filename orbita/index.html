@@ -8,6 +8,7 @@
   <title>ORBITA · 行星漫游</title>
   <link rel="icon" href="/orbita/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/src/orbita/style.css">
+  <link rel="stylesheet" href="/src/orbita/cassini.css">
   <link rel="preload" href="/orbita/assets/stills/5.webp" as="image">
 </head>
 <body>
@@ -18,6 +19,9 @@
       <canvas id="space"></canvas>
     </div>
     <div id="orbit" aria-hidden="true"></div>
+    <button type="button" id="ring-light" aria-label="追随土星环上的闪光，寻找地球" aria-haspopup="dialog" aria-controls="cassini" hidden>
+      <i aria-hidden="true"></i><span aria-hidden="true">追随这束光</span>
+    </button>
     <header>
       <button class="brand" type="button" aria-label="ORBITA 回到土星">
         <img src="/orbita/mark.svg" width="44" height="44" alt="">
@@ -100,6 +104,50 @@
         <button id="continue">行星漫游</button><button data-open="atlas">星球图鉴</button><button data-open="about">关于</button>
       </section>
     </div>
+  </dialog>
+  <dialog id="cassini" aria-label="卡西尼号 · 地球微笑的那一天" aria-describedby="cassini-help">
+    <div id="cassini-view">
+      <canvas id="exposure" role="img" aria-label="土星遮住了太阳，薄薄的蓝色光环环绕着背光的土星。"></canvas>
+      <canvas id="finder" aria-hidden="true"></canvas>
+      <button id="blue-dot" aria-label="锁定地球，查看它在广角照片里的大小" hidden></button>
+      <button id="one-pixel" aria-label="一格广角像素约有 6.8 个地球那么宽。收起示意图">
+        <span>1 px &nbsp; / &nbsp; 86,620 km</span>
+        <span id="earth-row" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span>比例示意</span>
+      </button>
+    </div>
+    <div class="cassini-top">
+      <div class="cassini-id"><i></i><b lang="en">CASSINI</b><time datetime="2013-07-19">2013.07.19</time></div>
+      <button class="circle" id="leave-cassini" aria-label="退出彩蛋，返回土星" autofocus>
+        <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg>
+      </button>
+    </div>
+    <div class="cassini-caption" aria-live="polite" aria-atomic="true">
+      <section id="search-earth">
+        <h2>你能找到地球吗？</h2>
+        <p id="cassini-help">卡西尼号躲进土星的影子，回头拍下了我们。<br>移动放大镜，点一下那颗蓝点。</p>
+      </section>
+      <section id="light-scale" hidden>
+        <p class="cassini-kicker">广角照片 · 地球直径约合</p>
+        <h2><button id="measure" aria-label="0.15 像素，展开像素与地球的比例对比" aria-expanded="false" aria-controls="one-pixel">0.15<small>像素</small><i aria-hidden="true"></i></button></h2>
+        <p id="optics-note">从这里看，一格像素横跨约 8.66 万公里。<br>地球的光在相机里散开，才留下这颗亮斑。</p>
+        <p id="scale-note" hidden>地球的平均直径约为 12,742 公里。<br>得把约 6.8 个地球排成一行，才够一像素宽。</p>
+      </section>
+      <section id="light-time" hidden>
+        <p class="cassini-kicker">地月合成照 · 光走了约</p>
+        <h2>80<small>分</small>23<small>秒</small></h2>
+        <p>左边那颗蓝点上，住着你认识的每一个人。</p>
+        <p>假如此刻从约 14.46 亿公里外回望，<br>你看到的会是 <time id="earth-time" title="按拍摄时的距离和你的本地时间推算" aria-live="off"></time> 的地球。</p>
+      </section>
+    </div>
+    <div class="cassini-bottom">
+      <div id="exposure-stops" role="group" aria-label="切换卡西尼号的照片" hidden>
+        <button>土星全景</button><button>广角照片</button><button>地月合影</button>
+      </div>
+      <button id="lens-action"><span>给我线索</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+    </div>
+    <a id="photo-credit" href="https://www.jpl.nasa.gov/images/pia17172-the-day-the-earth-smiled/" target="_blank" rel="noreferrer">NASA/JPL-Caltech/SSI <span>↗</span></a>
+    <div id="exposure-status" role="status" hidden></div>
   </dialog>
   <noscript>请开启 JavaScript 以浏览交互式行星馆。</noscript>
 <script type="module" src="/src/orbita/main.js"></script>
