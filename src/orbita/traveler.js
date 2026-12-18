@@ -36,9 +36,9 @@
       if(cache.size===3)cache.delete(cache.keys().next().value);
       cache.set(n,{frame,disc});
     }
-    return function render(pixels,t,mx,my,stretch,angle,heat,light){
+    return function render(pixels,t,mx,my,stretch,angle,heat,light,studio=0){
       // Quantise by projected size only so a reversed path shades identically.
-      const n=Math.min(224,Math.max(48,Math.ceil(2.42*pixels/16)*16));
+      const n=Math.min(studio?352:224,Math.max(48,Math.ceil(2.42*pixels/16)*16));
       if(size!==n)allocate(n);
       const bytes=frame.data, aa=2/n;
       const c=Math.cos(angle),s=Math.sin(angle);
@@ -82,7 +82,7 @@
         // interrupted luminous filament following the rotating longitude.
         const meridian=x*sb+y*cb, axis=meridian*cp+z*sp;
         const h=Math.abs(axis);
-        if(h<.26){
+        if(h<.26&&studio<1){
           const delta=aa*(.64+.21/(z+.12));
           const band=soft(.5+(.079-h)/delta);
           const rim=soft(1-Math.abs(h-.089)/(.018+delta*.53));
@@ -104,6 +104,18 @@
         r+=sheen+flare+mirror*.64+ice*37;
         g+=sheen*.99+flare*.74+mirror*.93+ice*67;
         b+=sheen*.94+flare*.5+mirror+ice*95;
+        if(studio>0){
+          // White cyclorama, overhead strip and a long window in the clear coat.
+          const top=soft((.65-ny)*.65),floor=soft((ny-.47)*2.18);
+          const lit=.49*key+.41*top+.17*floor;
+          const box=soft((.42-Math.abs(rx+.46+.1*ry))*9)
+            *soft((.146-Math.abs(ry+.68-.18*rx))*16)*soft((rz+.05)*4);
+          const reflection=19*door+24*bounce+38*fill+34*sq(edge)+67*fresnel;
+          const gloss=44*fire+106*spot+74*box+reflection;
+          r=mix(r,174+137*lit+27*ground+gloss,studio);
+          g=mix(g,36+69*lit+20*sq(key)+gloss*.97,studio);
+          b=mix(b,3+12*lit+10*floor+gloss*.91,studio);
+        }
         const hot=heat*(.31+.31*edge+.32*key+.12*ground);
         bytes[k]=mix(r,255,hot);
         bytes[k+1]=mix(g,189+59*key,hot);
@@ -184,7 +196,7 @@
       ctx.restore();
     }
     function draw(state){
-      if(!clean){ctx.clearRect(0,0,w,h);clean=true}
+      if(!clean&&!state?.overlay){ctx.clearRect(0,0,w,h);clean=true}
       if(!state||!w||!(state.r>.1)||state.alpha<=0)return;
       const {x,y,r,time=0,mx=0,my=0,angle=0,trail=[]}=state;
       const stretch=Math.max(1,Math.min(6,state.stretch??1));
@@ -194,7 +206,7 @@
       if(trail.length)plume(trail,x,y,r,time,alpha*(1-light*.9),heat,blur);
       const rx=r*stretch,ry=r/Math.sqrt(stretch);
       const theta=stretch>1.0001?angle:0;
-      const tile=render(r*dpr,time,mx,my,stretch,theta,heat,light);
+      const tile=render(r*dpr,time,mx,my,stretch,theta,heat,light,state.studio);
       ctx.save();ctx.translate(x,y);ctx.rotate(theta);
       ctx.save();ctx.scale(stretch,1/Math.sqrt(stretch));
       glow(0,0,r*(3.6+heat),(.27+.49*heat)*alpha*(1-light),heat);

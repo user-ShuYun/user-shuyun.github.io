@@ -217,7 +217,14 @@
     return { locations, noise };
   }
 
-  window.createPlanetRenderer = (canvas, onLost) => {
+  function mapImage(i) {
+    const file = names[i] + (i === 10 ? '.png' : '.jpg');
+    const image = new Image();
+    image.src = window.inlineMaps?.[file] || '/orbita/assets/maps/' + file;
+    return image;
+  }
+
+  window.createPlanetRenderer = (canvas, onLost, preloaded) => {
     const gl = canvas.getContext('webgl2', { alpha:true, antialias:false, depth:false, stencil:false });
     if (!gl) return null;
     const { locations:[index,body,orient,light,visibility,proximity,ringVisibility], noise } = resources(gl);
@@ -226,10 +233,9 @@
 
     function upload(i) {
       if (requests.has(i)) return requests.get(i);
-      const file = names[i] + (i === 10 ? '.png' : '.jpg');
       const task = (async () => {
-        const image = new Image();
-        image.src = window.inlineMaps?.[file] || '/orbita/assets/maps/' + file;
+        const image = preloaded?.get(i) ?? mapImage(i);
+        preloaded?.delete(i);
         await image.decode();
         if (gl.isContextLost()) throw Error('Graphics context lost');
         const map = gl.createTexture();
@@ -290,4 +296,6 @@
     }
     return {prepare, start, draw};
   };
+  // Start the three requests during the fall, before acquiring a GL context.
+  window.createPlanetRenderer.preloadEarth = () => new Map([2, 9, 8].map(i => [i, mapImage(i)]));
 })();

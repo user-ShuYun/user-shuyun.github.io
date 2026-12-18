@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+  // No white flash on chapter links or for visitors who prefer reduced motion.
+  if (['', '#home', '#projects'].includes(location.hash) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('entering')
+  }
+</script>
 <title>SHUYUN LAB · ORBITA 引力漫游</title>
 <link rel="canonical" href="https://user-shuyun.github.io/">
 <meta property="og:type" content="website">
@@ -14,9 +20,14 @@
 <link rel="icon" href="/orbita/mark.svg">
 <link rel="stylesheet" href="/src/orbita/gravity.css">
 <link rel="stylesheet" href="/src/orbita/kinetics.css">
+<link rel="stylesheet" href="/src/orbita/profile.css">
+<link rel="stylesheet" href="/src/orbita/conversation.css">
 <link rel="preload" href="/orbita/assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
+<div id="intro" role="img" aria-label="ORBITA">
+  <canvas aria-hidden="true">ORBITA</canvas>
+</div>
 <main id="stage">
   <div id="sky" class="layer" aria-hidden="true"></div>
   <canvas id="dust" class="layer" aria-hidden="true"></canvas>
@@ -88,25 +99,82 @@
       <p>我想把科学做成能玩的游戏，<br>也想用 AI 做出让人愿意天天用的工具。</p>
     </div>
     <div class="interview">
-      <details name="shuyun" open>
-        <summary>你是个怎样的人？</summary>
-        <p>我好奇心很重，还有点儿较真。做这个网站时，星系都已经转起来了，我还盯着一颗小星球看，想弄明白它的光为什么一闪一闪。</p>
-        <p>遇到想不通的事，我会主动找人聊。有时听到不同的意见，我会改主意。有时话说到一半，我自己先想通了。</p>
+      <div class="introduction">
+        <div class="answers" id="answers" aria-live="polite" aria-atomic="true">
+          <div data-expression="blush">
+            <h3>我是个怎样的人？</h3>
+            <p>我有点内向。熟了你就知道，我笑点蛮低的，有时还会换个声线，给动漫角色配音。</p>
+            <p>我很在意朋友的感受。轮到自己有烦心事，又怕给别人添麻烦，总想自己先扛一扛。</p>
+          </div>
+          <div data-expression="wave" hidden>
+            <h3>我最欣赏的品质？</h3>
+            <p>天真。</p>
+            <p>我看事情有点悲观。所以特别羡慕那些对明天充满期待，又能一心一意过好今天的人。</p>
+          </div>
+          <div data-expression="think" hidden>
+            <h3>我有多较真？</h3>
+            <p>做这个网站时，星系都已经转起来了，我还在盯着一颗小星球看。</p>
+            <p>它的光好像一闪一闪的。要很仔细地看，才看得出来。</p>
+          </div>
+          <div data-expression="wonder" hidden>
+            <h3>我喜欢什么颜色？</h3>
+            <p>星空的颜色。朦胧的光、浓烈的色彩，还有那种像是从幻想里走出来的风景。</p>
+            <p>眼下还想学两件事，摄影和绘画。</p>
+          </div>
+          <div data-expression="music" hidden>
+            <h3>耳机里在放什么？</h3>
+            <p>大多是纯音乐。我喜欢听不同的乐器一件件加进来，旋律慢慢起伏，又静下来。</p>
+            <p>当然，还有周杰伦。</p>
+          </div>
+          <div data-expression="cat" hidden>
+            <h3>有空的时候呢？</h3>
+            <p>打乒乓球、羽毛球，或者和朋友一起在校园里散散步。</p>
+            <p>遇见小猫的话，可能得停一会儿。</p>
+          </div>
+        </div>
+        <div class="whale-room">
+          <button type="button" id="whale" class="whale-actor" aria-label="戳戳大肥鱼，换一件关于舒韫的小事" aria-controls="answers">
+            <span class="mascot">
+              <img data-pose="quiet" data-file="/orbita/assets/profile/whale-quiet.webp" width="546" height="648" alt="大肥鱼">
+              <img data-pose="wave" data-file="/orbita/assets/profile/whale-wave.webp" width="546" height="648" alt="">
+            </span>
+            <span class="whale-label"><span>戳戳大肥鱼</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 0 1 14-3l2 3m-5 0h5V5M20 14a8 8 0 0 1-14 3l-2-3m5 0H4v5"/></svg></span>
+          </button>
+          <button type="button" class="nap-switch" id="whale-rest" aria-label="让大肥鱼睡觉" title="让大肥鱼睡觉"></button>
+        </div>
+      </div>
+      <button type="button" class="interview-link" id="guess-me" aria-haspopup="dialog" aria-controls="conversation">
+        <strong>换你猜猜我</strong>
+        <span>拨开星雾<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+      </button>
+      <button type="button" class="interview-link" id="talk-to-me" aria-haspopup="dialog" aria-controls="conversation">
+        <strong>聊聊现在和未来</strong>
+        <span>日常与梦想<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+      </button>
+      <button type="button" class="interview-link" id="read-poems" aria-haspopup="dialog" aria-controls="poetry">
+        <strong>偶尔，写两句诗</strong>
+        <span>小诗五首<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+      </button>
+      <details name="shuyun">
+        <summary>我和朋友都玩些什么？</summary>
+        <p>《我的世界》《星露谷物语》《饥荒》《泰拉瑞亚》，我都玩过。我喜欢冒险，喜欢去没去过的地方。有朋友一起，就更高兴了。</p>
+        <p>我们还扮过一对阔别已久的老友，各自在外做官。给对方写诗时，得先叫一声官职。</p>
       </details>
       <details name="shuyun">
-        <summary>最想做一款怎样的游戏？</summary>
-        <p>我想做一款关于演化的游戏，让你扮演一个物种。气候变了，食物变少了，族群里恰好出现一种新性状。下一步，你会往哪里走？</p>
-        <p>我想把偶然留给突变，把选择留给玩家。玩完一局，也许再看身边的一只鸟，你会好奇它的喙为什么长成这样。</p>
+        <summary>二次元里，我喜欢谁？</summary>
+        <p>我算是个老二次元了。喜欢四糸乃？很可爱呀。</p>
+        <p>至于朝武芳乃，我很喜欢她的体贴和责任感。她不想麻烦别人，把事情藏在心里。这一点，我和她挺像的。</p>
       </details>
       <details name="shuyun">
-        <summary>你想用 AI 做什么？</summary>
-        <p>我想从身边那些反复做、又特别花时间的事入手。比如做演示文稿，画面生成了，临上台却连一个字都改不了，那就很麻烦。</p>
-        <p>所以我在试着把图形转成 PowerPoint 里可以单独编辑的元素。这样，讲到哪儿、哪一步先出现，都能由讲的人自己决定。</p>
+        <summary>我想做出什么？</summary>
+        <p>一款能让你扮演一个物种的演化游戏。把偶然留给突变，把选择留给玩家。玩过以后，再看见一只鸟，你会好奇它的喙怎么长成了这样。</p>
+        <p>我也想用 AI 解决身边的小麻烦。比如把一张图拆成能在 PowerPoint 里单独编辑的元素，临上台也来得及改。</p>
       </details>
       <details name="shuyun">
-        <summary>你向往怎样的生活？</summary>
-        <p>上大学以后，我开始能自己决定把时间花在哪里。我想靠做出来的东西养活自己，有底气挑喜欢的事做，也有底气说“不”。</p>
-        <p>我还想留点没排进计划的时间。去打飞盘，跟朋友聊聊以后，或者在校园里散步，停下来看一会儿猫。</p>
+        <summary>希望大家怎样记住我？</summary>
+        <p>我想做出让大家惊艳的作品。说得直白一点，我想让大家都认识我。</p>
+        <p>希望你记住一个怎样的我？答案藏在我的名字里。</p>
+        <p>至于这个世界会不会因为我而改变……这个嘛，就算没有又怎么样呢？</p>
       </details>
     </div>
     <div class="launch">
@@ -128,6 +196,172 @@
   </header>
   <div role="status" class="status"></div>
 </main>
+<dialog id="conversation" aria-label="认识舒韫">
+  <div class="conversation-layout">
+    <div class="conversation-sky">
+      <canvas id="conversation-stars" aria-hidden="true"></canvas>
+      <div class="conversation-scene">
+        <div id="guess-host">
+          <svg viewBox="-250 -250 500 500" aria-hidden="true">
+            <ellipse rx="228" ry="124" transform="rotate(-26)"/>
+            <ellipse rx="208" ry="162" transform="rotate(51)"/>
+            <g id="guess-lights" transform="rotate(-26)"></g>
+          </svg>
+          <button type="button" class="whale-actor" id="guess-whale" aria-label="戳戳大肥鱼，换个表情">
+            <span class="mascot"></span>
+          </button>
+        </div>
+        <svg id="talk-stars" viewBox="0 0 400 320" aria-hidden="true" hidden></svg>
+      </div>
+      <button type="button" class="nap-switch" id="guess-rest" aria-label="让大肥鱼睡觉" title="让大肥鱼睡觉"></button>
+    </div>
+    <div class="conversation-page">
+      <div class="conversation-bar">
+        <nav aria-label="认识舒韫">
+            <button type="button" id="guess-mode" aria-pressed="true" aria-controls="impression">猜一猜</button>
+          <button type="button" id="talk-mode" aria-pressed="false" aria-controls="talk">聊聊现在和未来</button>
+        </nav>
+        <button type="button" id="close-conversation" aria-label="回到认识舒韫"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg></button>
+      </div>
+      <section id="impression" aria-labelledby="guess-title">
+        <h2 id="guess-title" tabindex="-1">猜一猜，<br><span>我是什么样的人<i>。</i></span></h2>
+        <p>先在心里猜猜看，再点一下，或轻轻划开星雾。</p>
+        <div id="guess-notes"></div>
+        <div class="guess-actions">
+          <button type="button" id="cover-notes" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 0 1 14-3l2 3m-5 0h5V5M20 14a8 8 0 0 1-14 3l-2-3m5 0H4v5"/></svg>重新猜</button>
+          <button type="button" class="conversation-action" id="guess-to-talk">聊聊现在和未来<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16l-7-7m7 7-7 7"/></svg></button>
+        </div>
+      </section>
+      <section id="talk" aria-labelledby="talk-mode" hidden>
+        <nav id="talk-topics" aria-label="想聊什么"></nav>
+        <div id="talk-pages">
+          <article data-label="现在" data-shape="book">
+            <h2 tabindex="-1">下课以后的我。</h2>
+            <p>我现在读大一，学计算机。课余时间，我常和 AI 一起做项目。你现在逛的这片星空，就是其中一个。</p>
+            <p>我也会用它学新东西、复习功课、给自己排计划。要是还能帮别人解决一个实实在在的问题，我就觉得这时间花得挺有意义。</p>
+            <p>离开电脑，我会去健身房锻炼，读读书，找个问题往深里想。偶尔也让脑子歇一会儿，做做正念呼吸，安静地冥想。</p>
+          </article>
+          <article data-label="梦想" data-shape="bird" hidden>
+            <h2 tabindex="-1">「好玩，好厉害，<em>哇塞！</em>」</h2>
+            <p>要是你打开我做的东西，脱口而出这么一句，我大概会高兴很久。</p>
+            <p>我想做一款演化游戏，让你亲自试试，一个物种能走出多少条不同的路。也许玩过以后，你在路边看见一只鸟，会多看两眼它的喙。</p>
+            <p>我想做出能惊艳大家的作品。说得直白一点，我想让大家都认识我。</p>
+          </article>
+          <article data-label="未来" data-shape="meteor" hidden>
+            <h2 tabindex="-1">几年后的一个晚上。</h2>
+            <p>我想，我会像现在这样，<em>体会当下的美丽。</em></p>
+            <p class="talk-verse">天阔星寥寥，夜白人悄悄。</p>
+            <p>写完这两句，我就卡住了。下一句想写一颗流星，可古人是怎么写流星的呢？</p>
+            <p>等到那时候，我还想有这样的闲心。抬头看一会儿天，低头琢磨一句诗。</p>
+          </article>
+          <article data-label="想成为的人" data-shape="plane" hidden>
+            <h2 tabindex="-1">「你还是那么内向。」</h2>
+            <p>要是多年以后，老朋友这么跟我说，我希望他还有下半句。</p>
+            <p><em>「不过现在，你终于学会在别人面前表达自己了。」</em></p>
+            <p>我很在意朋友的感受。轮到自己，很多话却习惯先放在心里，怕给人添麻烦。</p>
+            <p>写这页自我介绍时，我写了几行就不知道该说什么了。现在想想，把这些话讲给你听，我已经在练习了。</p>
+          </article>
+        </div>
+        <div class="talk-turn">
+          <button type="button" id="talk-prev" aria-label="上一个话题"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4l7-7m-7 7 7 7"/></svg></button>
+          <button type="button" class="conversation-action" id="talk-next"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16l-7-7m7 7-7 7"/></svg></button>
+        </div>
+      </section>
+    </div>
+  </div>
+</dialog>
+<template id="whale-night">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <g class="nap-moon"><path d="M20.5 14.4A9 9 0 0 1 9.6 3.5a9 9 0 1 0 10.9 10.9Z"/><path class="spark" d="M17 2v7m-3.5-3.5h7"/></g>
+    <g class="nap-sun"><circle cx="12" cy="12" r="4.4"/><path d="M12 1.6v2.2M12 20.2v2.2M1.6 12h2.2M20.2 12h2.2M4.6 4.6l1.6 1.6m11.6 11.6 1.6 1.6m0-14.8-1.6 1.6M6.2 17.8l-1.6 1.6"/></g>
+  </svg>
+  <span class="whale-effects" aria-hidden="true">
+    <span class="sleep-marks"><i>z</i><i>z</i><i>Z</i></span>
+    <span class="music-marks"><i>♪</i><i>♫</i></span>
+    <span class="cat-tracks">
+      <svg viewBox="0 0 36 34"><path d="M6 25Q7 21 13 16Q18 11 23 16L30 23Q34 32 24 31Q18 28 12 31Q4 33 6 25"/><ellipse cx="5" cy="13" rx="4" ry="5"/><ellipse cx="14" cy="6" rx="4" ry="5"/><ellipse cx="24" cy="6" rx="4" ry="5"/><ellipse cx="32" cy="15" rx="4" ry="5"/></svg>
+    </span>
+  </span>
+</template>
+<dialog id="poetry" aria-label="舒韫的小诗五首">
+  <div class="anthology">
+    <div class="preface">
+      <div class="salute">
+        <div>
+          <h3 aria-live="polite" aria-atomic="true"><span id="office">刺史</span>，<br>别来无恙。</h3>
+          <button id="change-role" type="button">换个称呼 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 0 1 14-3l2 3m-5 0h5V5M20 14a8 8 0 0 1-14 3l-2-3m5 0H4v5"/></svg></button>
+        </div>
+        <div class="poem-host">
+          <img data-pose="fan" data-file="/orbita/assets/profile/whale-fan.webp" alt="大肥鱼摇着星月折扇" width="546" height="648">
+          <svg class="moon-fan" viewBox="0 0 1151 1366" aria-hidden="true">
+            <g transform="translate(278 778) rotate(-36)">
+              <g class="fan-sway">
+                <g class="fan-folds">
+                  <g>
+                    <path d="M0 0 -10 -112H10Z" fill="#efbb72" stroke="#552d34" stroke-width="4"/>
+                    <path d="M-10 -90 -26 -235Q0 -243 26 -235L10 -90Q0 -96 -10 -90" fill="#151738" stroke="#151738" stroke-width="6"/>
+                    <path d="M-10 -98 -25 -231Q0 -238 25 -231L10 -98Z" fill="#ffe5a3"/>
+                    <path d="M-12 -117 -23 -218Q0 -224 23 -218L12 -117Q0 -122 -12 -117" fill="currentColor"/>
+                    <path d="M0 -234 26 -232 10 -96 0 -98Z" fill="#171541" opacity=".15"/>
+                    <path d="M0 -227V-103" stroke="#fff6e4" stroke-width="2.5" opacity=".38"/>
+                  </g>
+                </g>
+                <g class="fan-night" fill="#fff2bb">
+                  <path d="M10 -208A38 38 0 1 0 36 -157A34 34 0 0 1 10 -208"/>
+                  <path d="M-105 -146L-99 -132 -85 -126 -99 -121 -105 -105 -111 -121 -125 -126 -111 -132ZM86 -165L91 -153 104 -148 91 -143 86 -130 81 -143 68 -148 81 -153Z"/>
+                  <circle cx="127" cy="-118" r="7"/><circle cx="-69" cy="-177" r="6"/>
+                </g>
+              </g>
+              <circle r="18" fill="#ebb062" stroke="#221638" stroke-width="6"/>
+              <circle r="10" fill="#fff1b5"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <p>以前，我和朋友会扮作久别的老友，互称官职，写诗相答。今天，换你来当我的故人。这里有五首新诗，挑一首读吧。</p>
+      <nav id="poem-list" aria-label="小诗五首"></nav>
+    </div>
+    <div class="night">
+      <canvas id="poem-sky" aria-hidden="true"></canvas>
+      <div class="folio" aria-live="polite" aria-atomic="true">
+        <article>
+          <h3>故人灯</h3>
+          <p>月染江流寂，人去塔楼空。<br>残灯故人影，欲寻已无踪。</p>
+          <small>舒韫</small>
+        </article>
+        <article hidden>
+          <h3>剑客与猫</h3>
+          <p>剑开云海散，气荡山河间。<br>袍角狸奴睡，迟迟不下山。</p>
+          <small>舒韫 × ChatGPT</small>
+        </article>
+        <article hidden>
+          <h3>问鲸</h3>
+          <p>潮声忽起天河海，<wbr>长鲸一跃溅繁星。<br>老君掐指算来处，<wbr>少年只问「可同行？」</p>
+          <small>舒韫 × ChatGPT</small>
+        </article>
+        <article hidden>
+          <h3>重赴旧约</h3>
+          <p>天阔星寥寥，夜白人悄悄。<br>一霎星如雨，伸手寻衣角。</p>
+          <small>舒韫 × ChatGPT</small>
+        </article>
+        <article hidden>
+          <h3>将军夜巡</h3>
+          <p>月华洒落宝鳞甲，<wbr>夜色洗炼龙泉剑。<br>朔风卷雪过阴山，<wbr>万里长城横一线。</p>
+          <p>昔年我亦少年郎，<wbr>跃马横戈赴朔方。<br>只道锦衣归故里，<wbr>方为人世好风光。</p>
+          <p>三十年来征战苦，<wbr>几多故旧埋黄土。<br>昨夜梦回初入营，<wbr>犹闻帐外欢歌舞。</p>
+          <p>今有少年同巡边，<wbr>问我何为真凯旋。<br>我向关南遥一指，<wbr>万家灯火无烽烟。</p>
+          <small>舒韫 × ChatGPT</small>
+        </article>
+      </div>
+      <div class="turn">
+        <button type="button" id="prev-poem" aria-label="上一首"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4l7-7m-7 7 7 7"/></svg></button>
+        <span id="poem-page"></span>
+        <button type="button" id="next-poem" aria-label="下一首"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16l-7-7m7 7-7 7"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <button type="button" id="close-poems" autofocus aria-label="合上诗集"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg></button>
+</dialog>
 <dialog id="directory" aria-label="目录">
   <div class="bar"><b>SHUYUN LAB</b><button class="circle close" aria-label="关闭">×</button></div>
   <div id="chapters"></div>

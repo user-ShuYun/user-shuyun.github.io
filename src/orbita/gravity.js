@@ -14,11 +14,17 @@ import './matter.js'
 import './belt.js'
 import './voyage.js'
 import './traveler.js'
+import './opening.js'
 import './ringpass.js'
 import './flight.js'
 import './comet.js'
 import './kinetics.js'
 import './motionblur.js'
+import './poem-sky.js'
+import './conversation-sky.js'
+import './conversation.js'
+import './whale.js'
+import './profile.js'
 
 (() => {
   'use strict';
@@ -81,13 +87,15 @@ import './motionblur.js'
   ];
   const deck = base+'decks/shanhe-ruhua/';
   const directory = $('#directory'),viewer = $('#viewer'), video = $('#viewer video'), slide = $('#viewer img');
+  const profileDialogs = all('#poetry,#conversation');
   const prefersStill = matchMedia('(prefers-reduced-motion:reduce)');
   const stage = $('#stage'),canvas = $('#planets'),front = $('#typeFace'), back = $('#typeBack');
-  const sky = createDepthSky($('#sky'))||createStarfield($('#sky')), dust = createDust($('#dust'));
+  const dust = createDust($('#dust'));
   const pointer = { x:-500,y:-500,vx:0,vy:0,live:false };
   const ready = new Set(), requested = new Set(), features = {}, shots = new Map();
   const flight = createFlight($('#corona'),$('#wake'));
   const voyage=createVoyage(),traveler=createTraveler($('#traveler'));
+  let opening,sky,pendingMaps;
   const comet=createComet($('#comet'));
   let kinetics,motionBlur;
   let velocity=0,inertia=0;
@@ -102,7 +110,15 @@ import './motionblur.js'
     toastTimer=setTimeout(()=>$('.status').textContent='',2300);
   }
   function request(){ if(!queued&&!document.hidden)queued=requestAnimationFrame(paint) }
-  function modalOpen(){return directory.open||viewer.open}
+  function enterSite(){
+    if(!opening)return;
+    opening.dispose();
+    opening=null;
+    warmScenes();
+    request();
+  }
+  function profileOpen(){return profileDialogs.some(dialog=>dialog.open)}
+  function modalOpen(){return directory.open||viewer.open||profileOpen()}
   function closePanel(){
     if(focused>=0) {
       const former=focused;focused=-1;
@@ -118,6 +134,7 @@ import './motionblur.js'
     closePanel();
     if(directory.open)directory.close();
     if(viewer.open)viewer.close();
+    for(const dialog of profileDialogs)if(dialog.open)dialog.close();
     if(save && location.hash!=='#'+key){
       try{history.pushState(null,'','#'+key)}catch{}
     }
@@ -140,8 +157,9 @@ import './motionblur.js'
     if(reorient||q===endPoint)scrollTo({top:q*scrollLimit/endPoint,behavior:'instant'});
     dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(2300000/(width*height)));
     canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
-    sky.resize(width,height,dpr);dust.resize(width,height,dpr);flight.resize(width,height,dpr);
+    sky?.resize(width,height,dpr);dust.resize(width,height,dpr);flight.resize(width,height,dpr);
     voyage.resize(width,height);traveler.resize(width,height,dpr);
+    opening?.resize(width,height,dpr);
     comet.resize(width,height,dpr);motionBlur.resize();
     Object.values(features).forEach(r=>r?.resize(width,height,dpr));
     prior=-1;request();
@@ -162,9 +180,17 @@ import './motionblur.js'
     },{timeout:800}),delay);
   }
   function init3D(){
-    try{renderer=createPlanetRenderer(canvas,()=>{renderer=null;canvas.hidden=true;request()})}
+    if(opening)pendingMaps=createPlanetRenderer.preloadEarth();
+    else {startPlanets();warmScenes()}
+    request();
+  }
+  function startPlanets(){
+    try{renderer=createPlanetRenderer(canvas,()=>{renderer=null;canvas.hidden=true;request()},pendingMaps)}
     catch(error){console.warn('Planet renderer unavailable',error)}
+    pendingMaps=null;
     prepare(2);
+  }
+  function warmScenes(){
     idle(()=>{if(q<2.2)renderFeature('belt',window.createBelt,'#belt')},{timeout:800});
     idle(()=>{if(q<4.04)renderFeature('rings',window.createRingPass,'#belt')},{timeout:2600});
     if(q<extra+5.3){
@@ -173,7 +199,6 @@ import './motionblur.js'
       warmFeature('worlds',window.createWorlds,'#worlds',1640);
       warmFeature('nebula',window.createNebula,'#galaxy',2300);
     }
-    request();
   }
   function initTour(){
     for(let i=0;i<9;i++)createShot(i);
@@ -292,7 +317,7 @@ import './motionblur.js'
     }
     el.hidden=!overlay;
   }
-  function solar(frame,dt){
+  function solar(frame,dt,guide){
     const {q:pos,speed}=frame;
     let i=0;
     for(let k=1;k<beats.length;k++)if(Math.abs(pos-beats[k])<Math.abs(pos-beats[i]))i=k;
@@ -307,8 +332,7 @@ import './motionblur.js'
     renderPlanets(objects);
     renderBelt(pos,frame,kuiper);
     deepSpace(pos,frame);
-    const guide=voyage.traveler(frame,time,mx,my,dt,pointer,pause);
-    traveler.draw(guide);
+    if(!opening)traveler.draw(guide);
     if(sound)OrbitaAudio.flight?.(modalOpen()?0:speed,guide?2*guide.x/width-1:0,guide?.heat||0);
   }
   function closestChapter(value){
@@ -663,6 +687,17 @@ import './motionblur.js'
     const s=(a,b)=>step(a,b,local);
     const part=local<3.88?0:local<5.51?1:local<9.76?2:local<12?3:local<14.32?4:5;
     const light=s(3.58,4.12), spiral=s(5.2,5.91);
+    const guide=light<1?voyage.traveler(frame,time,mx,my,dt,pointer,pause):null;
+    if(opening){
+      const loaded=ready.has(2)||(!renderer&&!pendingMaps);
+      if(pause||target>0||!guide||!opening.draw(stamp,guide,loaded,frame.bodies.find(p=>p.i===2)))enterSite();
+      if(opening&&!opening.drawScene){request();return}
+    }
+    if(!sky){
+      sky=createDepthSky($('#sky'))||createStarfield($('#sky'));
+      sky.resize(width,height,dpr);
+    }
+    if(pendingMaps)startPlanets();
     const filmIn=s(9.47,10.04), filmOut=s(11.69,12.29), end=s(14.01,14.65);
     const crossing=[light,spiral,filmIn,filmOut,end].some(n=>n>0&&n<1);
     document.documentElement.classList.toggle('light',part%2===1);
@@ -670,7 +705,7 @@ import './motionblur.js'
     if(light<1||filmOut>0&&end<1)sky.update(time,mx,my,!pause,q,frame.speed,frame);
     if(layer('tour',light<1,part===0)){
       dust.draw(pos,time,dt,pointer,!pause,frame);
-      solar(frame,dt);
+      solar(frame,dt,guide);
     }else if(sound)OrbitaAudio.flight?.(0,0,0);
     $('#dust').hidden=light===1;
     if(layer('reveal',light>0&&spiral<1,part===1)){
@@ -684,7 +719,9 @@ import './motionblur.js'
       galaxy(dt);
     }
     else if(focused>=0)closePanel();
-    if(local>5.5)loadMedia();
+    // Opening the profile directly doesn't need the video and slide covers.
+    if(local>5.5&&end<1)loadMedia();
+    if(local>13)profile.warm();
     if(layer('videos',filmIn>0&&filmOut<1,part===3)){
       layers.videos.style.transform='translateY('+((1-filmIn-filmOut)*100)+'%)';
       $('#videos h2').style.opacity=1-s(11.64,11.87);
@@ -764,7 +801,11 @@ import './motionblur.js'
     addEventListener('hashchange',routeFromURL);
     document.addEventListener('visibilitychange',()=>{last=0;request()});
     document.addEventListener('keydown',e=>{
-      if(directory.open||e.altKey||e.ctrlKey||e.metaKey)return;
+      if(opening){
+        opening.skip();
+        if(['Escape','Enter',' '].includes(e.key)){e.preventDefault();return}
+      }
+      if(directory.open||profileOpen()||e.altKey||e.ctrlKey||e.metaKey)return;
       const dir=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;
       if(viewer.open){if(!slide.hidden&&dir){e.preventDefault();showSlide(page+dir)}return}
       if(e.key==='Escape'){closePanel();return}
@@ -776,8 +817,12 @@ import './motionblur.js'
       if(dest)route(dest,false);
     });
   }
+  if(document.documentElement.classList.contains('entering')){
+    opening=createOpening($('#intro'),stage);
+  }
   initTour();initWorks();initMedia();bindings();
   kinetics=createKineticType();motionBlur=createMotionBlur();
+  const profile=createProfile(kinetics,request);
   resize();
   document.fonts.ready.then(()=>{prior=-1;request()});
   setMotion(!prefersStill.matches);

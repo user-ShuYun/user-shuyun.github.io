@@ -1,0 +1,262 @@
+/* A single open spread, shared by the first impressions and the four stories. */
+#conversation{
+  --paper:#f7f5ef;--rust:#b3330d;--hairline:1px solid #1515153d;
+  --pad:clamp(36px,5.2vw,132px);
+  --body:clamp(16px,min(1.36vw,2.45vh),28px);
+  --control:clamp(14px,1.14vw,22px);
+  width:100%;height:100%;height:100dvh;max-height:none;
+  inset:0;margin:0;padding:0;background:var(--paper);color:#121212;
+  overscroll-behavior:contain;overflow:auto;scrollbar-width:thin;
+}
+#conversation[open]{animation:open-book .52s var(--ease)}
+.conversation-layout{min-height:100%;display:grid;grid-template-columns:44% 56%}
+.conversation-page{
+  display:grid;min-width:0;padding:0 var(--pad);grid-template-rows:auto 1fr;
+  align-items:center;font-size:var(--body);line-height:1.8
+}
+.conversation-bar,.guess-actions,.talk-turn{
+  display:flex;align-items:center;justify-content:space-between;gap:1em;
+}
+.conversation-bar{min-height:clamp(74px,12vh,158px);border-bottom:var(--hairline)}
+.conversation-bar nav,#talk-topics{display:flex;align-items:center;gap:clamp(20px,2.5vw,52px)}
+.conversation-bar button,#talk-topics button{
+  min-height:44px;letter-spacing:0;text-align:left;font-weight:600;color:#525255;
+}
+.conversation-bar nav button{
+  gap:0;position:relative;transition:color .25s,padding-inline-start .4s var(--ease)
+}
+.conversation-bar nav button:before{
+  position:absolute;content:'';left:0;width:.45em;aspect-ratio:1;border-radius:50%;
+  background:var(--orange);scale:0;transition:scale .42s var(--ease)
+}
+.conversation-bar nav [aria-pressed=true]{padding-inline-start:.95em;color:#111}
+.conversation-bar nav [aria-pressed=true]:before{scale:1;transition-delay:.12s}
+#close-conversation,#talk-prev{
+  width:max(44px,2.65em);aspect-ratio:1;border-radius:50%;flex:none;
+  color:#151516;border:1px solid #1115;transition:background .3s,color .3s,border-color .3s;
+}
+#close-conversation svg,#talk-prev svg{width:1.25em;height:1.25em;transition:transform .55s var(--ease)}
+#close-conversation:is(:hover,:focus-visible) svg{transform:rotate(90deg)}
+#close-conversation:is(:hover,:focus-visible),#talk-prev:enabled:is(:hover,:focus-visible){
+  color:var(--paper);background:#111;border-color:#111;
+}
+.conversation-page>section{min-width:0;padding:clamp(24px,4vh,72px) 0 clamp(38px,8.2vh,144px)}
+.conversation-page h2{
+  font-weight:680;letter-spacing:-.04em;line-height:1.17;outline:none;
+  font-size:clamp(31px,min(3.65vw,6.7vh),82px);text-wrap:balance;
+}
+.conversation-page em,#guess-title i{font-style:normal;color:var(--rust)}
+.conversation-page h2 em,#guess-title i{color:#ef511c}
+#guess-title{font-size:clamp(36px,min(4.3vw,7.3vh),98px)}
+#guess-title span{margin-left:.56em;display:block}
+#impression>p{font-size:.92em;color:#414143;margin:1.05em 0 1.65em;text-wrap:pretty}
+#guess-notes{border-bottom:var(--hairline)}
+#guess-notes button{
+  position:relative;display:grid;width:100%;grid-template-columns:auto minmax(0,1fr) 1.05em;
+  align-items:center;gap:.8em;min-height:clamp(54px,7.5vh,102px);padding:.4em .1em .4em 0;
+  text-align:left;border-top:var(--hairline);font-weight:580;letter-spacing:0;line-height:1.6;
+  touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;
+}
+#guess-notes button:focus-visible{outline-offset:-2px}
+#guess-notes button:after{
+  content:'';position:absolute;top:-1px;left:0;width:100%;height:1px;
+  background:var(--orange);transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease)
+}
+#guess-notes button:is(:hover,:focus-visible):after{transform:scaleX(1)}
+#guess-notes button>span:first-child{transition:transform .4s var(--ease)}
+#guess-notes button:is(:hover,:focus-visible)>span:first-child{transform:translateX(.27em)}
+#guess-notes button>i{display:grid;place-items:center;width:.86em;height:.86em;justify-self:center}
+#guess-notes button>i:before,#guess-notes button>i:after{
+  content:'';grid-area:1/1;width:100%;height:1.5px;background:currentColor;
+  transition:transform .45s var(--ease)
+}
+#guess-notes button>i:after{transform:rotate(90deg)}
+#guess-notes [aria-expanded=true]>i:after{transform:rotate(180deg)}
+#guess-notes button:is(:hover,:focus-visible),.conversation-bar nav button:is(:hover,:focus-visible),
+#talk-topics button:is(:hover,:focus-visible,[aria-current]),#cover-notes:enabled:is(:hover,:focus-visible){color:var(--rust)}
+.guess-value{position:relative;display:grid;align-items:center;min-width:0;justify-items:end;text-align:right}
+.guess-value b{font-size:.95em;color:var(--rust);font-weight:580;animation:reveal-note .65s var(--ease);text-wrap:pretty}
+.guess-value canvas{
+  grid-area:1/1;width:min(9.8em,100%);height:2em;pointer-events:none;transform-origin:80% 50%;
+  transition:transform .53s var(--ease),opacity .35s,filter .5s;
+}
+.guess-value b{grid-area:1/1}
+.guess-story{
+  display:none;grid-column:1/-1;color:#333438;font-weight:450;
+  line-height:1.76;font-size:.9em;margin:-.12em 0 .64em;text-wrap:pretty;
+}
+#guess-notes [aria-expanded=true] .guess-story{display:block;animation:answer .42s var(--ease) backwards}
+#guess-notes button:is(:hover,:focus-visible) canvas{transform:scaleX(1.06)}
+#guess-notes button[aria-expanded=true] canvas{opacity:0;transform:scale(.15,1.65);filter:blur(2px)}
+@keyframes reveal-note{from{opacity:0;translate:.9em 0;filter:blur(4px)}}
+.guess-actions,.talk-turn{margin-top:clamp(22px,4.1vh,72px)}
+#conversation .conversation-action{
+  min-height:46px;padding:.84em 1.42em;font-size:var(--control);line-height:1.42;
+  color:var(--paper);background:#121315;border-radius:6em;font-weight:575;gap:1.24em;
+  white-space:nowrap;letter-spacing:.02em
+}
+#conversation .conversation-action svg{width:1.38em;height:1.38em;transition:transform .4s var(--ease)}
+#conversation .conversation-action:is(:hover,:focus-visible){color:#15110d;background:var(--orange)}
+#conversation .conversation-action:is(:hover,:focus-visible) svg{transform:translateX(.25em)}
+#cover-notes{font-size:var(--control);min-height:44px;font-weight:560;gap:.55em;letter-spacing:0}
+#cover-notes svg{width:1.23em;height:1.23em;transition:rotate .5s var(--ease)}
+#cover-notes:enabled:is(:hover,:focus-visible) svg{rotate:-148deg}
+#conversation button:disabled{opacity:.4;cursor:default}
+
+/* The reader can pick a story directly, use the arrows, or swipe. */
+#talk{touch-action:pan-y pinch-zoom}
+#talk-topics{gap:1.85em;font-size:var(--control);margin-bottom:clamp(16px,3.6vh,66px)}
+#talk-topics button{position:relative;font-weight:550;white-space:nowrap}
+#talk-topics button:after{
+  content:'';position:absolute;left:0;right:0;bottom:.12em;height:2px;
+  background:var(--orange);transform:scaleX(0);transform-origin:left;transition:transform .38s var(--ease)
+}
+#talk-topics button[aria-current]:after{transform:scaleX(1)}
+#talk-pages{display:grid;align-items:start}
+#talk-pages article{grid-area:1/1;display:grid;gap:.88em;min-width:0}
+/* Keep the heading and controls anchored as the lines of a story change. */
+#talk-pages article[hidden]{display:grid!important;visibility:hidden;pointer-events:none}
+#talk-pages article:not([hidden])>*{animation:answer .55s var(--ease) backwards}
+#talk-pages h2{margin:0 0 .19em}
+#talk-pages p{text-wrap:pretty;letter-spacing:.008em;color:#363638}
+#talk-pages p.talk-verse{
+  font-family:"Songti SC","STSong","Noto Serif CJK SC",SimSun,serif;letter-spacing:.086em;
+  color:#181818;font-size:1.17em;
+}
+#talk-pages article:not([hidden]) p{animation-delay:.06s}
+#talk-pages article:not([hidden]) p+p{animation-delay:.11s}
+#talk-pages article:not([hidden]) p+p+p{animation-delay:.16s}
+#talk-pages article:not([hidden]) p+p+p+p{animation-delay:.21s}
+
+/* A small, living star chart above the limb of the planet. */
+.conversation-sky{
+  position:sticky;top:0;z-index:1;isolation:isolate;align-self:start;
+  height:100dvh;min-width:0;overflow:hidden;pointer-events:none;
+  background:radial-gradient(ellipse at 70% 79%,#b36251,#152441 43%,#060b19 85%);
+}
+#conversation-stars{position:absolute;inset:0;width:100%;height:100%;display:block}
+.conversation-scene{
+  position:absolute;width:min(94%,76vh);aspect-ratio:1;left:50%;top:43%;translate:-50% -50%;
+}
+#guess-host,#guess-host>svg,#talk-stars{position:absolute;width:100%;height:100%;inset:0;overflow:visible}
+#guess-host>svg{stroke:#cae4ff70;stroke-width:.82;transition:transform .75s var(--ease)}
+#guess-host>svg ellipse+ellipse{stroke:#fff7ea50;stroke-dasharray:2 6}
+#guess-whale{
+  position:absolute;width:45%;left:50%;top:50%;translate:-50% -50%;
+  pointer-events:auto;z-index:2;border-radius:45%;transition:left .75s var(--ease),top .75s var(--ease);
+}
+#guess-whale .mascot{filter:drop-shadow(0 12px 24px #1c225e65);animation:suspended 5.4s infinite ease-in-out}
+#guess-whale[data-face=sleep] .mascot{animation-duration:8s}
+#guess-whale :is(.sleep-marks,.music-marks){color:#fff4e0;font-size:clamp(14px,1.8vw,26px)}
+#guess-whale .music-marks i+i{color:#ffa275}
+#guess-whale .cat-tracks{color:#ffba74}
+#guess-rest{
+  pointer-events:auto;top:max(22px,env(safe-area-inset-top));left:clamp(22px,3vw,80px);
+  width:48px;height:48px;color:#f7f5ef;
+}
+#guess-rest:before{background:#0d173454;border:1px solid #fff8;inset:2px}
+#guess-rest .spark,#guess-rest.sunrise{color:#ffaf6c}
+#guess-rest:is(:hover,:focus-visible):before{background:#344671b3}
+#guess-host>svg ellipse{transition:opacity .54s}
+.with-note #guess-whale{left:36%;top:54%}
+.with-note:has(.birthday) #guess-host>svg{transform:translate(-14%,4%) scale(.73) rotate(68deg)}
+.with-note #guess-host>svg ellipse{opacity:.48}
+#guess-lights circle{stroke:#fff;fill:#d4edff;filter:drop-shadow(0 0 5px #7fc3ff);transition:r .5s var(--ease),fill .32s}
+#guess-lights .lit{fill:#ff833d;stroke:#ffddb0;r:6px;filter:drop-shadow(0 0 7px #ff873c)}
+#talk-stars{width:90%;left:5%;stroke-width:1.12;stroke:#d6edff;overflow:visible}
+.with-note #talk-stars{width:47%;height:47%;left:54%;top:10%;stroke-width:1.6}
+.with-note #talk-stars .star{stroke:#e0f1ff;stroke-width:1.2}
+#talk-stars path{stroke-dasharray:1;animation:join-stars 1.22s var(--ease) both}
+#talk-stars .thread{opacity:.43;stroke-width:.7}
+#talk-stars .heart .ember{fill:#ff6647;filter:drop-shadow(0 0 6px #ff6d31)}
+#talk-stars .birthday .ember{
+  r:5.8px;fill:#fff5ac;stroke:#ffad57;stroke-width:2.5;
+  filter:drop-shadow(0 0 6px #ff751e) drop-shadow(0 0 12px #ff9048)
+}
+#talk-stars .birthday .outline:nth-child(n+4){stroke:#ffcf95;stroke-width:3.6}
+#talk-stars .moon .star{fill:#ffffdd;filter:drop-shadow(0 0 4px #ffcc76)}
+#talk-stars .star{fill:#ecf6ff;stroke:none;filter:drop-shadow(0 0 3px #7bc5ff)}
+#talk-stars .ember{fill:#ffb96a;stroke:#ffecd6;filter:drop-shadow(0 0 4px #ff8c35)}
+#talk-stars g{animation:chart .85s var(--ease) both}
+#talk-stars .glint{stroke:#fff;stroke-width:.8;animation:shimmer 4s ease-in-out infinite}
+@keyframes shimmer{0%,100%{opacity:.52}50%{opacity:1}}
+@keyframes join-stars{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes chart{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes suspended{0%,100%{transform:translateY(-2.25%)}50%{transform:translateY(2.25%)}}
+/* Leave space for the expanded story without moving the sky or clipping the actions. */
+@media (orientation:landscape) and (min-height:651px){
+  #impression:has([aria-expanded=true] .guess-story){padding-block:2vh 3.2vh}
+  #impression:has([aria-expanded=true] .guess-story) #guess-title{font-size:clamp(32px,min(4.1vw,6.5vh),86px)}
+  #impression:has([aria-expanded=true] .guess-story)>p{margin:.65em 0 1em}
+  #impression:has([aria-expanded=true] .guess-story) #guess-notes button{min-height:clamp(44px,6.5vh,94px);padding-block:.28em}
+  #impression:has([aria-expanded=true] .guess-story) .guess-actions{margin-top:2.7vh}
+}
+@media (orientation:landscape) and (max-width:1120px){
+  #conversation{--pad:3.8vw;--body:clamp(15px,1.55vw,17px)}
+  .conversation-layout{grid-template-columns:41% 59%}
+}
+@media (orientation:portrait),(max-width:575px){
+  #conversation{--pad:6vw;--sky-height:clamp(154px,27svh,360px);--body:clamp(15px,4.02vw,21px);--control:clamp(14px,3.73vw,18px);scroll-padding-top:var(--sky-height)}
+  .conversation-layout{grid-template-columns:100%;grid-template-rows:var(--sky-height) 1fr}
+  .conversation-sky{height:var(--sky-height)}
+  .conversation-scene{width:clamp(172px,29svh,395px);top:44%}
+  #guess-whale{width:48%}
+  #guess-rest{top:max(14px,env(safe-area-inset-top));left:4.2vw;width:44px;height:44px}
+  #guess-rest:before{inset:0}
+  .with-note #guess-whale{left:30%;top:50%}
+  .with-note:has(.birthday) #guess-host>svg{transform:translate(-20%,0) scale(.73) rotate(68deg)}
+  .with-note #talk-stars{width:62%;height:62%;left:49%;top:15%;stroke-width:2}
+  .with-note #talk-stars .star{stroke-width:2}
+  #talk-stars{width:88%;left:6%}
+  .conversation-bar{min-height:clamp(58px,7.8svh,84px)}
+  .conversation-bar nav{gap:1.7em}
+  #close-conversation{
+    position:fixed;z-index:3;top:max(14px,env(safe-area-inset-top));right:4.2vw;
+    color:white;background:#10172c99;border-color:#fffa;
+  }
+  #close-conversation:is(:hover,:focus-visible){color:#121212;background:var(--paper);border-color:#fff}
+  .conversation-page>section{padding:clamp(18px,2.8svh,40px) 0 max(4svh,22px,env(safe-area-inset-bottom))}
+  .conversation-page h2{font-size:clamp(26px,6.9vw,54px)}
+  #guess-title{font-size:clamp(29px,8.55vw,61px)}
+  #impression>p{font-size:.88em;margin:1em 0 1.28em}
+  #guess-notes button{min-height:clamp(46px,6.15svh,69px);gap:.55em}
+  #guess-notes [aria-expanded=true]:has(.guess-story){padding-top:.65em}
+  .guess-story{font-size:1em;margin:.15em 0 .5em}
+  #impression:has([aria-expanded=true] .guess-story){padding:1.45svh 0 max(2svh,env(safe-area-inset-bottom))}
+  #impression:has([aria-expanded=true] .guess-story)>p{margin:.65em 0 .85em}
+  #impression:has([aria-expanded=true] .guess-story) #guess-notes button{min-height:clamp(44px,5.5svh,60px);padding-block:.28em}
+  #impression:has([aria-expanded=true] .guess-story) .guess-actions{margin-top:1.8svh}
+  .guess-actions,.talk-turn{margin-top:clamp(18px,3.15svh,38px)}
+  #conversation .conversation-action{gap:.76em;padding-inline:1.25em}
+  #talk-topics{gap:1.48em;margin-bottom:1.45em}
+  #talk-pages article{gap:.8em;line-height:1.72}
+}
+@media (max-width:370px){
+  #conversation{--pad:5vw;--body:14px;--control:13px}
+  #talk-topics{gap:1.24em}
+  #impression>p{font-size:12.5px}
+  .guess-actions{gap:.5em}
+  #conversation .conversation-action{padding-inline:1.05em}
+}
+@media (orientation:landscape) and (max-width:575px){
+  #conversation{scroll-padding-top:0}
+  .conversation-sky{position:relative}
+}
+@media (orientation:landscape) and (min-width:576px) and (max-height:650px){
+  #conversation{--pad:3vw;--body:14px;--control:13px;scroll-padding-top:58px}
+  .conversation-layout{grid-template-columns:40% 60%}
+  #guess-rest{top:10px;left:12px}
+  .conversation-bar{min-height:57px;position:sticky;z-index:1;top:0;background:var(--paper)}
+  #close-conversation,#talk-prev{width:42px;min-height:42px}
+  .conversation-page>section{padding:14px 0 21px}
+  .conversation-page h2{font-size:27px}
+  #guess-title{font-size:30px}
+  #impression>p{margin:.6em 0 .84em}
+  #guess-notes button{min-height:41px;padding-block:.25em}
+  #talk-topics{margin-bottom:.9em}
+  #talk-pages article{line-height:1.65;gap:.55em}
+  .guess-actions,.talk-turn{margin-top:17px}
+}
+@media (prefers-reduced-motion:reduce){
+  #conversation[open],#conversation *,#conversation *:before,#conversation *:after{animation:none!important;transition:none!important}
+}

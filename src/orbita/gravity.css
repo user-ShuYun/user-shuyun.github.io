@@ -10,6 +10,26 @@ button:hover,a:hover{color:var(--orange)}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--orange);outline-offset:4px}
 svg{stroke:currentColor;stroke-width:1.6;fill:none;width:1.42em;height:1.42em;flex:none;stroke-linecap:round;stroke-linejoin:round}
 [hidden]{display:none!important}
+/* The first pose is available even while the application module is in flight. */
+#intro{display:none}
+.entering,.entering #intro{background:#fbfbfa}
+.entering #intro{display:block;position:fixed;inset:0;z-index:10;overflow:hidden;--radius:max(12vmin,min(7.8vw,14vh))}
+.entering #intro.painted{background:transparent}
+#intro canvas{width:100%;height:100%;display:block}
+#intro:not(.painted):before,#intro:not(.painted):after{content:"";position:absolute;left:50%;translate:-50% -50%;border-radius:50%}
+#intro:not(.painted):before{width:calc(3.5 * var(--radius));height:calc(.48 * var(--radius));top:calc(50% + var(--radius));background:radial-gradient(ellipse,#632f171a,transparent 69%)}
+#intro:not(.painted):after{width:calc(2 * var(--radius));aspect-ratio:1;top:calc(50% - var(--radius) * 1.35);background:radial-gradient(ellipse at 31% 20%,#fff9e8,transparent 8%),radial-gradient(circle at 33% 23%,#ff9b45,#ff5a12 39%,#ce3406 75%,#ff8e47);box-shadow:inset .02em .04em .12em #fff8}
+.entering #stage header,.entering #tour .caption>*{opacity:var(--arrive,0)}
+.entering #tour .letter{
+  --rise:clamp(0,calc(var(--arrive,0) * 1.46 - var(--offset,0)),1);
+  opacity:var(--rise);translate:0 calc((1 - var(--rise)) * .16em)
+}
+.entering #tour .letter:nth-child(2){--offset:.11}
+.entering #tour .letter:nth-child(3){--offset:.22}
+.entering #tour .letter:nth-child(4){--offset:.33}
+.entering #tour .letter:nth-child(5){--offset:.44}
+.entering #tour .caption{translate:0 calc((1 - var(--arrive,0)) * 14px)}
+.entering #stage header{translate:0 calc((var(--arrive,0) - 1) * 10px)}
 #stage{position:fixed;inset:0;isolation:isolate;overflow:hidden;overflow:clip;user-select:none;-webkit-user-select:none;touch-action:pan-y pinch-zoom}
 .layer,.chapter{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .chapter{opacity:0;visibility:hidden;isolation:isolate}
@@ -260,7 +280,6 @@ dialog[open]{animation:enter .48s var(--ease)}
   .interview p{margin-right:0;font-size:clamp(13px,3.45vw,19px);line-height:1.64}
   .interview p+p{margin-bottom:1em}
   #about .launch{flex-wrap:wrap;gap:3vw;font-size:clamp(11px,3.05vw,16px)}
-  #about .launch .pill{padding-inline:1em}
   #viewer img{height:62dvh}
 }
 @media(max-height:590px) and (orientation:landscape){

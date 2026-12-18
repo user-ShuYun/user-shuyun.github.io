@@ -2,7 +2,9 @@
 #comet{z-index:7;pointer-events:none}
 .k-row,.k-cell,.k-tape,.k-action-word,.k-key,.k-brand{font:inherit;letter-spacing:inherit}
 .k-row,.k-cell,.k-action-word{position:relative;display:inline-block;vertical-align:baseline;white-space:pre}
-.k-row{--split:.32em;--side:-.048em;--bright:var(--orange)}
+/* The period is the row's sibling. Both must inherit the same displacement. */
+h2{--split:.32em}
+.k-row{--side:-.048em;--bright:var(--orange)}
 .k-cell{clip-path:inset(-.131em -.18em -.132em -.18em);transition:transform .49s var(--ease),color .34s}
 .k-tape{display:block;position:relative;pointer-events:none}
 .k-tape:after{position:absolute;left:0;top:1.48em;content:attr(data-face);font:inherit;letter-spacing:inherit}
@@ -16,11 +18,10 @@
 .k-ray{position:absolute;z-index:1;top:53%;height:clamp(1.5px,.022em,5px);width:calc(var(--split) - .033em);background:var(--bright);opacity:0;transform-origin:left;transform:scaleX(0);transition:transform .31s var(--ease),opacity .21s,left .36s var(--ease);pointer-events:none}
 .k-ray:after{content:'';width:max(.065em,5px);aspect-ratio:1;position:absolute;top:50%;right:0;translate:35% -50%;background:var(--bright);border-radius:50%}
 .k-open .k-ray{opacity:1;transform:scaleX(1);transition:transform .44s .07s var(--ease),opacity .15s .08s,left .36s var(--ease)}
-#videos h2 .k-row,#decks h2 .k-row{--split:.245em}
-#about h2 .k-row{--split:.4em}
+#videos h2,#decks h2{--split:.245em}
+#about h2{--split:.4em}
 #gallery .k-row{--bright:#ff7546}
-#panel h2{white-space:nowrap}
-#panel h2 .k-row{--split:.42em}
+#panel h2{white-space:nowrap;--split:.42em}
 @keyframes k-revolve{
   0%{transform:translateY(0);filter:none}
   44%{filter:blur(.012em)}
@@ -45,9 +46,9 @@
 #videos h2>span:before{right:calc(100% + .044em);width:max(0px,calc(var(--travel,0px) - .088em));height:clamp(1.6px,.021em,5px)}
 #videos h2>span:after{right:100%;width:.075em;aspect-ratio:1;border-radius:50%}
 #videos h2>span,#decks h2>span,.galaxy-copy h2>span{transition:translate .49s var(--ease)}
-#videos h2>.k-open + span{translate:.245em 0}
+#videos h2>.k-open + span{translate:var(--split) 0}
 @media(orientation:portrait){
-  #decks h2>.k-open ~ span,.galaxy-copy h2>.k-open + span{translate:.24em 0}
+  #decks h2>.k-open ~ span,.galaxy-copy h2>.k-open + span{translate:var(--split) 0}
   .galaxy-copy h2>span{display:inline-block}
 }
 #panel p.k-type:hover{color:#fff}
@@ -68,7 +69,9 @@
   transition:transform .47s calc(var(--i)*.019s) cubic-bezier(.66,0,.19,1)
 }
 .k-action.pill{--travel:1.19em;--accent:#13100d}
-#about .k-action.pill{--accent:#13100d}
+/* With no trailing icon, move the label by half the incoming arrow's space. */
+#about .k-action.pill{--accent:#13100d;--travel:.68em;overflow:clip}
+#about .pill .k-action-word:before{left:calc(-2 * var(--travel));font-size:1em;translate:0 -50%}
 .pill.k-action:is(:hover,:focus-visible),#about .pill.k-action:is(:hover,:focus-visible){color:var(--ink);border-color:var(--orange);background:var(--orange)}
 .pill.k-action>span{transition:opacity .21s,translate .37s var(--ease)}
 .pill.k-action:is(:hover,:focus-visible)>span{opacity:0;translate:.48em -.35em}
@@ -90,9 +93,9 @@
 #directory #targets .k-action{font-size:.98em}
 .reel .k-action:is(:hover,:focus-visible) small{color:var(--ink)}
 @media(orientation:portrait){
-  #reveal .k-row{--split:.214em}
-  #videos .k-row,#decks .k-row,#about .k-row,.galaxy-copy .k-row{--split:.22em}
-  #panel h2 .k-row{--split:.2em}
+  #reveal h2{--split:.214em}
+  #videos h2,#decks h2,#about h2,.galaxy-copy h2{--split:.22em}
+  #panel h2{--split:.2em}
   #nodes button .k-action-word{--travel:.34em}
 }
 @media(hover:none){
