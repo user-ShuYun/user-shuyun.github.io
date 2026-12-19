@@ -77,7 +77,9 @@ import './profile.js'
     ['LocalVault','本地媒体工作台','LocalVault','本地工具','压缩图片、制作动图或整理 PDF。需要处理的文件始终留在浏览器里。'],
     ['omikuji','小狐日签','Omikuji','互动日签','轻轻摇动签筒，让小狐狸替你选出今天的一句话。'],
     ['dunkleosteus','沧海纪元','Devonian','三维模型','潜入泥盆纪海域，从骨甲到尾鳍，近距离观察邓氏鱼的每一次转向。'],
-    ['orbita','行星漫游','Orbita','互动天文','转动八颗行星，打开图鉴，在每一颗星球上读一首短诗。']
+    ['orbita','行星漫游','Orbita','互动天文','转动八颗行星，打开图鉴，在每一颗星球上读一首短诗。'],
+    ['qingjin-arcana','青衿秘仪','Arcana','校园测试','拨动星盘，走进十二幕校园故事。在十六种 MBTI 灵格里找到自己，再和好友看一看双星合盘。'],
+    ['fx-kurumi','FX战士久留美','Kurumi','交易模拟','从 30 万日元开始，在虚构行情中陪久留美追逐 2,000 万的目标。下一根 K 线亮起前，你会加仓，还是收手？']
   ];
   const upcoming=['Pulse3D','ClipCard'];
   const films = [
@@ -122,6 +124,7 @@ import './profile.js'
   function closePanel(){
     if(focused>=0) {
       const former=focused;focused=-1;
+      if(location.hash==='#works/'+nodes[former].slug)history.replaceState(history.state,'','#works');
       $('#gallery').classList.remove('focused');
       $('#nodes').inert=false;
       if($('#panel').contains(document.activeElement))nodes[former].button.focus({preventScroll:true});
@@ -150,11 +153,17 @@ import './profile.js'
     }
     return features[name];
   }
+  let labelBounds=null;
   function resize(){
-    const reorient=height>1&&tall!==(stage.clientHeight>=stage.clientWidth);
+    labelBounds=null;
+    const nextLimit=Math.max(1,document.documentElement.scrollHeight-stage.clientHeight);
+    // Preserve the scene on window resize as well as rotation. Ignore minor
+    // mobile toolbar changes while the visitor is actively scrolling.
+    const reframe=height>1&&(tall!==(stage.clientHeight>=stage.clientWidth)||
+      Math.abs(nextLimit-scrollLimit)>.015*scrollLimit||focused>=0);
     width=stage.clientWidth;height=stage.clientHeight;tall=height>=width;
-    scrollLimit=Math.max(1,document.documentElement.scrollHeight-height);
-    if(reorient||q===endPoint)scrollTo({top:q*scrollLimit/endPoint,behavior:'instant'});
+    scrollLimit=nextLimit;
+    if(reframe||q===endPoint)scrollTo({top:q*scrollLimit/endPoint,behavior:'instant'});
     dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(2300000/(width*height)));
     canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
     sky?.resize(width,height,dpr);dust.resize(width,height,dpr);flight.resize(width,height,dpr);
@@ -348,6 +357,7 @@ import './profile.js'
       const button=document.createElement('button');
       const [slug,name]=work;
       const short={'floating-island':'云端星语','LocalVault':'LocalVault','orbita':'ORBITA'}[slug]||name;
+      button.dataset.work=slug;
       button.innerHTML='<span>'+short+'</span>';
       button.setAttribute('aria-label','查看'+name);
       button.onpointerenter=e=>{if(e.pointerType==='mouse'&&focused<0)hot=i};
@@ -361,10 +371,11 @@ import './profile.js'
     $('.back').onclick=closePanel;
     $('#more').onclick=()=>select((focused+1)%nodes.length);
   }
-  function select(i) {
+  function select(i,focusBack=true) {
     const change=focused!==-1;
     focused=landing=i;hot=-1;
     const [slug,name,en,tag,text]=nodes[i].work;
+    if(location.hash.startsWith('#works/'))history.replaceState(history.state,'','#works/'+slug);
     $('#panel .kicker').textContent=tag;
     $('#panel h2').textContent=en;
     $('#panel h3').textContent=name;
@@ -373,7 +384,7 @@ import './profile.js'
     $('#panel a').href=(slug==='3d-racing-game'||slug==='LocalVault'?'https://user-shuyun.github.io/':base)+slug+'/';
     $('#gallery').classList.add('focused');
     $('#nodes').inert=true;
-    $('.back').focus({preventScroll:true});
+    if(focusBack)$('.back').focus({preventScroll:true});
     if(change)zoom=.52;
     if(sound)OrbitaAudio.select(i%8);
     request();
@@ -390,12 +401,14 @@ import './profile.js'
     const angle=(progress-.48)*1.73-.54*arrival;
     if(hot<0&&focused<0&&!pause)orbitTime+=dt;
     const tilt=tall?.88:.645+Math.sin(time*.14)*.027+my*.032;
-    const cx=width*mix(tall?.5:.563,tall?.65:.688,arrival)+mx*9;
-    const cy=height*mix(tall?.508:.492,tall?.606:.411,arrival)+my*7;
+    const compact=!tall&&height<500;
+    const cx=width*mix(tall?.5:compact?.588:.563,tall?.65:.688,arrival)+mx*(tall?4:9);
+    const cy=height*mix(tall?.508:compact?.53:.492,tall?.606:.411,arrival)+my*7;
     const magnify=1+.92*fly+1.56*arrival+1.24*(1-step(5.2,5.89,q-extra));
     const radius=(tall?width*.72:Math.min(width*.53,height*.841))*(.975+.08*progress);
-    const depth=(tall?height*.263:Math.min(width*.226,height*.346))*(1+arrival*.63);
-    const diameter=(tall?width*.397:Math.min(width*.336,height*.681))*(1+arrival*.63);
+    const verticalSpace=tall?(height<710||height<width*1.58?.241:.257):(compact?.295:.346);
+    const depth=(tall?height*verticalSpace:Math.min(width*.226,height*verticalSpace))*(1+arrival*.63);
+    const diameter=(tall?width*.388:Math.min(width*(compact?.309:.336),height*.681))*(1+arrival*.63);
     const worldSize=tall?Math.min(width*.047,height*.026):Math.min(width*.028,height*.045);
     const shift=fly*width*.18;
     if(nebula){
@@ -408,9 +421,12 @@ import './profile.js'
     $('.galaxy-copy').style.transform='translateX('+((intro-1)*34)+'px)';
     $('#nodes').style.opacity=step(5.53,6.09,q-extra);
     const projected=[];
+    // Space by circumference, keeping the inner projections clear of the core.
+    const outerCount=Math.round(nodes.length*.64);
+    const innerCount=nodes.length-outerCount;
     for(let i=0;i<nodes.length;i++){
-      const p=nodes[i], main=p.slug==='orbita', inner=i>=6;
-      const t=(inner?(i-6)*tau/4+.655:i*tau/6)+angle+orbitTime*(inner?.032:.023);
+      const p=nodes[i], main=p.slug==='orbita', inner=i>=outerCount;
+      const t=(inner?(i-outerCount)*tau/innerCount+Math.PI/outerCount:i*tau/outerCount)+angle+orbitTime*(inner?.032:.023);
       const orbit=inner?.592:1;
       const z=Math.sin(t)*orbit;
       const hover=i===hot&&focused<0;
@@ -419,11 +435,11 @@ import './profile.js'
       const glow=(hover?.53:0)+focus;
       p.focus=pause?glow:mix(p.focus,glow,1-Math.exp(-dt*9));
       p.alpha=selected?1:1-step(.02,.77,fly);
-      const spec=main?.99:p.slug==='mood-letter'?.90:.87+.13*Math.sin(3.6*i);
+      const spec=main?.99:p.slug==='mood-letter'?.90:p.slug==='qingjin-arcana'?.93:p.slug==='fx-kurumi'?1:.87+.13*Math.sin(3.6*i);
       const r=worldSize*spec*(1+.22*z);
       const cx0=cx+Math.cos(t)*diameter*orbit+mx*(r*.38)*z;
       const cy0=cy+z*depth+my*r*.45+Math.sin(time*.48+i*3.4)*r*.087;
-      const targetR=(tall?Math.min(width*.31,height*.15):Math.min(width*.205,height*.313))*(main?.85:1);
+      const targetR=(tall?Math.min(width*.31,height*.15):Math.min(width*.205,height*.313))*(main?.85:p.slug==='qingjin-arcana'?.84:1);
       p.x=mix(cx0,width*(tall?.53:.714)+mx*15,focus);
       p.y=mix(cy0,height*(tall?.298:.50)+my*9,focus);
       p.r=mix(r*(1+.41*p.focus),targetR,focus);
@@ -447,31 +463,75 @@ import './profile.js'
       worlds.draw(projected.sort((a,b)=>a.z-b.z),time,mx,my);
       motionBlur.track('worlds',cx,cy,diameter,angle,depth/diameter,projected);
     }
-    if(zoom<.2)placeLabels();
+    if(zoom<.2)placeLabels(cx,cy);
     if(focused>=0){
       $('#panel').style.opacity=step(.14,.83,zoom);
       $('#panel').style.transform='translateX('+(-18*(1-fly))+'px)';
     }
   }
-  function placeLabels(){
-    const occupied=[];
-    const gap=tall?4:8;
-    for(const p of nodes) {
-      const label=p.button.lastElementChild;
-      const lw=label.offsetWidth, lh=label.offsetHeight;
-      const top=p.y+Math.max(20,p.r+3);
-      const left=clamp(p.x-lw*.5,6,width-lw-6);
-      let chosen=top;
-      for(const line of [top,p.y-Math.max(20,p.r+4)-lh-gap,top+lh+4]){
-        const overlaps=nodes.some(n=>n!==p&&Math.abs(n.x-(left+lw/2))<n.r+lw*.5+2&&Math.abs(n.y-line-lh*.5)<n.r+lh*.5+2);
-        const meetsCore=Math.abs(left+lw*.5-width*(tall?.5:.563))<Math.min(width*.134,height*.21)+lw*.5&&
-          Math.abs(line+lh*.5-height*(tall?.508:.492))<Math.min(width*.094,height*.134)+lh*.5;
-        if(!overlaps&&!meetsCore&&!occupied.some(o=>left<o.right+gap&&left+lw>o.left-gap&&line<o.bottom+2&&line+lh>o.top-2)){
-          chosen=line;break;
+  function placeLabels(cx,cy){
+    // Read intrinsic text sizes once per resize, before writing any transforms.
+    if(!labelBounds){
+      labelBounds=['.galaxy-copy','#show-list','.brand','.controls'].map(selector=>$(selector).getBoundingClientRect());
+      for(const p of nodes){
+        const label=p.button.lastElementChild;
+        p.labelW=label.offsetWidth;
+        p.labelH=label.offsetHeight;
+      }
+    }
+    const placed=labelBounds.slice();
+    const gap=tall?3:5;
+    const coreW=Math.min(width*(tall?.105:.117),height*.171);
+    const coreH=Math.min(width*.077,height*.096);
+    for(const p of nodes){
+      const w=p.labelW,h=p.labelH;
+      const hit=Math.max(20,p.r+3);
+      const below=p.y+hit,above=p.y-hit-h-2;
+      const center=p.x-w/2,side=Math.max(hit,p.r*1.26)+gap;
+      let best=Infinity,left=0,top=0;
+      // Prefer the regular baseline. Near an alignment, try above and either side.
+      const consider=(x,y,cost)=>{
+        if(cost>=best)return;
+        const l=clamp(x,5,width-w-5),r=l+w,b=y+h;
+        if(y<4||b>height-4)return;
+        let score=cost+Math.abs(l-x)*.16;
+        for(const box of placed){
+          if(l<box.right+gap&&r>box.left-gap&&y<box.bottom+2&&b>box.top-2){
+            score+=10000;
+          }
+        }
+        for(const n of nodes){
+          // Reserve the full tap target even when the projected sphere is tiny.
+          const dx=Math.max(l-n.x,n.x-r,0),dy=Math.max(y-n.y,n.y-b,0);
+          const safe=Math.max(20,n.r+3)+(n===p?0:2);
+          if(dx*dx+dy*dy<safe*safe-.01)score+=1000;
+        }
+        const dx=Math.max(l-cx,cx-r,0)/coreW,dy=Math.max(y-cy,cy-b,0)/coreH;
+        if(dx*dx+dy*dy<1)score+=38;
+        if(score<best){best=score;left=l;top=y}
+      };
+      consider(center,below,0);
+      consider(center,above,4);
+      if(best>4){
+        for(const dir of [-1,1]){
+          consider(center+dir*w*.37,below,6);
+          consider(center+dir*w*.37,above,8);
+          const flank=p.x+dir*side-(dir<0?w:0);
+          consider(flank,p.y-h/2,12);
+          consider(flank,p.y+hit-h/2,16);
+          consider(flank,p.y-hit-h/2,17);
         }
       }
-      occupied.push({left,right:left+lw,top:chosen,bottom:chosen+lh});
-      label.style.transform='translate('+(left+lw/2-p.x)+'px,'+(chosen-top)+'px)';
+      if(best>=1000){
+        for(const dx of [-.68,.68,-.22,.22,0]){
+          consider(center+dx*w,below+gap,24);
+          consider(center+dx*w,above-gap,25);
+          consider(center+dx*w,below+h,31);
+          consider(center+dx*w,above-h,32);
+        }
+      }
+      placed.push({left,right:left+w,top,bottom:top+h});
+      p.button.lastElementChild.style.transform='translate('+(left-center)+'px,'+(top-below)+'px)';
     }
   }
 
@@ -751,6 +811,12 @@ import './profile.js'
   }
   function routeFromURL(){
     const key=location.hash.slice(1);
+    if(key.startsWith('works/')){
+      route('projects',false,false);
+      const i=nodes.findIndex(n=>n.slug===key.slice(6));
+      if(i>=0)select(i,false);
+      return;
+    }
     route(key==='works'?'projects':key||'home',false,false);
   }
   function bindings(){
@@ -824,7 +890,7 @@ import './profile.js'
   kinetics=createKineticType();motionBlur=createMotionBlur();
   const profile=createProfile(kinetics,request);
   resize();
-  document.fonts.ready.then(()=>{prior=-1;request()});
+  document.fonts.ready.then(()=>{labelBounds=null;prior=-1;request()});
   setMotion(!prefersStill.matches);
   // Older homepage bookmarks included #projects. Only reset it on document load.
   if(location.hash==='#projects'){

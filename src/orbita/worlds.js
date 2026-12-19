@@ -14,6 +14,8 @@
     ['omikuji',         -.46, .18, 1.13, .055, .985,  0, 1.0,.49,.13],
     ['dunkleosteus',     .13, .22, 3.14, .069, 1,     0, .065,.49,1.0],
     ['orbita',           .39, .265,.73, .091, .932,2.08,1.0,.81,.58],
+    ['qingjin-arcana',  -.46, .385,1.8, .046, .982,1.66,.38,.98,.79],
+    ['fx-kurumi',        .30, .135,.87, .079, .987,   0,.63,.47,1.0],
   ];
   const index = new Map(catalog.map((p,i) => [p[0].toLowerCase(), i]));
 
@@ -290,6 +292,78 @@
       return Material(c,lum,base*.175+edges*.082,.54+.58*base,37.);
     }
 
+    // Celadon and gold leaf. A vein and the stars set into it rotate together.
+    Material arcana(vec3 p,vec2 ll,float t) {
+      vec3 q=p*3.4+field(p*4.7,2.3)*1.85;
+      float tide=fbm(q+1.1,1.7);
+      float wisp=fbm(turn*q*3.24+tide*1.8,3.55);
+      float stone=.78*tide+.22*wisp+.16*p.y;
+      float vein=stone+.052*sin(p.x*18.+wisp*2.);
+      float glaze=smoothstep(-.31,.38,stone);
+      vec3 paint=mix(vec3(.013,.064,.107),vec3(.042,.67,.60),glaze);
+      paint+=vec3(.44,.44,.26)*smoothstep(.19,.53,stone+.15*wisp);
+      paint*=.89+.41*wisp;
+      float foil=ribbonLight(vein-.062,.012,2.4*foot);
+      float threads=ribbonLight(vein+.016,.004,3.5*foot)+.47*ribbonLight(vein-.12,.005,3.5*foot);
+      vec3 brass=vec3(1.,.647,.198);
+      paint=mix(paint,brass,clamp01(foil*1.31+.67*threads));
+      vec3 lum=brass*(foil*.55+threads*.13+peak(vein-.062,.095)*.057);
+      float a=ll.x*TAU;
+      float band=.225*sin(3.*a)+.14*cos(a*7.)+.079*sin(a*11.);
+      float route=p.y-band;
+      float dx=abs(fract(ll.x*28.+.5)-.5)*TAU/28.;
+      float pin=length(vec2(dx,route*.79));
+      float pulse=.77+.23*cos(3.*a-t*.58);
+      float shining=ribbonLight(pin,.014,foot)*2.8+peak(pin,.045)*.42;
+      lum+=vec3(1.,.824,.436)*pulse*(shining+ribbonLight(route,.0038,foot*1.6)*.61);
+      float frosted=fbm(13.*p,3.8);
+      float speck=step(.78,hash(floor(ll*vec2(96.,48.))))*spot(ll*vec2(96.,48.));
+      lum+=vec3(1.,.875,.51)*speck*(1.-smoothstep(.009,.04,foot))*.76;
+      return Material(paint,lum,stone*.33+.08*wisp+.055*frosted-.027*foil,.63+glaze*.33,39.);
+    }
+
+    // A periodic fictional price series. Adjacent candles share their open/close,
+    // including the wrap at the back of the planet.
+    float quote(float a,float t) {
+      return .19*sin(a*3.+.24*t)+.108*sin(a*6.+1.51)+.056*cos(a*13.-.41*t)
+             +.052*sin(a*22.-.125*t)+.039*sin(a*35.+.25*t);
+    }
+    Material kurumi(vec3 p,vec2 ll,float t) {
+      vec3 up=vec3(1.,.105,.215),down=vec3(.035,.99,.704);
+      float a=ll.x*TAU;
+      float flow=fbm(p*vec3(4.,12.,4.)+vec3(0.,0.,.065*t),3.55);
+      float ice=fbm(turn*p*16.+flow,4.2);
+      float v=p.y+.042*flow;
+      vec3 paint=mix(vec3(.016,.032,.09),vec3(.13,.123,.342),smoothstep(-.48,.38,flow));
+      paint+=vec3(.108,.305,.62)*smoothstep(.33,.76,abs(v))*(.64+.94*flow+.36*ice);
+      vec2 chart=vec2(ll.x*32.,p.y*8.);
+      float detail=1.-smoothstep(.01,.061,foot);
+      float ruling=ribbonLight(grid(chart),.026,foot*5.8)*.24*(1.-smoothstep(.39,.86,abs(p.y)));
+      vec3 lum=vec3(.32,.59,.85)*ruling;
+      const float cols=64.;
+      float ix=floor(ll.x*cols);
+      float left=ix*TAU/cols;
+      float o=quote(left,t),c=quote(left+TAU/cols,t);
+      float dx=(fract(ll.x*cols)-.5)*TAU/cols;
+      float dy=p.y-(o+c)*.5;
+      float h=max(.017,.5*abs(o-c));
+      float wickHeight=h+.06+.056*hash(vec2(mod(ix,cols),1.2));
+      vec3 ticker=mix(down,up,smoothstep(-.006,.006,c-o));
+      float bar=line(dx,.031,foot*.72)*line(dy,h,foot);
+      float wick=ribbonLight(dx,.006,foot)*line(dy,wickHeight,foot);
+      float glow=peak(max(0.,abs(dy)-h),.063)*peak(dx,.053);
+      float mid=.19*sin(a*3.+.24*t)+.076*sin(a*6.+1.51);
+      float average=p.y-mid;
+      vec3 smear=mix(down,up,smoothstep(-.22,.22,cos(a*3.+.24*t)+.73*cos(a*6.+1.51)));
+      lum+=ticker*(1.3*bar+.94*wick+.42*glow)*(.54+.46*detail);
+      lum+=smear*peak(average,.158)*(.67-.52*detail);
+      lum+=vec3(1.,.715,.245)*ribbonLight(average+.105,.0055,foot*1.15)*(.53+.42*detail);
+      float edge=abs(v)-.56;
+      float sparkle=spot(ll*vec2(136.,68.))*step(.69,hash(floor(ll*vec2(136.,68.))));
+      lum+=mix(up,down,smoothstep(-.16,.16,p.y))*(peak(edge,.12)*.16+sparkle*detail*smoothstep(.33,.53,abs(p.y)));
+      return Material(paint,lum,.10*flow+.031*ice,.84,56.);
+    }
+
     Material material(vec3 local,float t) {
       vec2 ll=vec2(atan(local.x,local.z)/TAU+.5,asin(clamp(local.y,-1.,1.))/(.5*TAU)+.5);
       if(id==0)return volcano(local,t);
@@ -299,6 +373,8 @@
       if(id==4||id==9)return gas(local,t,id==4);
       if(id==5||id==6)return metal(local,ll,t,id==5);
       if(id==7)return lacquer(local,t);
+      if(id==10)return arcana(local,ll,t);
+      if(id==11)return kurumi(local,ll,t);
       return abyss(local,t);
     }
 
@@ -306,6 +382,25 @@
     // body while its far edge recedes into the night-side shadow.
     vec4 disc(float radius,float phi,float t,float footprint) {
       float detail=field(vec3(radius*107.,11.7,2.48),6.3).x;
+      if(id==10){
+        float u=(phi+.103*t)/TAU;
+        float ring=line(radius-1.466,.143,footprint);
+        float rail=ribbonLight(abs(radius-1.465)-.148,.015,footprint);
+        float wire=ribbonLight(radius-1.223,.009,footprint);
+        float marks=abs(fract(u*72.+.5)-.5);
+        float sector=abs(fract(u*12.+.5)-.5);
+        float notch=ribbonLight(marks,.05,footprint*7.8)*line(radius-1.55,.063,footprint);
+        vec2 at=vec2(sector*TAU/12.*radius,radius-1.443);
+        float crest=abs(at.x)+abs(at.y)*.7;
+        float star=ribbonLight(crest,.029,footprint)*2.6;
+        float hatch=ribbonLight(crest-.076,.008,footprint);
+        vec3 amber=vec3(1.,.745,.30),jade=vec3(.055,.34,.312);
+        float glint=.52+.39*cos(3.*phi-.42*t)+.13*detail;
+        vec3 col=mix(jade,amber,clamp01(rail*4.+notch*1.7+wire*3.+star+hatch*1.8));
+        col+=vec3(.73,.72,.54)*(star+glint*(rail+wire+.8*hatch));
+        float alpha=.38*ring+2.1*rail+wire*1.71+notch+star+hatch;
+        return vec4(col,clamp01(alpha));
+      }
       if(id==9){
         float a=line(radius-1.457,.264,footprint);
         float b=line(radius-1.886,.136,footprint);
@@ -341,7 +436,7 @@
       vec3 key=vec3(basis*sun.xy,sun.z);
       float flatten=sqrt(polar*polar*ct*ct+st*st);
       float rad=length(uv/vec2(1.,flatten));
-      bool hasRing=id==4||id==5||id==9;
+      bool hasRing=id==4||id==5||id==9||id==10;
       float r=length(vec2(uv.x,uv.y/st));
       bool tracing=hasRing&&r<2.26&&r>1.03;
       if(rad>1.46&&!tracing) discard;
@@ -368,7 +463,7 @@
         Material m=material(p,t);
         // Convert the height field's screen-space slope to a tangent normal.
         vec2 relief=clamp(vec2(dFdx(m.relief),dFdy(m.relief))*body.z,-72.,72.);
-        float bump=(id==0?.016:id==1?.012:id==2?.02:id==3?.006:id==7?.011:.021);
+        float bump=(id==0?.016:id==1?.012:id==2?.02:id==3?.006:id==7?.011:id>=10?.009:.021);
         vec3 grad=vec3(basis*relief,0.);
         vec3 normal=normalize(n-(grad-n*dot(grad,n))*bump*(1.-.6*small)*smoothstep(.05,.39,n.z));
         float illum=dot(key,n);
@@ -380,8 +475,12 @@
         float nightScatter=pow(max(0.,dot(n,vec3(basis*vec2(.88,-.25),-.28))),2.);
         vec3 indirect=vec3(.013,.016,.029)+air*.037+m.paint*.057;
         if(hasRing&&latitude*dot(axis,key)<0.){
-          float dist=length(view-key*latitude/dot(axis,key));
-          if(dist>1.06&&dist<2.18)day*=1.-.76*disc(dist,.0,t,px).a;
+          vec3 landing=view-key*latitude/dot(axis,key);
+          float dist=length(landing);
+          if(dist>1.06&&dist<2.18){
+            float phi=id==10?atan(landing.z/ct,landing.x):.0;
+            day*=1.-.76*disc(dist,phi,t,px).a;
+          }
         }
         vec3 lit=m.paint*(day*(1.+.095*small))+spec*vec3(1.,.97,.92)+indirect;
         lit+=m.light*(.96+.28*small)+vec3(.12,.17,.29)*nightScatter;
@@ -423,7 +522,7 @@
     for(const key of ['viewport','extent','body','orientation','state','id','sun','air','volume']){
       uniforms[key]=gl.getUniformLocation(program,key);
     }
-    // One mipmapped, repeatable noise volume shared by all ten planets.
+    // One mipmapped, repeatable noise volume shared by all planets.
     const tex=gl.createTexture();
     gl.bindTexture(gl.TEXTURE_3D,tex);
     gl.texParameteri(gl.TEXTURE_3D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
